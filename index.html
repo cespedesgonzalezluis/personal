@@ -417,6 +417,13 @@ button,input,select,textarea{font-family:var(--font)}
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light}}
 @media(max-width:700px){.nav-item{font-size:12px}.v2-hero .v2-value{font-size:clamp(30px,8vw,40px)}}
 
+/* Unified floating chart tooltips */
+.chart-tooltip{position:fixed;z-index:9999;pointer-events:none;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px 14px;min-width:180px;max-width:min(340px,calc(100vw - 16px));box-shadow:0 8px 28px rgba(0,0,0,.20);font-family:var(--font)}
+.ct-header{color:var(--text);font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;margin-bottom:8px}
+.ct-divider{background:var(--border);margin-bottom:8px}
+.ct-label{color:var(--muted);font-size:13px;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.ct-val{color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ct-row{gap:12px;margin-bottom:6px}.ct-dot{width:8px;height:8px;border-radius:50%}
 </style>
 </head>
 <body>
@@ -530,22 +537,29 @@ document.addEventListener('mousemove', e => {
 document.addEventListener('click', e => { if(!e.target.closest('.filter-group')) closeAllDropdowns(); });
 
 function showTooltip(header,rows){
-  document.getElementById('ct-header').textContent=header;
-  document.getElementById('ct-rows').innerHTML=rows.map(r=>`<div class="ct-row"><div class="ct-label"><span class="ct-dot" style="background:${r.color}"></span>${r.label}</div><div class="ct-val">${r.val}</div></div>`).join('');
+  document.getElementById('ct-header').textContent=header||'Detalle';
+  document.getElementById('ct-rows').innerHTML=(rows.length?rows:[{label:'Sin datos para este período',val:'—',color:'var(--muted)'}]).map(r=>`<div class="ct-row"><div class="ct-label"><span class="ct-dot" style="background:${esc(r.color||'var(--accent)')}"></span>${esc(r.label)}</div><div class="ct-val">${esc(r.val??'—')}</div></div>`).join('');
   tip.style.display='block';
 }
 function hideTooltip(){tip.style.display='none';}
 function makeExternalTooltip(getHeader,getRows){
   return ctx=>{
-    if(ctx.tooltip.opacity===0){hideTooltip();return;}
-    const i=ctx.tooltip.dataPoints?.[0]?.dataIndex;
-    if(i==null){hideTooltip();return;}
-    showTooltip(getHeader(i),getRows(i));
+    const model=ctx.tooltip;
+    if(!model||!model.opacity||!model.dataPoints?.length){hideTooltip();return;}
+    const i=model.dataPoints[0].dataIndex;
+    const fallback=model.dataPoints.map(p=>{const v=p.parsed?.y??p.parsed;return {label:p.dataset.label||'Valor',color:typeof p.dataset.borderColor==='string'?p.dataset.borderColor:typeof p.dataset.backgroundColor==='string'?p.dataset.backgroundColor:'var(--accent)',val:typeof v==='number'&&Number.isFinite(v)?(v<0?'−':'')+fmtM(v):'—'}});
+    let header=model.title?.[0]||'Detalle',rows=fallback;
+    try{if(getHeader)header=getHeader(i)||header;if(getRows){const custom=getRows(i);if(Array.isArray(custom)&&custom.length)rows=custom;else if(Array.isArray(custom))rows=[{label:'Sin movimientos',val:'—',color:'var(--muted)'}];}}catch(e){}
+    showTooltip(header,rows);
     const rect=ctx.chart.canvas.getBoundingClientRect();
-    tip.style.left=Math.max(8,Math.min(window.innerWidth-tip.offsetWidth-8,rect.left+ctx.tooltip.caretX+12))+'px';
-    tip.style.top=Math.max(8,Math.min(window.innerHeight-tip.offsetHeight-8,rect.top+ctx.tooltip.caretY-tip.offsetHeight/2))+'px';
+    const x=rect.left+model.caretX,y=rect.top+model.caretY;
+    const left=x+14+tip.offsetWidth>window.innerWidth-8?x-tip.offsetWidth-14:x+14;
+    tip.style.left=Math.max(8,Math.min(window.innerWidth-tip.offsetWidth-8,left))+'px';
+    tip.style.top=Math.max(8,Math.min(window.innerHeight-tip.offsetHeight-8,y-tip.offsetHeight/2))+'px';
   };
 }
+document.addEventListener('pointerdown',e=>{if(e.target?.tagName!=='CANVAS')hideTooltip();});
+document.addEventListener('scroll',hideTooltip,true);
 
 // ── UTILS ──
 const capFirst = s => s ? s[0].toUpperCase()+s.slice(1) : '';
@@ -705,7 +719,7 @@ function stdLineOptions(tooltipFn, maxTicks=12){
 }
 function stdBarOptions(tooltipFn){
   return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],
-    animation:{duration:500,easing:'easeOutQuart'},
+    animation:{duration:500,easing:'easeOutQuart'},interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
     scales:{
       x:{grid:{display:false},border:{display:false},ticks:{font:{family:SF,size:11,weight:'700'},color:'#9CA3AF',maxRotation:45}},
@@ -1290,7 +1304,7 @@ ${UI.sectionLabel('Créditos Pagados')}
     const pendingRows=credData.filter(r=>r.estado!=='pagado');
     const periods=[...new Set(pendingRows.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
     const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
-    charts.v2credit=new Chart(cv,{type:'line',data:{labels:periods.map(fmtMesCorto),datasets:[{label:'Cuotas registradas',data:periods.map(m=>pendingRows.filter(r=>r.mes===m).reduce((a,r)=>a+r.valorCuota,0)),borderColor:'#0a84ff',backgroundColor:'#00b5a520',fill:true,stepped:'after',pointRadius:0,pointHoverRadius:5,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtM(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'#88888820'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}}});
+    charts.v2credit=new Chart(cv,{type:'line',data:{labels:periods.map(fmtMesCorto),datasets:[{label:'Cuotas registradas',data:periods.map(m=>pendingRows.filter(r=>r.mes===m).reduce((a,r)=>a+r.valorCuota,0)),borderColor:'#0a84ff',backgroundColor:'#00b5a520',fill:true,stepped:'after',pointRadius:0,pointHoverRadius:5,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{enabled:false,external:makeExternalTooltip()}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'#88888820'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}}});
   }
 }
 
@@ -1926,7 +1940,7 @@ function renderOverview(){
  <section class="v2-panel"><h2>Calendario de cuotas registradas</h2><div class="v2-muted">Tarjetas y créditos · series separadas, sin consolidar posibles duplicados</div><div class="v2-chart"><canvas id="v2-future"></canvas></div></section></div>`;
  if(typeof Chart==='undefined')return;
  const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#89939d';
- const opts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{color:muted,usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'rgba(128,128,128,.12)'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}};
+ const opts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{color:muted,usePointStyle:true,boxWidth:8}},tooltip:{enabled:false,external:makeExternalTooltip()}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'rgba(128,128,128,.12)'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}};
  const series=(label,data,color)=>({label,data,borderColor:color,backgroundColor:color+'20',borderWidth:2.5,tension:.3,pointRadius:0,pointHoverRadius:5});
  charts.overview=new Chart(document.getElementById('v2-history'),{type:'line',data:{labels:hist.map(fmtMesCorto),datasets:[series('Ingresos',hist.map(m=>sumsFor(m).ing),'#0a84ff'),series('Gastos sin TC',hist.map(m=>sumsFor(m).gasto),'#8293ad'),series('Tarjeta',hist.map(m=>sumsFor(m).tc),'#c99a59')]},options:opts});
  charts.overviewFuture=new Chart(document.getElementById('v2-future'),{type:'bar',data:{labels:future.map(fmtMesCorto),datasets:[{label:'Tarjetas',data:future.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#0a84ff',borderRadius:5},{label:'Créditos',data:future.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#8293ad',borderRadius:5}]},options:opts});
