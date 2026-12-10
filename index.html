@@ -513,8 +513,12 @@ function hideTooltip(){tip.style.display='none';}
 function makeExternalTooltip(getHeader,getRows){
   return ctx=>{
     if(ctx.tooltip.opacity===0){hideTooltip();return;}
-    const i=ctx.tooltip.dataPoints[0].dataIndex;
+    const i=ctx.tooltip.dataPoints?.[0]?.dataIndex;
+    if(i==null){hideTooltip();return;}
     showTooltip(getHeader(i),getRows(i));
+    const rect=ctx.chart.canvas.getBoundingClientRect();
+    tip.style.left=Math.max(8,Math.min(window.innerWidth-tip.offsetWidth-8,rect.left+ctx.tooltip.caretX+12))+'px';
+    tip.style.top=Math.max(8,Math.min(window.innerHeight-tip.offsetHeight-8,rect.top+ctx.tooltip.caretY-tip.offsetHeight/2))+'px';
   };
 }
 
@@ -837,7 +841,8 @@ async function loadData(){
     document.getElementById('month-select').innerHTML=months.map(m=>`<option value="${m}"${m===selMonth?' selected':''}>${fmtMesLabel(m)}</option>`).join('');
     const now=new Date();
     document.getElementById('sidebar-ts').textContent=now.toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
-    renderOverview();
+    const initial=[...document.querySelectorAll('.nav-item')].find(b=>b.getAttribute('onclick')?.startsWith("setTab('inicio',"));
+    if(initial)setTab('inicio',initial);else renderOverview();
   }catch(e){
     document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${esc(e.message)}</small><div><button class="v2-link" onclick="loadData()">Reintentar</button></div></div>`;
   }
@@ -917,7 +922,8 @@ ${UI.card('','',`<div class="tbl-scroll"><table>
 }
 
 function renderEvoChart(){
-  const slice=evoRange===0?months:months.slice(-evoRange);
+  const history=months.slice(0,Math.max(0,months.indexOf(selMonth)+1));
+  const slice=evoRange===0?history:history.slice(-evoRange);
   const labels=slice.map(m=>{const[mes,año]=m.split('-');return[mes.slice(0,3).toUpperCase(),año];});
   const labelsFmt=slice.map(m=>fmtMesLabel(m));
   const ingresos=slice.map(m=>sumsFor(m).ing);
@@ -953,7 +959,8 @@ function getTiposReales(){
   return tipos.map(tipo=>({key:tipo,label:capFirst(tipo),color:getTypeColor(tipo,TIPO_COLOR_POOL),match:r=>r.tipo===tipo}));
 }
 function renderDistEvo(){
-  const slice=evoRange===0?months:months.slice(-evoRange);
+  const history=months.slice(0,Math.max(0,months.indexOf(selMonth)+1));
+  const slice=evoRange===0?history:history.slice(-evoRange);
   const labels=slice.map(m=>{const[mes,año]=m.split('-');return[mes.slice(0,3).toUpperCase(),año];});
   const labelsFmt=slice.map(m=>fmtMesLabel(m));
   const allCats=getTiposReales();
@@ -1895,7 +1902,7 @@ function renderOverview(){
  const cards=[['Ingresos registrados',s.ing,'mensual'],['Gastos sin tarjeta',s.gasto,'mensual'],['Tarjeta registrada',s.tc,'mensual'],['Cuotas TC pendientes',sum(tc,'valorCuota'),'tc'],['Cuotas de créditos estimadas',creditEstimate,'creditos'],['Compromisos por responsable',sum(pe,'monto'),'pendientes']];
  const cats=buildDistSegs(selMonth).slice(0,5);
  const future=[...new Set([...tc,...cr].map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b)).slice(0,12);
- const hist=months.slice(-12);
+ const hist=months.slice(0,Math.max(0,months.indexOf(selMonth)+1)).slice(-12);
  document.getElementById('page-content').innerHTML=`<div id="v2-overview" class="${v2Private?'v2-private':''}">
  <div class="v2-head"><div><div class="v2-muted">PERSONAL / RESUMEN</div><h1>Mi espacio financiero</h1><div class="v2-muted">${selMonth?esc(fmtMesLabel(selMonth)):'Sin período registrado'}</div></div><div class="v2-controls">${v2PeriodPicker()}<button id="v2-privacy" class="v2-link" onclick="v2Privacy()">${v2Private?'Mostrar montos':'Ocultar montos'}</button></div></div>
  <div class="v2-hero"><div><div class="v2-muted">Disponible registrado · Santander</div><div class="v2-value">${available==null?'Sin datos':money(parseMonto(available))}</div><div class="v2-muted">Según el último valor de la hoja Otros</div></div><div><div class="v2-muted">Presupuesto diario estimado</div><div class="v2-value">${available!=null&&budget.diasRest!=null?money(budget.diario):'—'}</div><div class="v2-muted">${budget.diasRest!=null?budget.diasRest+' días · '+esc(budget.finLabel):'Sin fecha de término'}</div></div><button class="v2-link" onclick="v2Go('varios')">Ver presupuesto →</button></div>
