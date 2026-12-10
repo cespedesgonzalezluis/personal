@@ -389,6 +389,9 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
+
+/* Personal 2.0 — overview */
+.v2-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0 24px}.v2-head h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.055em;margin:4px 0;font-weight:750}.v2-muted{color:var(--muted);font-size:12px}.v2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.v2-panel{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;min-width:0}.v2-panel h2{font-size:16px;margin:0 0 12px}.v2-value{font-size:clamp(20px,2.5vw,32px);font-weight:750;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:8px 0}.v2-hero{background:linear-gradient(125deg,#14262c,#103b3a);color:#fff;border-radius:24px;padding:26px;display:flex;justify-content:space-between;align-items:center;gap:20px}.v2-hero .v2-muted{color:#b5d0ce}.v2-hero .v2-value{font-size:clamp(32px,5vw,54px)}.v2-two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:16px 0}.v2-link{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit}.v2-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.v2-row:last-child{border:0}.v2-private .v2-value,.v2-private .v2-amount{filter:blur(8px);user-select:none}.v2-private .v2-chart{visibility:hidden}.v2-chart{height:250px;position:relative}.v2-hero .v2-link{background:#ffffff12;color:white;border-color:#ffffff30}@media(max-width:700px){.v2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-two{grid-template-columns:1fr}.v2-panel{padding:14px}.v2-hero{padding:20px;align-items:flex-start;flex-direction:column}.v2-chart{height:220px}.v2-head{margin-top:4px}.sidebar-nav{overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -412,7 +415,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section">Reportes</div>
-      <button class="nav-item active" onclick="setTab('mensual',this)">
+      <button class="nav-item active" data-tab="inicio" onclick="setTab('inicio',this)"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v11H3z"/><path d="M9 21v-8h6v8"/></svg>Inicio</button><button class="nav-item" onclick="setTab('mensual',this)">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         Mensual
       </button>
@@ -831,7 +834,7 @@ async function loadData(){
     document.getElementById('month-select').innerHTML=months.map(m=>`<option value="${m}"${m===selMonth?' selected':''}>${fmtMesLabel(m)}</option>`).join('');
     const now=new Date();
     document.getElementById('sidebar-ts').textContent=now.toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
-    renderPage();
+    renderOverview();
   }catch(e){
     document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${e.message}</small></div>`;
   }
@@ -866,7 +869,7 @@ function buildDistSegs(mes){
 }
 
 // ── PÁGINA: MENSUAL ──
-function onMonthChange(){selMonth=document.getElementById('month-select').value; const tab=document.querySelector('.nav-item.active')?.dataset?.tab||'mensual'; if(tab==='mensual') renderPage();}
+function onMonthChange(){selMonth=document.getElementById('month-select').value; const tab=document.querySelector('.nav-item.active')?.dataset?.tab||'mensual'; if(tab==='mensual') renderPage();else if(tab==='inicio')renderOverview();}
 function setMes(m){selMonth=m;renderPage();}
 function setDetCat(cat){detCatFiltro=cat;renderDetalle(prevMesGlobal);renderDist();}
 function setDistFiltro(key){detCatFiltro=detCatFiltro===key?'':key;renderDetalle(prevMesGlobal);renderDist();}
@@ -1777,13 +1780,13 @@ ${UI.sectionLabel('Liquidez · Cuenta Corriente')}
 // ── NAV ──
 function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('active');}
 function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');}
-const TAB_TITLES={mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',varios:'Varios',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
+const TAB_TITLES={inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',varios:'Varios',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
 function setTab(tab,btn){
   document.querySelectorAll('.nav-item').forEach(b=>{b.classList.remove('active');b.dataset.tab='';});
   btn.classList.add('active');btn.dataset.tab=tab;
   document.title=`Mi Portal · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
-  const pages={varios:renderVarios,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
+  const pages={inicio:renderOverview,varios:renderVarios,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
   if(pages[tab]) pages[tab]();
   else{hideTooltip();document.getElementById('page-content').innerHTML=`<div class="loading-state"><div class="loading-text">Próximamente…</div></div>`;}
 }
@@ -1808,6 +1811,37 @@ function cycleTheme(){
   applyTheme(next);
 }
 (()=>{let mode='auto';try{mode=localStorage.getItem('personal-theme')||'auto';}catch(e){}applyTheme(mode);})();
+
+let v2Private=false;
+function v2Go(tab){const b=document.querySelector('.nav-item[onclick*="setTab(\''+tab+'\'"]');if(b)setTab(tab,b);}
+function v2Privacy(){v2Private=!v2Private;document.getElementById('v2-overview')?.classList.toggle('v2-private',v2Private);const b=document.getElementById('v2-privacy');if(b)b.textContent=v2Private?'Mostrar montos':'Ocultar montos';}
+function renderOverview(){
+ hideTooltip();destroyChart('overview');destroyChart('overviewFuture');
+ const s=sumsFor(selMonth), get=(t,m)=>otrosData['_get']?otrosData['_get'](t,m):null;
+ const available=get('santander','monto');
+ const tc=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
+ const cr=credData.filter(r=>r.estado!=='pagado');
+ const pe=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
+ const sum=(a,k)=>a.reduce((n,r)=>n+(Number(r[k])||0),0);
+ const money=n=>fmtM(n);
+ const cards=[['Ingresos registrados',s.ing,'mensual'],['Gastos sin tarjeta',s.gasto,'mensual'],['Tarjeta registrada',s.tc,'mensual'],['Cuotas TC pendientes',sum(tc,'valorCuota'),'tc'],['Cuotas de créditos pendientes',sum(cr,'valorCuota'),'creditos'],['Compromisos por responsable',sum(pe,'monto'),'pendientes']];
+ const cats=buildDistSegs(selMonth).slice(0,5);
+ const future=[...new Set([...tc,...cr].map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b)).slice(0,12);
+ const hist=months.slice(-12);
+ document.getElementById('page-content').innerHTML=`<div id="v2-overview" class="${v2Private?'v2-private':''}">
+ <div class="v2-head"><div><div class="v2-muted">PERSONAL / RESUMEN</div><h1>Mi espacio financiero</h1><div class="v2-muted">${selMonth?esc(fmtMesLabel(selMonth)):'Sin período registrado'}</div></div><button id="v2-privacy" class="v2-link" onclick="v2Privacy()">${v2Private?'Mostrar montos':'Ocultar montos'}</button></div>
+ <div class="v2-hero"><div><div class="v2-muted">Disponible registrado · Santander</div><div class="v2-value">${available==null?'Sin datos':money(parseMonto(available))}</div><div class="v2-muted">Según el último valor de la hoja Otros</div></div><button class="v2-link" onclick="v2Go('varios')">Ver presupuesto →</button></div>
+ <div class="v2-grid">${cards.map(([l,v,t])=>`<button class="v2-panel" style="text-align:left;color:var(--text);cursor:pointer" onclick="v2Go('${t}')"><div class="v2-muted">${l}</div><div class="v2-value">${money(v)}</div><div class="v2-muted">Ver detalle →</div></button>`).join('')}</div>
+ <div class="v2-two"><section class="v2-panel"><h2>Evolución mensual</h2><div class="v2-muted">Ingresos, gastos sin tarjeta y tarjeta registrada</div><div class="v2-chart"><canvas id="v2-history"></canvas></div></section><section class="v2-panel"><h2>Principales categorías</h2><div class="v2-muted">Gastos sin tarjeta · período seleccionado</div>${cats.map(c=>`<div class="v2-row"><span>${esc(c.label)}</span><strong class="v2-amount">${money(c.amt)}</strong></div>`).join('')||'<p class="v2-muted">Sin movimientos</p>'}</section></div>
+ <section class="v2-panel"><h2>Calendario de cuotas registradas</h2><div class="v2-muted">Tarjetas y créditos · series separadas, sin consolidar posibles duplicados</div><div class="v2-chart"><canvas id="v2-future"></canvas></div></section></div>`;
+ if(typeof Chart==='undefined')return;
+ const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#89939d';
+ const opts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{color:muted,usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'rgba(128,128,128,.12)'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}};
+ const series=(label,data,color)=>({label,data,borderColor:color,backgroundColor:color+'20',borderWidth:2.5,tension:.3,pointRadius:0,pointHoverRadius:5});
+ charts.overview=new Chart(document.getElementById('v2-history'),{type:'line',data:{labels:hist.map(fmtMesCorto),datasets:[series('Ingresos',hist.map(m=>sumsFor(m).ing),'#00b5a5'),series('Gastos sin TC',hist.map(m=>sumsFor(m).gasto),'#8293ad'),series('Tarjeta',hist.map(m=>sumsFor(m).tc),'#c99a59')]},options:opts});
+ charts.overviewFuture=new Chart(document.getElementById('v2-future'),{type:'bar',data:{labels:future.map(fmtMesCorto),datasets:[{label:'Tarjetas',data:future.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#00b5a5',borderRadius:5},{label:'Créditos',data:future.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#8293ad',borderRadius:5}]},options:opts});
+}
+
 loadData();
 </script>
 </body>
