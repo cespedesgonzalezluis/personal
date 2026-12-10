@@ -923,11 +923,11 @@ function renderPage(){
   const mesLabel=fmtMesLabel(selMonth);
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">MI DINERO / ANÁLISIS</div><h1>Reporte mensual</h1><div class="v2-muted">${esc(mesLabel)}</div></div>${v2PeriodPicker()}</div>
-<div class="v2-hero"><div><div class="v2-muted">Ingresos registrados</div><div class="v2-value">${fmtM(s.ing)}</div><div class="v2-muted">Gastos y tarjeta se muestran por separado</div></div><div><div class="v2-muted">Gastos sin tarjeta / ingreso</div><div class="v2-value">${s.ing>0?Math.round(s.gasto/s.ing*100)+'%':'—'}</div></div></div>
+<div class="v2-hero"><div><div class="v2-muted">Resumen del período</div><div class="v2-muted">Gastos y tarjeta se muestran por separado</div></div><div><div class="v2-muted">Gastos sin tarjeta / ingreso</div><div class="v2-value">${s.ing>0?Math.round(s.gasto/s.ing*100)+'%':'—'}</div></div></div>
 <div class="kpi-strip">
   ${UI.kpiCard('Ingreso',fmtM(s.ing),deltaKpi(s.ing,prev?.ing))}
   ${UI.kpiCard('Gasto',fmtM(s.gasto),deltaKpi(s.gasto,prev?.gasto,true))}
-  ${UI.kpiCard('Tarjeta Crédito','<span style="color:#C0C0C0">'+fmtM(s.tc)+'</span>',deltaKpi(s.tc,prev?.tc,true))}
+  ${UI.kpiCard('Tarjeta Crédito',fmtM(s.tc),deltaKpi(s.tc,prev?.tc,true))}
 </div>
 ${UI.sectionLabel('Evolutivo mensual')}
 ${UI.card('Ingreso · Gasto · Tarjeta Crédito',
@@ -1324,7 +1324,7 @@ function renderAhorroMama(){
   const tablaRows=[...mamaMeses].reverse().map(mes=>{
     const rows=mamaData.filter(r=>r.mes===mes);
     const sp=saldoPorMes.find(s=>s.mes===mes);
-    const netColor=sp.neto>=0?'#248a3d':'#ff453a';
+    const netColor=sp.neto<0?'var(--red)':sp.neto>0?'var(--green)':'var(--text)';
     const grupoMap={};
     rows.forEach(r=>{const key=r.detalle.trim();if(!grupoMap[key])grupoMap[key]={detalle:key,monto:0,tipo:r.tipo};grupoMap[key].monto+=r.monto;});
     const rowsHTML=Object.values(grupoMap)
@@ -1346,17 +1346,12 @@ function renderAhorroMama(){
     </tr>${rowsHTML}</tbody>`;
   }).join('');
 
-  const diffHtml=diff!=null
-    ?`<div style="display:inline-flex;align-items:center;gap:8px;background:${diff>=0?'rgba(5,150,105,.07)':'rgba(255,69,58,.07)'};border:1px solid ${diff>=0?'rgba(5,150,105,.18)':'rgba(255,69,58,.18)'};border-radius:9px;padding:7px 14px;margin-bottom:20px">
-        <span style="font-size:12px;font-weight:700;color:var(--muted)">vs mes anterior</span>
-        <span style="font-size:17px;font-weight:800;color:${diff>=0?'#248a3d':'#ff453a'}">${diff>=0?'↑':'↓'} ${fmtM(Math.abs(diff),true)}</span>
-      </div>`:'';
 
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">FAMILIA / CUENTAS INDEPENDIENTES</div><h1>Ahorro Mamá</h1></div><button class="v2-link" onclick="v2Go('mama')">Movimientos Mamá →</button></div>
-<div class="v2-hero"><div><div class="v2-muted">Saldo acumulado registrado</div><div class="v2-value">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))}</div><div class="v2-muted">${saldoActual>=0?'Disponible':'Déficit'}</div></div><div><div class="v2-muted">Resultado del último período</div><div class="v2-value">${diff==null?'—':(diff<0?'−':'+')+fmtM(Math.abs(diff))}</div></div></div>
-<div class="v2-grid">${[['Ingresos del último período',saldoPorMes.at(-1)?.ingresos||0],['Gastos del último período',saldoPorMes.at(-1)?.gastos||0],['Resultado del último período',saldoPorMes.at(-1)?.neto||0]].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l}</div><div class="v2-value">${v<0?'−':''}${fmtM(Math.abs(v))}</div></div>`).join('')}</div>
-${diffHtml}
+<div class="v2-hero"><div><div class="v2-muted">Saldo acumulado registrado</div><div class="v2-value" style="color:${saldoActual<0?'var(--red)':'var(--text)'}">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))}</div><div class="v2-muted">${saldoActual>=0?'Disponible':'Déficit'}</div></div></div>
+<div class="v2-grid">${[['Ingresos del último período',saldoPorMes.at(-1)?.ingresos||0],['Gastos del último período',saldoPorMes.at(-1)?.gastos||0],['Resultado del último período',saldoPorMes.at(-1)?.neto||0]].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l}</div><div class="v2-value" style="color:${l.startsWith('Resultado')?(v<0?'var(--red)':v>0?'var(--green)':'var(--text)'):'var(--text)'}">${v<0?'−':''}${fmtM(Math.abs(v))}</div></div>`).join('')}</div>
+
 ${UI.sectionLabel('Ahorro Mamá')}
 <div class="mama-grid" style="margin-bottom:24px">
   ${UI.card('Ingresos · Gastos · Saldo acumulado',
@@ -1428,7 +1423,7 @@ function renderMama(){
   const diff=prevSaldo!=null?saldoActual-prevSaldo.saldo:null;
 
   const tablaRows=[...saldoPorMes].reverse().map(sp=>{
-    const netColor=sp.neto>=0?'#248a3d':'#ff453a';
+    const netColor=sp.neto<0?'var(--red)':sp.neto>0?'var(--green)':'var(--text)';
     const grupoMap={};
     sp.rows.forEach(r=>{const key=r.detalle.trim();if(!grupoMap[key])grupoMap[key]={detalle:key,monto:0,tipo:r.tipo};grupoMap[key].monto+=r.monto;});
     const rowsHTML=Object.values(grupoMap)
@@ -1450,17 +1445,12 @@ function renderMama(){
     </tr>${rowsHTML}</tbody>`;
   }).join('');
 
-  const diffHtml=diff!=null
-    ?`<div style="display:inline-flex;align-items:center;gap:8px;background:${diff>=0?'rgba(5,150,105,.07)':'rgba(255,69,58,.07)'};border:1px solid ${diff>=0?'rgba(5,150,105,.18)':'rgba(255,69,58,.18)'};border-radius:9px;padding:7px 14px;margin-bottom:20px">
-        <span style="font-size:12px;font-weight:700;color:var(--muted)">vs mes anterior</span>
-        <span style="font-size:17px;font-weight:800;color:${diff>=0?'#248a3d':'#ff453a'}">${diff>=0?'↑':'↓'} ${fmtM(Math.abs(diff),true)}</span>
-      </div>`:'';
 
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">FAMILIA / CUENTAS INDEPENDIENTES</div><h1>Mamá</h1></div><button class="v2-link" onclick="v2Go('ahorroMama')">Ahorro Mamá →</button></div>
-<div class="v2-hero"><div><div class="v2-muted">Saldo acumulado registrado</div><div class="v2-value">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))}</div><div class="v2-muted">${saldoActual>=0?'Disponible':'Déficit'}</div></div><div><div class="v2-muted">Resultado del último período</div><div class="v2-value">${diff==null?'—':(diff<0?'−':'+')+fmtM(Math.abs(diff))}</div></div></div>
-<div class="v2-grid">${[['Ingresos del último período',saldoPorMes.at(-1)?.ingresos||0],['Gastos del último período',saldoPorMes.at(-1)?.gastos||0],['Resultado del último período',saldoPorMes.at(-1)?.neto||0]].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l}</div><div class="v2-value">${v<0?'−':''}${fmtM(Math.abs(v))}</div></div>`).join('')}</div>
-${diffHtml}
+<div class="v2-hero"><div><div class="v2-muted">Saldo acumulado registrado</div><div class="v2-value" style="color:${saldoActual<0?'var(--red)':'var(--text)'}">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))}</div><div class="v2-muted">${saldoActual>=0?'Disponible':'Déficit'}</div></div></div>
+<div class="v2-grid">${[['Ingresos del último período',saldoPorMes.at(-1)?.ingresos||0],['Gastos del último período',saldoPorMes.at(-1)?.gastos||0],['Resultado del último período',saldoPorMes.at(-1)?.neto||0]].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l}</div><div class="v2-value" style="color:${l.startsWith('Resultado')?(v<0?'var(--red)':v>0?'var(--green)':'var(--text)'):'var(--text)'}">${v<0?'−':''}${fmtM(Math.abs(v))}</div></div>`).join('')}</div>
+
 ${UI.sectionLabel('Movimientos Mamá')}
 <div class="mama-grid" style="margin-bottom:24px">
   ${UI.card('Ingresos · Gastos · Saldo acumulado',
@@ -1594,7 +1584,7 @@ ${UI.sectionLabel('Detalle de compromisos')}
     <tfoot><tr style="border-top:2px solid var(--border);background:rgba(0,0,0,.015)">
       <td colspan="4" style="padding:9px;font-weight:700;color:var(--text)">Total</td>
       <td style="padding:9px 8px;text-align:right;font-weight:800;color:#248a3d">${fmtM(filteredItems.reduce((a,i)=>a+(i.total>0?i.total-i.montoPendiente:i.pagadas*i.valorCuota),0))}</td>
-      <td style="padding:9px 8px;text-align:right;font-weight:800;color:#ff453a;font-size:13px">${fmtM(totalPend)}</td>
+      <td style="padding:9px 8px;text-align:right;font-weight:800;color:var(--text);font-size:13px">${fmtM(totalPend)}</td>
       <td style="padding:9px 8px;text-align:right;font-weight:800;color:var(--muted)">${fmtM(filteredItems.reduce((a,i)=>a+i.valorCuota,0))}</td>
       <td colspan="2"></td>
     </tr></tfoot>
