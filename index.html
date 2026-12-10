@@ -741,14 +741,14 @@ function stdBarOptions(tooltipFn){
 }
 
 // Plugin etiquetas sobre barras — formato corto (200K / 2,05M)
-function makeBarLabelPlugin(id){
+function makeBarLabelPlugin(id,neutral=false){
   return{id,afterDatasetsDraw(chart){
     const{ctx,data}=chart; ctx.save();
     data.datasets[0].data.forEach((val,i)=>{
       if(!val) return;
       const bar=chart.getDatasetMeta(0).data[i];
       ctx.font=`700 10px ${SF}`;
-      ctx.fillStyle='#0a84ff';
+      ctx.fillStyle=neutral?(getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#1c1c1e'):'#0a84ff';
       ctx.textAlign='center';
       ctx.textBaseline='bottom';
       ctx.fillText(fmtM(val,true), bar.x, bar.y-3); // SHORT = true → 200K / 2,05M
@@ -757,6 +757,8 @@ function makeBarLabelPlugin(id){
   }};
 }
 const BAR_LABELS = makeBarLabelPlugin('barLabels');
+
+const TC_BAR_LABELS = makeBarLabelPlugin('tcBarLabels',true);
 
 // Plugin etiquetas dentro de barras Mamá (stacked)
 const MAMA_BAR_LABELS = {id:'mamaBarLabels',afterDatasetsDraw(chart){
@@ -1177,7 +1179,7 @@ function renderTC(){
   const spendDetail=spendRows.filter(m=>!tcSpendPoint||m.day.startsWith(tcSpendPoint));
   const spendLabel=k=>tcSpendScale==='year'?k.slice(5,7)+'/'+k.slice(0,4):k.slice(8,10)+'/'+k.slice(5,7);
   const days=tcSpendScale==='30'?30:tcSpendScale==='year'?Math.round((new Date(+tcSpendMonth.slice(0,4)+1,0,1)-new Date(+tcSpendMonth.slice(0,4),0,1))/86400000):new Date(+tcSpendMonth.slice(0,4),+tcSpendMonth.slice(5,7),0).getDate();
-  const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">Gastos realizados</div><div class="loan-value" style="color:var(--red)">${fmtM(spendTotal)}</div><div class="v2-muted">${spendRows.length} compras · Promedio diario: ${fmtM(spendTotal/days)}</div></div><div class="tc-spend-select"><select aria-label="Período de gastos" onchange="tcSpendScale=this.value;tcSpendPoint='';renderTC()">${options([['30','Últimos 30 días'],['month','Por mes'],['year','Por año']],tcSpendScale)}</select>${tcSpendScale==='30'?'':`<select aria-label="Fecha" onchange="tcSpendMonth=this.value;tcSpendPoint='';renderTC()">${options(tcSpendScale==='year'?[...new Set(monthKeys.map(k=>k.slice(0,4)))].map(y=>[monthKeys.find(k=>k.startsWith(y)),y]):monthKeys.map(k=>[k,k]),tcSpendMonth)}</select>`}</div></div><div style="height:260px;position:relative"><canvas id="tc-chart"></canvas></div>`;
+  const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">Gastos realizados</div><div class="loan-value" style="color:var(--text)">${fmtM(spendTotal)}</div><div class="v2-muted">${spendRows.length} compras · Promedio diario: ${fmtM(spendTotal/days)}</div></div><div class="tc-spend-select"><select aria-label="Período de gastos" onchange="tcSpendScale=this.value;tcSpendPoint='';renderTC()">${options([['30','Últimos 30 días'],['month','Por mes'],['year','Por año']],tcSpendScale)}</select>${tcSpendScale==='30'?'':`<select aria-label="Fecha" onchange="tcSpendMonth=this.value;tcSpendPoint='';renderTC()">${options(tcSpendScale==='year'?[...new Set(monthKeys.map(k=>k.slice(0,4)))].map(y=>[monthKeys.find(k=>k.startsWith(y)),y]):monthKeys.map(k=>[k,k]),tcSpendMonth)}</select>`}</div></div><div style="height:260px;position:relative"><canvas id="tc-chart"></canvas></div>`;
   const controls=`<div class="tc-controls"><input id="tc-search" type="search" placeholder="Buscar movimiento…" value="${esc(tcSearch)}" oninput="tcSearchChange(this.value)"><div class="tc-control-row"><select aria-label="Estado" onchange="tcPreference('quick',this.value)">${options([['active','Activos'],['last','Última cuota'],['paid','Pagados'],['all','Todos']],tcQuick)}</select><select aria-label="Ordenar" onchange="tcPreference('sort',this.value)">${options([['date','Más recientes'],['amount','Monto pendiente'],['remaining','Cuotas restantes']],tcSort)}</select><select aria-label="Vista" onchange="tcPreference('view',this.value)">${options([['cards','Tarjetas'],['compact','Compacta'],['calendar','Calendario']],tcView)}</select></div>${filtrosHTML}<button class="v2-link" onclick="tcSearch='';tcQuick='active';portalSave('tc-quick','active');clearTcFiltros()">Limpiar filtros</button></div>`;
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">COMPROMISOS / TARJETAS</div><h1>Tarjeta de crédito</h1></div></div>
@@ -1186,7 +1188,7 @@ ${tcData.length?'':debugBox}
 <section class="v2-panel tc-controls"><h2>Análisis de tarjeta</h2><div class="tc-analysis-tabs"><button aria-pressed="${tcAnalysis==='gastos'}" onclick="tcAnalysis='gastos';portalSave('tc-analysis',tcAnalysis);renderTC()">Gastos realizados</button><button aria-pressed="${tcAnalysis==='cuotas'}" onclick="tcAnalysis='cuotas';portalSave('tc-analysis',tcAnalysis);renderTC()">Cuotas pendientes</button></div>${tcAnalysis==='gastos'?spendHTML:`<div class="v2-muted">Proyección según filtros de movimientos</div><div class="loan-value">${fmtM(deudaFiltrada)}</div>${delta===null?'':`<div class="v2-muted">Variación siguiente período: ${delta<0?'−':'+'}${fmtM(Math.abs(delta))}</div>`}<div style="height:260px;position:relative"><canvas id="tc-chart"></canvas></div><div class="tc-month-detail">${monthDetail()}</div>`}</section>
 <section id="tc-explorer" class="v2-panel"><h2>Movimientos · ${movsFiltrados.length}</h2>${controls}${tcView==='calendar'?matrix():tcView==='compact'?compact():commitmentCards(movsFiltrados,true)}<div class="commit-total">Total pendiente de la selección <strong>${fmtM(deudaFiltrada)}</strong></div></section>`;
   if(tcAnalysis==='gastos'){
-    requestAnimationFrame(()=>{const cv=document.getElementById('tc-chart');if(!cv)return;destroyChart('tc');const color=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#ff453a';const tt=makeExternalTooltip(j=>spendLabel(spendSeries[j][0]),j=>spendRows.filter(m=>m.day.startsWith(spendSeries[j][0])).map(m=>({color,label:m.movimiento,val:fmtM(m.total)})));charts.tc=new Chart(cv,{type:'bar',plugins:[BAR_LABELS],data:{labels:spendSeries.map(([k])=>spendLabel(k)),datasets:[{data:spendSeries.map(([,v])=>v),backgroundColor:spendSeries.map(([k])=>!tcSpendPoint||k===tcSpendPoint?color:'rgba(255,69,58,.25)'),borderRadius:7}]},options:{...stdBarOptions(tt),layout:{padding:{top:22}},onClick:(ev,els,ch)=>{const hit=ch.getElementsAtEventForMode(ev,'index',{intersect:false},false)[0];if(hit&&spendSeries[hit.index]){tcSpendPoint=spendSeries[hit.index][0];renderTC()}}}})});return;
+    requestAnimationFrame(()=>{const cv=document.getElementById('tc-chart');if(!cv)return;destroyChart('tc');const color='#78909C';const tt=makeExternalTooltip(j=>spendLabel(spendSeries[j][0]),j=>spendRows.filter(m=>m.day.startsWith(spendSeries[j][0])).map(m=>({color,label:m.movimiento,val:fmtM(m.total)})));charts.tc=new Chart(cv,{type:'bar',plugins:[TC_BAR_LABELS],data:{labels:spendSeries.map(([k])=>spendLabel(k)),datasets:[{data:spendSeries.map(([,v])=>v),backgroundColor:spendSeries.map(([k])=>!tcSpendPoint||k===tcSpendPoint?color:'rgba(120,144,156,.25)'),borderRadius:7}]},options:{...stdBarOptions(tt),layout:{padding:{top:22}},onClick:(ev,els,ch)=>{const hit=ch.getElementsAtEventForMode(ev,'index',{intersect:false},false)[0];if(hit&&spendSeries[hit.index]){tcSpendPoint=spendSeries[hit.index][0];renderTC()}}}})});return;
   }
   requestAnimationFrame(()=>{
     const canvas=document.getElementById('tc-chart');
@@ -1197,7 +1199,7 @@ ${tcData.length?'':debugBox}
     grad.addColorStop(0,'#0a84ff');grad.addColorStop(1,'#0066cc');
     const tcOpts={...stdBarOptions(tooltipFn),onClick:(event,elements,chart)=>{const hits=chart.getElementsAtEventForMode(event,'index',{intersect:false},false);if(hits.length&&proyMeses[hits[0].index]){tcPeriod=proyMeses[hits[0].index][0];renderTC()}},layout:{padding:{top:22}}};
     tcOpts.scales={...tcOpts.scales,y:{...tcOpts.scales.y,ticks:{...tcOpts.scales.y.ticks,callback:v=>{const a=Math.abs(v);if(a>=1e6)return`$${(a/1e6).toFixed(1).replace('.',',')}M`;if(a>=1e3)return`$${Math.round(a/1e3).toLocaleString('es-CL')}K`;return`$${Math.round(a).toLocaleString('es-CL')}`;}}}};
-    charts.tc=new Chart(canvas,{type:'bar',plugins:[BAR_LABELS],
+    charts.tc=new Chart(canvas,{type:'bar',plugins:[TC_BAR_LABELS],
       data:{labels:proyMeses.map(([mes])=>{const[m,y]=mes.split('-');return[m.slice(0,3).toUpperCase(),y];}),
         datasets:[{label:'Cuotas',data:proyMeses.map(([,v])=>v),backgroundColor:proyMeses.map(([m])=>m===tcPeriod?'#0a84ff':'rgba(10,132,255,.35)'),hoverBackgroundColor:'#0a84ff',borderWidth:0,borderRadius:7,borderSkipped:false}]},
       options:tcOpts});
