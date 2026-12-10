@@ -533,6 +533,8 @@ html.silver-collapsed .sidebar-nav .nav-item.active::after{right:3px;width:4px;h
 .credit-wallet .mw-metric strong{color:#f5f5f7}.credit-active-grid{align-items:start}.credit-active-grid .loan-card>summary{padding:16px}.credit-active-grid .loan-main{grid-template-columns:100px minmax(0,1fr);gap:16px}.credit-active-grid .loan-ring{width:100px;height:100px}.credit-active-grid .loan-monthly{margin-top:10px}.credit-active-grid .loan-details>div{background:var(--card);border:1px solid var(--border)}.loan-projection .loan-event{border-bottom:1px solid var(--border);padding:12px 0}.loan-projection .loan-event:last-child{border-bottom:0}.loan-projection .loan-event>div:last-child{flex:0 0 155px;font-variant-numeric:tabular-nums}.loan-goal .v2-track{background:var(--surface-nested);border-radius:8px;overflow:hidden}.loan-goal .v2-track i{display:block;height:100%;background:var(--accent);border-radius:8px}@media(max-width:600px){.credit-active-grid .loan-main{grid-template-columns:84px minmax(0,1fr);gap:12px}.credit-active-grid .loan-ring{width:84px;height:84px}.loan-projection .loan-event>div:last-child{flex-basis:112px}}
 /* Pending Wallet */
 .pending-wallet .mw-metric strong{color:#f5f5f7}.pending-person-list .person-card>summary{grid-template-columns:46px minmax(0,1fr) 340px 16px;padding:14px 16px;gap:10px}.pending-person-list .person-dual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pending-person-list .person-dual>div{min-width:0}.pending-person-list .person-dual strong{font-size:21px;font-variant-numeric:tabular-nums}.pending-person-list .person-share .v2-track{height:5px}.pending-person-list .pending-full{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.35fr);gap:12px;align-items:center}.pending-person-list .pending-full-head{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.pending-person-list .pending-full-amount{text-align:left}.pending-person-list .pending-full-progress{margin:0;min-width:0}.pending-person-list .pending-full-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}.pending-person-list .pending-full-metrics>div{min-width:0;padding:6px}.pending-person-list .pending-full-metrics strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.pending-person-list .pending-full-metrics>div:nth-child(2) strong{color:var(--green)}.pending-person-list .pending-full-metrics>div:nth-child(3) strong{color:var(--accent)}@media(max-width:1100px){.pending-person-list .pending-full{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pending-person-list .pending-full-metrics{grid-column:1/-1}}@media(max-width:650px){.pending-person-list .person-card>summary{grid-template-columns:36px minmax(0,1fr) 16px;padding:12px;gap:8px}.pending-person-list .person-dual{grid-column:1/3;grid-row:2;text-align:left}.pending-person-list .person-card>summary>.commit-chevron{grid-column:3;grid-row:1}.pending-person-list .person-dual strong{font-size:18px}.pending-person-list .pending-full{grid-template-columns:minmax(0,1fr);gap:8px}.pending-person-list .pending-full-metrics{grid-column:1}.pending-person-list .pending-full-head{flex-direction:row;justify-content:space-between}.pending-person-list .pending-full-amount{text-align:right}}
+/* Savings Wallet */
+.savings-history{margin-bottom:var(--gap)}.savings-month>summary{grid-template-columns:42px minmax(0,1fr) 155px 16px;padding:13px 16px}.savings-month-result{text-align:right}.savings-month-result small,.savings-metrics small{display:block;color:var(--muted);font-size:12px}.savings-month-result strong{font-size:21px;font-variant-numeric:tabular-nums}.savings-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.savings-metrics>div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px}.savings-metrics strong{font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.savings-rows{display:grid;gap:5px}.savings-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px}.savings-direction{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--surface-nested);font-size:19px}.savings-row strong{font-variant-numeric:tabular-nums;white-space:nowrap}@media(max-width:600px){.savings-month>summary{grid-template-columns:36px minmax(0,1fr) 105px 12px;padding:12px;gap:8px}.savings-month-result strong{font-size:17px}.savings-metrics>div{padding:7px}.savings-metrics strong{font-size:15px}.savings-row{padding:8px;gap:6px}}
 </style>
 </head>
 <body>
@@ -1330,48 +1332,23 @@ function renderAhorroMama(){
   const diff=prevSaldo!=null?saldoActual-prevSaldo.saldo:null;
   const mamaMeses=saldoPorMes.map(s=>s.mes);
 
-  const tablaRows=[...mamaMeses].reverse().map(mes=>{
-    const rows=mamaData.filter(r=>r.mes===mes);
-    const sp=saldoPorMes.find(s=>s.mes===mes);
-    const netColor=sp.neto<0?'var(--red)':sp.neto>0?'var(--green)':'var(--text)';
-    const grupoMap={};
-    rows.forEach(r=>{const key=r.detalle.trim();if(!grupoMap[key])grupoMap[key]={detalle:key,monto:0,tipo:r.tipo};grupoMap[key].monto+=r.monto;});
-    const rowsHTML=Object.values(grupoMap)
-      .sort((a,b)=>{const d=(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1);return d!==0?d:a.detalle.localeCompare(b.detalle,'es');})
-      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'var(--green)':'var(--red)';
-        return`<tr><td style="padding:5px 10px;font-size:12px;color:var(--muted);font-weight:600;padding-left:22px"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${color};margin-right:5px;vertical-align:middle"></span>${esc(g.detalle)}</td><td style="padding:5px 10px;text-align:right;font-size:12px;font-weight:800;color:${color}">${ing?'+':'-'}${fmtM(g.monto)}</td></tr>`;
-      }).join('');
-    const gastoRatio=sp.ingresos>0?Math.min(Math.round(sp.gastos/sp.ingresos*100),100):0;
-    const barClr=oceanAccent();
-    return`<tbody><tr style="background:rgba(255,255,255,.04);border-top:2px solid var(--border)">
-      <td style="padding:7px 10px;font-size:12px;font-weight:800;color:var(--text)">
-        ${fmtMesLabel(mes)}
-        <div style="margin-top:4px;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;min-width:80px">
-          <div style="height:100%;width:${gastoRatio}%;background:${barClr};border-radius:4px;transition:width .4s"></div>
-        </div>
-        <div style="font-size:9px;font-weight:700;color:${barClr};margin-top:2px">${gastoRatio}% gastado</div>
-      </td>
-      <td style="padding:7px 10px;text-align:right;font-size:12px;font-weight:800;color:${netColor}">${(sp.neto>=0?'+':'-')+fmtM(Math.abs(sp.neto))}</td>
-    </tr>${rowsHTML}</tbody>`;
+  const latest=saldoPorMes.at(-1);
+  const signed=v=>(v<0?'−':v>0?'+':'')+fmtM(Math.abs(v));
+  const tone=v=>v<0?'var(--red)':v>0?'var(--green)':'var(--text)';
+  if(mamaEvoRange!==0)mamaEvoRange=6;
+  const history=[...saldoPorMes].reverse().map((sp,i)=>{
+    const groups=new Map();
+    mamaData.filter(r=>r.mes===sp.mes).forEach(r=>{const key=JSON.stringify([r.tipo,r.detalle.trim()]);if(!groups.has(key))groups.set(key,{detalle:r.detalle.trim(),tipo:r.tipo,monto:0});groups.get(key).monto+=r.monto;});
+    const rows=[...groups.values()].sort((a,b)=>(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1)||a.detalle.localeCompare(b.detalle,'es'));
+    return `<details class="person-card savings-month" ${i===0?'open':''}><summary><div class="person-avatar" aria-hidden="true">▦</div><div class="person-name"><strong>${esc(fmtMesLabel(sp.mes))}</strong><div class="v2-muted">${rows.length} Conceptos</div></div><div class="savings-month-result"><small>Resultado</small><strong style="color:${tone(sp.neto)}">${signed(sp.neto)}</strong></div><span class="commit-chevron">⌄</span></summary><div class="person-body"><div class="savings-metrics">${[['Ingresos',fmtM(sp.ingresos),'var(--green)'],['Gastos',fmtM(sp.gastos),'var(--red)'],['Saldo Acumulado',signed(sp.saldo),'var(--accent)']].map(([l,v,c])=>`<div><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('')}</div><div class="savings-rows">${rows.map(g=>`<div class="savings-row"><span class="savings-direction" style="color:${g.tipo==='ingreso'?'var(--green)':'var(--red)'}">${g.tipo==='ingreso'?'↙':'↗'}</span><span>${esc(g.detalle)}</span><strong style="color:${g.tipo==='ingreso'?'var(--green)':'var(--red)'}">${g.tipo==='ingreso'?'+':'−'}${fmtM(g.monto)}</strong></div>`).join('')}</div></div></details>`;
   }).join('');
-
-
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">FAMILIA / CUENTAS INDEPENDIENTES</div><h1>Ahorro Mamá</h1></div><button class="v2-link" onclick="v2Go('mama')">Movimientos Mamá →</button></div>
-<div class="v2-hero"><div><div class="v2-muted">Saldo acumulado registrado</div><div class="v2-value" style="color:${saldoActual<0?'var(--red)':'var(--text)'}">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))}</div><div class="v2-muted">${saldoActual>=0?'Disponible':'Déficit'}</div></div></div>
-<div class="v2-grid">${[['Ingresos del último período',saldoPorMes.at(-1)?.ingresos||0],['Gastos del último período',saldoPorMes.at(-1)?.gastos||0],['Resultado del último período',saldoPorMes.at(-1)?.neto||0]].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l}</div><div class="v2-value" style="color:${l.startsWith('Resultado')?(v<0?'var(--red)':v>0?'var(--green)':'var(--text)'):'var(--text)'}">${v<0?'−':''}${fmtM(Math.abs(v))}</div></div>`).join('')}</div>
-
-${UI.sectionLabel('Ahorro Mamá')}
-<div class="mama-grid" style="margin-bottom:24px">
-  ${UI.card('Ingresos · Gastos · Saldo acumulado',
-    UI.periodToggle(mamaEvoRange,[{val:12,label:'12M',fn:'setAhorroMamaRange(12,this)'},{val:0,label:'Todo',fn:'setAhorroMamaRange(0,this)'}],'ahorroMama'),
-    `<div style="position:relative;height:340px"><canvas id="mama-chart"></canvas></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--accent)',label:'Acumulado'}])}`)}
-  ${UI.card('Movimientos por Mes','',`<div class="tbl-scroll" style="max-height:380px"><table style="width:100%">
-    <thead><tr style="border-bottom:2px solid var(--border)">
-      <th style="padding:8px 10px;font-size:10px;font-weight:800;color:var(--accent);text-align:left;position:sticky;top:0;background:var(--card);z-index:1">Detalle</th>
-      <th style="padding:8px 10px;font-size:10px;font-weight:800;color:var(--accent);text-align:right;position:sticky;top:0;background:var(--card);z-index:1">Monto</th>
-    </tr></thead>${tablaRows}</table></div>`)}
-</div>`;
+<div class="tc-wallet monthly-wallet savings-wallet"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value" style="color:${saldoActual<0?'#FF6574':'#00D2BE'}">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div><div class="loan-hero-metrics mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'#F5F5F7'],['Gastos',fmtM(latest.gastos),'#F5F5F7'],['Resultado',signed(latest.neto),latest.neto<0?'#FF6574':latest.neto>0?'#82D9A0':'#F5F5F7'],['Último Período',fmtMesLabel(latest.mes),'#F5F5F7']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></div>
+${UI.sectionLabel('Evolución del Ahorro')}
+${UI.card('Ingresos · Gastos · Saldo Acumulado',UI.periodToggle(mamaEvoRange,[{val:6,label:'6 Meses',fn:'setAhorroMamaRange(6,this)'},{val:0,label:'Todo',fn:'setAhorroMamaRange(0,this)'}],'ahorroMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="mama-chart"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--accent)',label:'Saldo Acumulado'}])}`)}
+${UI.sectionLabel('Movimientos por Mes')}
+<div class="person-list savings-history">${history}</div>`;
   renderAhorroMamaChart(saldoPorMes);
 }
 function renderAhorroMamaChart(saldoPorMes){
@@ -1380,22 +1357,23 @@ function renderAhorroMamaChart(saldoPorMes){
   const canvas=document.getElementById('mama-chart');
   if(!canvas) return;
   destroyChart('mama');
+  document.getElementById('savings-chart-size').style.minWidth=(slice.length*95)+'px';
   const labels=slice.map(s=>{const[m,y]=s.mes.split('-');return[m.slice(0,3).toUpperCase(),y];});
   const labelsFmt=slice.map(s=>fmtMesLabel(s.mes));
   const tooltipFn=makeExternalTooltip(i=>labelsFmt[i],i=>{
     const s=slice[i],fmtS=v=>v<0?`-${fmtM(Math.abs(v))}`:fmtM(v);
-    return[{color:'var(--accent)',label:'Acumulado',val:fmtS(s.saldo)},{color:'var(--green)',label:'Ingresos',val:fmtM(s.ingresos)},{color:'var(--red)',label:'Gastos',val:fmtM(s.gastos)},{color:s.neto<0?'var(--red)':s.neto>0?'var(--green)':'var(--muted)',label:'Resultado del mes',val:fmtS(s.neto)}];
+    return[{color:'var(--accent)',label:'Acumulado',val:fmtS(s.saldo)},{color:'var(--green)',label:'Ingresos',val:fmtM(s.ingresos)},{color:'var(--red)',label:'Gastos',val:fmtM(s.gastos)},{color:s.neto<0?'var(--red)':s.neto>0?'var(--green)':'var(--muted)',label:'Resultado del Mes',val:fmtS(s.neto)}];
   });
-  charts.mama=new Chart(canvas,{type:'bar',plugins:[MAMA_BAR_LABELS],
+  charts.mama=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],
     data:{labels,datasets:[
       {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:familyIncome+'99',borderColor:familyIncome,borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
       {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:familyExpense+'80',borderColor:familyExpense,borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
       {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:oceanAccent(),borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:oceanAccent(),pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,bottom:14}},events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
       scales:{
-        x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxRotation:0}},
+        x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',autoSkip:false,maxRotation:0}},
         y:{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
         ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:oceanAccent(),callback:v=>fmtM(v,true)}}
       }}});
