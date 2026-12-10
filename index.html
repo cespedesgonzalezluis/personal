@@ -432,6 +432,7 @@ button,input,select,textarea{font-family:var(--font)}
 .ct-label{font-size:13px;font-weight:500}
 .ct-val{font-size:15px;font-weight:600;letter-spacing:-.015em}
 .ct-dot{width:9px;height:9px;border-radius:50%}
+.commit-list{display:grid;gap:8px}.commit-item{border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden}.commit-item summary{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:10px;padding:15px;align-items:center;cursor:pointer;list-style:none}.commit-item summary::-webkit-details-marker{display:none}.commit-name{font-size:16px;font-weight:600;overflow-wrap:anywhere}.commit-money{text-align:right}.commit-money strong{font-size:20px;font-weight:600}.commit-progress{grid-column:1/-1;display:grid;grid-template-columns:minmax(30px,1fr) auto;gap:12px;align-items:center;font-size:12px;color:var(--muted)}.commit-detail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:15px;border-top:1px solid var(--border)}.commit-chevron{color:var(--muted)}.commit-item[open] .commit-chevron{transform:rotate(180deg)}.commit-total{display:flex;justify-content:space-between;padding:16px 4px;font-weight:600}@media(max-width:600px){.commit-detail{grid-template-columns:repeat(2,minmax(0,1fr))}.commit-money strong{font-size:17px}.commit-progress{grid-template-columns:1fr}.commit-item summary{padding:12px}}
 </style>
 </head>
 <body>
@@ -884,12 +885,12 @@ async function loadData(){
     }
 
     months=[...new Set(rawData.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
-    selMonth=months[months.length-1];
+    selMonth=months.includes(portalRead('month'))?portalRead('month'):months[months.length-1];
+    tcFiltroMes=portalRead('tc-month');tcFiltroMov=portalRead('tc-mov');pendDistFiltro=portalRead('pend-filter');
     document.getElementById('month-select').innerHTML=months.map(m=>`<option value="${m}"${m===selMonth?' selected':''}>${fmtMesLabel(m)}</option>`).join('');
     const now=new Date();
     document.getElementById('sidebar-ts').textContent=now.toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
-    const initial=[...document.querySelectorAll('.nav-item')].find(b=>b.getAttribute('onclick')?.startsWith("setTab('inicio',"));
-    if(initial)setTab('inicio',initial);else renderOverview();
+    portalRestore();
   }catch(e){
     document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${esc(e.message)}</small><div><button class="v2-link" onclick="loadData()">Reintentar</button></div></div>`;
   }
@@ -924,7 +925,7 @@ function buildDistSegs(mes){
 }
 
 // ── PÁGINA: MENSUAL ──
-function onMonthChange(){selMonth=document.getElementById('month-select').value; const tab=document.querySelector('.nav-item.active')?.dataset?.tab||'mensual'; if(tab==='mensual') renderPage();else if(tab==='inicio')renderOverview();}
+function onMonthChange(){selMonth=document.getElementById('month-select').value;portalSave('month',selMonth); const tab=document.querySelector('.nav-item.active')?.dataset?.tab||'mensual'; if(tab==='mensual') renderPage();else if(tab==='inicio')renderOverview();}
 function setMes(m){selMonth=m;renderPage();}
 function setDetCat(cat){detCatFiltro=cat;renderDetalle(prevMesGlobal);renderDist();}
 function setDistFiltro(key){detCatFiltro=detCatFiltro===key?'':key;renderDetalle(prevMesGlobal);renderDist();}
@@ -1071,9 +1072,9 @@ function renderDist(){
   if(wrap) wrap.innerHTML=UI.distBar(segsF,total,'setDistFiltro');
 }
 
-function setTcMes(v){tcFiltroMes=v;renderTC();}
-function setTcMov(v){tcFiltroMov=v;renderTC();}
-function clearTcFiltros(){tcFiltroMes='';tcFiltroMov='';renderTC();}
+function setTcMes(v){tcFiltroMes=v;portalSave('tc-month',v);renderTC();}
+function setTcMov(v){tcFiltroMov=v;portalSave('tc-mov',v);renderTC();}
+function clearTcFiltros(){tcFiltroMes='';tcFiltroMov='';portalSave('tc-month','');portalSave('tc-mov','');renderTC();}
 // ── PÁGINA: TARJETA CRÉDITO ──
 function renderTC(){
   hideTooltip();
@@ -1165,22 +1166,7 @@ function renderTC(){
 <section class="v2-panel" style="margin-bottom:16px"><h2>Compras próximas a terminar</h2>${todosMovsPend.filter(m=>m.pendientesCount===1).slice(0,6).map(m=>`<div class="v2-row"><span>${esc(m.movimiento)} · ${esc(fmtMesCorto(m.mesFin))}</span><strong>${fmtM(m.pendientesMonto)}</strong></div>`).join('')||'<div class="v2-muted">Sin compras en última cuota</div>'}</section>
 ${debugBox}
 ${UI.card('Proyección Mensual',`<div style="font-size:11px;color:var(--muted);font-weight:600">${proyMeses.length} meses</div>`,`<div style="position:relative;height:260px"><canvas id="tc-chart"></canvas></div>`,'margin-bottom:var(--gap)')}
-${UI.card('Movimientos Pendientes',`<div style="font-size:11px;color:var(--muted)">${movsFiltrados.length} movimientos</div>`,`${filtrosHTML}
-<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12px">
-  <thead><tr style="border-bottom:2px solid var(--border)">
-    <th class="tc-th" style="text-align:left">Movimiento</th><th class="tc-th" style="text-align:center">Fecha</th>
-    <th class="tc-th" style="text-align:right">$ Total</th><th class="tc-th" style="text-align:right">$ Pagado</th>
-    <th class="tc-th" style="text-align:right">$ Pendiente</th><th class="tc-th" style="text-align:right">$ Cuota</th>
-    <th class="tc-th" style="text-align:center">Cuotas</th><th class="tc-th" style="text-align:center">Mes Fin</th>
-  </tr></thead>
-  <tbody>${tbodyRows}</tbody>
-  <tfoot><tr style="border-top:2px solid var(--border);background:rgba(0,0,0,.015)">
-    <td colspan="4" style="padding:9px;font-weight:700;color:var(--text)">Total Pendiente</td>
-    <td style="padding:9px 8px;text-align:right;font-weight:800;color:#ff453a;font-size:13px">${fmtM(deudaFiltrada)}</td>
-    <td style="padding:9px 8px;text-align:right;font-weight:800;color:var(--muted);font-size:13px">${fmtM(movsFiltrados.reduce((a,m)=>a+m.valorCuota,0))}</td>
-    <td colspan="2"></td>
-  </tr></tfoot>
-</table></div>`)}`;
+${UI.card('Compras en cuotas',`${movsFiltrados.length} movimientos`,filtrosHTML+commitmentCards(movsFiltrados,true)+`<div class="commit-total">Total pendiente <strong>${fmtM(deudaFiltrada)}</strong></div>`)}`;
 
   requestAnimationFrame(()=>{
     const canvas=document.getElementById('tc-chart');
@@ -1515,7 +1501,7 @@ function renderNewMamaChart(saldoPorMes){
 }
 
 // ── PÁGINA: PENDIENTES ──
-function setPendFiltro(resp){pendDistFiltro=pendDistFiltro===resp?'':resp;renderPendientes();}
+function setPendFiltro(resp){pendDistFiltro=pendDistFiltro===resp?'':resp;portalSave('pend-filter',pendDistFiltro);renderPendientes();}
 
 function renderPendientes(){
   hideTooltip();
@@ -1580,40 +1566,8 @@ function renderPendientes(){
 
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">COMPROMISOS / RESPONSABLES</div><h1>Pendientes</h1></div></div><div class="v2-hero"><div><div class="v2-muted">Total pendiente según selección</div><div class="v2-value">${fmtM(totalPend)}</div><div class="v2-muted">${filteredItems.length} compromisos activos</div></div><div><div class="v2-muted">Responsables con pendientes</div><div class="v2-value">${distSegs.length}</div></div></div><div class="v2-grid">${distSegs.map((d,i)=>`<button class="v2-panel" style="text-align:left;color:var(--text);cursor:pointer" data-resp-index="${i}" onclick="v2SelectResponsible(this)"><div class="v2-muted">${esc(d.label)}</div><div class="v2-value">${fmtM(d.amt)}</div><div class="v2-track"><i style="width:${totalDist>0?Math.min(100,d.amt/totalDist*100):0}%"></i></div><div class="v2-muted">${totalDist>0?Math.round(d.amt/totalDist*100):0}% del total</div></button>`).join('')}</div>
-${UI.sectionLabel('Distribución por responsable')}
-<div class="card" style="margin-bottom:var(--gap)">
-  ${UI.distBar(distSegs,totalDist,'setPendFiltro')}
-  ${pendDistFiltro?`<div style="margin-top:8px"><button class="btn-clear" onclick="setPendFiltro('')">✕ ${esc(pendDistFiltro)}</button></div>`:''}
-</div>
-${UI.sectionLabel('Detalle de compromisos')}
-<div class="card" style="margin-bottom:var(--gap)">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-    <div style="font-size:13px;font-weight:800;color:var(--text)">Compromisos activos</div>
-    <div style="font-size:11px;color:var(--muted)">${filteredItems.length} ítems${pendDistFiltro?' · '+pendDistFiltro:''}</div>
-  </div>
-  <div style="overflow-x:auto">
-  <table style="border-collapse:collapse;font-size:12px;width:100%">
-    <thead><tr style="border-bottom:2px solid var(--border)">
-      <th class="tc-th" style="text-align:left;position:sticky;top:0;background:var(--card);z-index:1">Responsable</th>
-      <th class="tc-th" style="text-align:center;position:sticky;top:0;background:var(--card);z-index:1">Fecha</th>
-      <th class="tc-th" style="text-align:left;position:sticky;top:0;background:var(--card);z-index:1">Detalle</th>
-      <th class="tc-th" style="text-align:right;position:sticky;top:0;background:var(--card);z-index:1">$ Total</th>
-      <th class="tc-th" style="text-align:right;position:sticky;top:0;background:var(--card);z-index:1">$ Pagado</th>
-      <th class="tc-th" style="text-align:right;position:sticky;top:0;background:var(--card);z-index:1">$ Pendiente</th>
-      <th class="tc-th" style="text-align:right;position:sticky;top:0;background:var(--card);z-index:1">$ Cuota</th>
-      <th class="tc-th" style="text-align:center;position:sticky;top:0;background:var(--card);z-index:1"># Cuotas</th>
-      <th class="tc-th" style="text-align:center;position:sticky;top:0;background:var(--card);z-index:1">Mes Fin</th>
-    </tr></thead>
-    <tbody>${tableRows}</tbody>
-    <tfoot><tr style="border-top:2px solid var(--border);background:rgba(0,0,0,.015)">
-      <td colspan="4" style="padding:9px;font-weight:700;color:var(--text)">Total</td>
-      <td style="padding:9px 8px;text-align:right;font-weight:800;color:#248a3d">${fmtM(filteredItems.reduce((a,i)=>a+(i.total>0?i.total-i.montoPendiente:i.pagadas*i.valorCuota),0))}</td>
-      <td style="padding:9px 8px;text-align:right;font-weight:800;color:var(--text);font-size:13px">${fmtM(totalPend)}</td>
-      <td style="padding:9px 8px;text-align:right;font-weight:800;color:var(--muted)">${fmtM(filteredItems.reduce((a,i)=>a+i.valorCuota,0))}</td>
-      <td colspan="2"></td>
-    </tr></tfoot>
-  </table></div>
-</div>
+${pendDistFiltro?`<button class="v2-link" onclick="setPendFiltro('')">Ver todos los responsables ×</button>`:''}
+${UI.card('Detalle de compromisos',`${filteredItems.length} activos`,commitmentCards(filteredItems,false))}
 ${UI.sectionLabel('Proyección de pagos')}
 ${UI.card('',`<div style="font-size:11px;color:var(--muted)">${proy.length} meses</div>`,`<div style="position:relative;height:240px"><canvas id="pend-proy"></canvas></div>`,'margin-bottom:var(--gap)')}`;
 
@@ -1849,7 +1803,16 @@ ${UI.sectionLabel('Liquidez · Cuenta Corriente')}
 function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('active');}
 function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');}
 const TAB_TITLES={inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',varios:'Herramientas',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
-function setTab(tab,btn){
+function portalRead(k){try{return localStorage.getItem('personal-'+k)||''}catch(e){return ''}}
+function portalSave(k,v){try{localStorage.setItem('personal-'+k,v||'')}catch(e){}}
+function portalRoute(tab){return [...document.querySelectorAll('.nav-item')].find(b=>b.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"))}
+function portalRestore(){const tab=location.hash.slice(1)||portalRead('tab')||'inicio';const b=portalRoute(tab)||portalRoute('inicio');if(b)setTab(portalRoute(tab)?tab:'inicio',b,false);else renderOverview()}
+window.addEventListener('popstate',portalRestore);
+function commitmentCards(items,isTC){
+ return '<div class="commit-list">'+(items.map(m=>{const name=isTC?m.movimiento:m.detalle, pending=isTC?m.pendientesMonto:m.montoPendiente, paid=m.total>0?m.total-pending:m.pagadas*m.valorCuota, count=isTC?m.pendientesCount:Math.max(0,m.cuotas-m.pagadas), pct=m.cuotas>0?Math.max(0,Math.min(100,m.pagadas/m.cuotas*100)):0;return `<details class="commit-item"><summary><div class="commit-main"><div class="commit-name">${esc(name)} ${count===1?UI.pillUltima():''}</div><div class="v2-muted">${isTC?esc(fmtFecha(m.fecha)):esc(m.responsable)} · Finaliza ${esc(fmtMesCorto(m.mesFin))}</div></div><div class="commit-money"><div class="v2-muted">Pendiente</div><strong>${fmtM(pending)}</strong></div><span class="commit-chevron">⌄</span><div class="commit-progress"><div class="v2-track"><i style="width:${pct}%"></i></div><span>${m.pagadas}/${m.cuotas} cuotas · ${fmtM(m.valorCuota)}/mes</span></div></summary><div class="commit-detail">${[['Monto original',fmtM(m.total)],['Pagado',fmtM(paid)],['Cuotas restantes',count],['Fecha registrada',fmtFecha(m.fecha)]].map(([k,v])=>`<div><div class="v2-muted">${k}</div><strong>${esc(v)}</strong></div>`).join('')}</div></details>`}).join('')||'<div class="v2-muted">Sin compromisos para esta selección.</div>')+'</div>';
+}
+function setTab(tab,btn,push=true){
+  portalSave('tab',tab);if(push&&location.hash!=='#'+tab)history.pushState(null,'','#'+tab);
   document.querySelectorAll('.nav-item').forEach(b=>{b.classList.remove('active');b.dataset.tab='';});
   Object.keys(charts).forEach(destroyChart);
   btn.classList.add('active');btn.dataset.tab=tab;
@@ -1886,7 +1849,7 @@ let v2Private=false;
 let v2ResponsibleLabels=[];
 function v2SelectResponsible(btn){const label=v2ResponsibleLabels[Number(btn.dataset.respIndex)];if(label!==undefined)setPendFiltro(label);}
 function v2Go(tab){const b=[...document.querySelectorAll('.nav-item')].find(el=>el.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"));if(b)setTab(tab,b);}
-function v2ChangePeriod(value){selMonth=value;document.getElementById('month-select').value=value;const tab=document.querySelector('.nav-item.active')?.dataset.tab; if(tab==='inicio')renderOverview();else renderPage();}
+function v2ChangePeriod(value){selMonth=value;portalSave('month',value);document.getElementById('month-select').value=value;const tab=document.querySelector('.nav-item.active')?.dataset.tab; if(tab==='inicio')renderOverview();else renderPage();}
 function v2PeriodPicker(){return '<select aria-label="Período financiero" class="v2-link" onchange="v2ChangePeriod(this.value)">'+months.map(m=>'<option value="'+esc(m)+'"'+(m===selMonth?' selected':'')+'>'+esc(fmtMesLabel(m))+'</option>').join('')+'</select>';}
 function v2Privacy(){v2Private=!v2Private;document.getElementById('v2-overview')?.classList.toggle('v2-private',v2Private);const b=document.getElementById('v2-privacy');if(b)b.textContent=v2Private?'Mostrar montos':'Ocultar montos';}
 function v2Budget(){
