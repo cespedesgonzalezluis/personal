@@ -392,7 +392,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 
 /* Personal 2.0 — overview */
 .v2-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0 24px}.v2-head h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.055em;margin:4px 0;font-weight:750}.v2-muted{color:var(--muted);font-size:12px}.v2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.v2-panel{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;min-width:0}.v2-panel h2{font-size:16px;margin:0 0 12px}.v2-value{font-size:clamp(20px,2.5vw,32px);font-weight:750;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:8px 0}.v2-hero{background:linear-gradient(125deg,#14262c,#103b3a);color:#fff;border-radius:24px;padding:26px;display:flex;justify-content:space-between;align-items:center;gap:20px}.v2-hero .v2-muted{color:#b5d0ce}.v2-hero .v2-value{font-size:clamp(32px,5vw,54px)}.v2-two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:16px 0}.v2-link{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit}.v2-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.v2-row:last-child{border:0}.v2-private .v2-value,.v2-private .v2-amount{filter:blur(8px);user-select:none}.v2-private .v2-chart{visibility:hidden}.v2-chart{height:250px;position:relative}.v2-hero .v2-link{background:#ffffff12;color:white;border-color:#ffffff30}@media(max-width:700px){.v2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-two{grid-template-columns:1fr}.v2-panel{padding:14px}.v2-hero{padding:20px;align-items:flex-start;flex-direction:column}.v2-chart{height:220px}.v2-head{margin-top:4px}.sidebar-nav{overflow-x:auto}}
-.v2-track{height:5px;background:var(--border);border-radius:8px;overflow:hidden;margin:0 0 8px}.v2-track i{display:block;height:100%;background:#00b5a5;border-radius:8px}.v2-panel .v2-row strong{font-variant-numeric:tabular-nums}.v2-panel button:focus-visible,.v2-link:focus-visible{outline:2px solid #00b5a5;outline-offset:3px}@media(max-width:700px){.sidebar-nav{justify-content:flex-start}.sidebar-nav .nav-item{flex:0 0 76px;min-width:76px}.v2-head{flex-wrap:wrap}.v2-value{overflow-wrap:anywhere}}.v2-panel{transition:border-color .18s,transform .18s}button.v2-panel:hover{border-color:#00b5a5;transform:translateY(-2px)}@media(prefers-reduced-motion:reduce){.v2-panel{transition:none}}</style>
+.v2-track{height:5px;background:var(--border);border-radius:8px;overflow:hidden;margin:0 0 8px}.v2-track i{display:block;height:100%;background:#00b5a5;border-radius:8px}.v2-panel .v2-row strong{font-variant-numeric:tabular-nums}.v2-panel button:focus-visible,.v2-link:focus-visible{outline:2px solid #00b5a5;outline-offset:3px}@media(max-width:700px){.sidebar-nav{justify-content:flex-start}.sidebar-nav .nav-item{flex:0 0 76px;min-width:76px}.v2-head{flex-wrap:wrap}.v2-value{overflow-wrap:anywhere}}.v2-panel{transition:border-color .18s,transform .18s}button.v2-panel:hover{border-color:#00b5a5;transform:translateY(-2px)}@media(prefers-reduced-motion:reduce){.v2-panel{transition:none}}.v2-controls{display:flex;flex-wrap:wrap;gap:8px}.v2-hero{flex-wrap:wrap}.v2-panel,.card{font-variant-numeric:tabular-nums}.v2-link{max-width:100%}.v2-chart canvas{touch-action:pan-y}.v2-panel:focus-visible{outline:2px solid #00b5a5;outline-offset:3px}@media(max-width:700px){.v2-controls{width:100%}.v2-controls>*{flex:1}.v2-hero .v2-value{font-size:32px}.v2-grid .v2-value{font-size:20px}.v2-head h1{font-size:30px}.v2-panel h2{font-size:15px}.v2-link{min-height:44px}.v2-row{line-height:1.45}.v2-chart{height:240px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}}</style>
 </head>
 <body>
 <div class="chart-tooltip" id="chartTooltip">
@@ -662,25 +662,25 @@ function destroyChart(key){if(charts[key]){charts[key].destroy();delete charts[k
 function lineDataset(label,data,color,dash){
   return{label,data,borderColor:color,borderWidth:2.5,
     ...(dash?{borderDash:dash}:{}),
-    pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:color,
+    pointRadius:1.5,pointHoverRadius:6,pointBackgroundColor:color,
     pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.35};
 }
 function stdLineOptions(tooltipFn, maxTicks=12){
-  return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],
+  return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],
     interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
     scales:{
       x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxTicksLimit:maxTicks,maxRotation:0}},
-      y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}}
+      y:{grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}}
     }};
 }
 function stdBarOptions(tooltipFn){
-  return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],
+  return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],
     animation:{duration:500,easing:'easeOutQuart'},
     plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
     scales:{
       x:{grid:{display:false},border:{display:false},ticks:{font:{family:SF,size:11,weight:'700'},color:'#9CA3AF',maxRotation:45}},
-      y:{grid:{color:'rgba(255,255,255,.06)',drawTicks:false},border:{display:false},
+      y:{grid:{color:'rgba(128,128,128,.14)',drawTicks:false},border:{display:false},
         ticks:{font:{family:SF,size:11},color:'#9CA3AF',padding:8,callback:v=>fmtM(v,true)}}
     }};
 }
@@ -881,6 +881,7 @@ function setEvoRange(n,btn){
 }
 function renderPage(){
   hideTooltip();
+  if(!selMonth){document.getElementById('page-content').textContent='Sin períodos registrados';return;}
   const s=sumsFor(selMonth);
   const selIdx=months.indexOf(selMonth);
   const prevMes=selIdx>0?months[selIdx-1]:null;
@@ -888,7 +889,7 @@ function renderPage(){
   const[mes,año]=selMonth.split('-');
   const mesLabel=fmtMesLabel(selMonth);
   document.getElementById('page-content').innerHTML=`
-<div class="v2-head"><div><div class="v2-muted">MI DINERO / ANÁLISIS</div><h1>Reporte mensual</h1><div class="v2-muted">${esc(mesLabel)}</div></div></div>
+<div class="v2-head"><div><div class="v2-muted">MI DINERO / ANÁLISIS</div><h1>Reporte mensual</h1><div class="v2-muted">${esc(mesLabel)}</div></div>${v2PeriodPicker()}</div>
 <div class="v2-hero"><div><div class="v2-muted">Ingresos registrados</div><div class="v2-value">${fmtM(s.ing)}</div><div class="v2-muted">Gastos y tarjeta se muestran por separado</div></div><div><div class="v2-muted">Gastos sin tarjeta / ingreso</div><div class="v2-value">${s.ing>0?Math.round(s.gasto/s.ing*100)+'%':'—'}</div></div></div>
 <div class="kpi-strip">
   ${UI.kpiCard('Ingreso',fmtM(s.ing),deltaKpi(s.ing,prev?.ing))}
@@ -965,12 +966,12 @@ function renderDistEvo(){
     return{color:c.color,label:c.label,val:`${fmtM(c.amts[i])} · ${c.pcts[i].toFixed(1)}%${dStr}`};
   }));
   const yScale=distCatFilter
-    ?{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>`${v}%`}}
-    :{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>`${v}%`},min:0,max:100};
+    ?{grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>`${v}%`}}
+    :{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>`${v}%`},min:0,max:100};
   destroyChart('dist');
   charts.dist=new Chart(document.getElementById('chartDist'),{type:'line',
     data:{labels,datasets:pctData.map(cat=>({label:cat.label,data:cat.pcts,borderColor:cat.color+'cc',backgroundColor:cat.color+'0d',borderWidth:1.5,pointRadius:2,pointHoverRadius:4,pointBackgroundColor:cat.color,pointBorderColor:'#fff',pointBorderWidth:1,fill:true,tension:.4,...(distCatFilter?{}:{stack:'area'})}))},
-    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},scales:{x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxTicksLimit:evoRange===0?20:evoRange,maxRotation:0}},y:yScale}}});
+    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},scales:{x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxTicksLimit:evoRange===0?20:evoRange,maxRotation:0}},y:yScale}}});
   const legendEl=document.getElementById('dist-legend');
   if(legendEl) legendEl.innerHTML=UI.chartLegend(pctData.map(c=>({color:c.color,label:c.label})));
   const pillsEl=document.getElementById('dist-cat-pills');
@@ -1351,11 +1352,11 @@ function renderAhorroMamaChart(saldoPorMes){
       {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(237,22,80,.5)',borderColor:'rgba(237,22,80,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
       {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#00D2BE',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#00D2BE',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],interaction:{mode:'index',intersect:false},
+    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
       scales:{
         x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxRotation:0}},
-        y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
+        y:{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
         ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:'#00D2BE',callback:v=>fmtM(v,true)}}
       }}});
 }
@@ -1455,11 +1456,11 @@ function renderNewMamaChart(saldoPorMes){
       {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(237,22,80,.5)',borderColor:'rgba(237,22,80,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
       {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#00D2BE',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#00D2BE',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],interaction:{mode:'index',intersect:false},
+    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
       scales:{
         x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxRotation:0}},
-        y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
+        y:{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
         ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:'#00D2BE',callback:v=>fmtM(v,true)}}
       }}});
 }
@@ -1801,7 +1802,9 @@ function closeSidebar(){document.getElementById('sidebar').classList.remove('ope
 const TAB_TITLES={inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',varios:'Herramientas',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
 function setTab(tab,btn){
   document.querySelectorAll('.nav-item').forEach(b=>{b.classList.remove('active');b.dataset.tab='';});
+  Object.keys(charts).forEach(destroyChart);
   btn.classList.add('active');btn.dataset.tab=tab;
+  btn.scrollIntoView({block:'nearest',inline:'nearest'});
   document.title=`Mi Portal · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
   const pages={inicio:renderOverview,varios:renderVarios,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
@@ -1833,12 +1836,51 @@ function cycleTheme(){
 let v2Private=false;
 let v2ResponsibleLabels=[];
 function v2SelectResponsible(btn){const label=v2ResponsibleLabels[Number(btn.dataset.respIndex)];if(label!==undefined)setPendFiltro(label);}
-function v2Go(tab){const b=document.querySelector('.nav-item[onclick*="setTab(\''+tab+'\'"]');if(b)setTab(tab,b);}
+function v2Go(tab){const b=[...document.querySelectorAll('.nav-item')].find(el=>el.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"));if(b)setTab(tab,b);}
+function v2ChangePeriod(value){selMonth=value;document.getElementById('month-select').value=value;const tab=document.querySelector('.nav-item.active')?.dataset.tab; if(tab==='inicio')renderOverview();else renderPage();}
+function v2PeriodPicker(){return '<select aria-label="Período financiero" class="v2-link" onchange="v2ChangePeriod(this.value)">'+months.map(m=>'<option value="'+esc(m)+'"'+(m===selMonth?' selected':'')+'>'+esc(fmtMesLabel(m))+'</option>').join('')+'</select>';}
 function v2Privacy(){v2Private=!v2Private;document.getElementById('v2-overview')?.classList.toggle('v2-private',v2Private);const b=document.getElementById('v2-privacy');if(b)b.textContent=v2Private?'Mostrar montos':'Ocultar montos';}
+function v2Budget(){
+ const g=(t,m,fb=null)=>otrosData['_get']?(otrosData['_get'](t,m)??fb):fb;
+ const now=new Date(),totalDisp=parseMonto(g('santander','monto',0));
+  let finRaw=g('santander','fecha fin',null);
+  let finDate=null;
+  if(finRaw!=null){
+    const sv=String(finRaw).trim();
+    if(typeof finRaw==='number'){
+      finDate=new Date(Date.UTC(1899,11,30)+finRaw*86400000);
+    } else if(sv.startsWith('Date(')){
+      const p=sv.replace('Date(','').replace(')','').split(',').map(Number);
+      finDate=new Date(p[0],p[1],p[2]);
+    } else {
+      const mmap={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11,
+        enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,octubre:9,noviembre:10,diciembre:11};
+      const m=sv.match(/(\d{1,2})[-\/\s]([a-záéíóú]+)/i);
+      if(m){
+        const dia=parseInt(m[1]),mesK=m[2].toLowerCase().slice(0,3),mesN=mmap[mesK]??mmap[m[2].toLowerCase()]??-1;
+        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<now)finDate.setFullYear(now.getFullYear()+1);}
+      } else finDate=new Date(sv);
+    }
+    if(finDate&&isNaN(finDate))finDate=null;
+  }
+  const hoyStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let diasRest=null,diario=0,diarioManana=0,finLabel='—';
+  if(finDate){
+    // días desde HOY hasta finDate: hoy=8jun, fin=29jun → 21 días
+    diasRest=Math.max(1,Math.round((finDate-hoyStart)/86400000));
+    diario=totalDisp>0&&diasRest>0?totalDisp/diasRest:0;
+    // mañana: misma plata, un día menos de plazo
+    diarioManana=totalDisp>0&&diasRest>1?totalDisp/(diasRest-1):diario;
+    finLabel=finDate.toLocaleDateString('es-CL',{day:'numeric',month:'long'});
+  }
+
+
+ return {diasRest,diario,finLabel};
+}
 function renderOverview(){
  hideTooltip();destroyChart('overview');destroyChart('overviewFuture');
  const s=sumsFor(selMonth), get=(t,m)=>otrosData['_get']?otrosData['_get'](t,m):null;
- const available=get('santander','monto');
+ const available=get('santander','monto'),budget=v2Budget();
  const tc=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
  const cr=credData.filter(r=>r.estado!=='pagado');
  const pe=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
@@ -1849,8 +1891,8 @@ function renderOverview(){
  const future=[...new Set([...tc,...cr].map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b)).slice(0,12);
  const hist=months.slice(-12);
  document.getElementById('page-content').innerHTML=`<div id="v2-overview" class="${v2Private?'v2-private':''}">
- <div class="v2-head"><div><div class="v2-muted">PERSONAL / RESUMEN</div><h1>Mi espacio financiero</h1><div class="v2-muted">${selMonth?esc(fmtMesLabel(selMonth)):'Sin período registrado'}</div></div><button id="v2-privacy" class="v2-link" onclick="v2Privacy()">${v2Private?'Mostrar montos':'Ocultar montos'}</button></div>
- <div class="v2-hero"><div><div class="v2-muted">Disponible registrado · Santander</div><div class="v2-value">${available==null?'Sin datos':money(parseMonto(available))}</div><div class="v2-muted">Según el último valor de la hoja Otros</div></div><button class="v2-link" onclick="v2Go('varios')">Ver presupuesto →</button></div>
+ <div class="v2-head"><div><div class="v2-muted">PERSONAL / RESUMEN</div><h1>Mi espacio financiero</h1><div class="v2-muted">${selMonth?esc(fmtMesLabel(selMonth)):'Sin período registrado'}</div></div><div class="v2-controls">${v2PeriodPicker()}<button id="v2-privacy" class="v2-link" onclick="v2Privacy()">${v2Private?'Mostrar montos':'Ocultar montos'}</button></div></div>
+ <div class="v2-hero"><div><div class="v2-muted">Disponible registrado · Santander</div><div class="v2-value">${available==null?'Sin datos':money(parseMonto(available))}</div><div class="v2-muted">Según el último valor de la hoja Otros</div></div><div><div class="v2-muted">Presupuesto diario estimado</div><div class="v2-value">${available!=null&&budget.diasRest!=null?money(budget.diario):'—'}</div><div class="v2-muted">${budget.diasRest!=null?budget.diasRest+' días · '+esc(budget.finLabel):'Sin fecha de término'}</div></div><button class="v2-link" onclick="v2Go('varios')">Ver presupuesto →</button></div>
  <div class="v2-grid">${cards.map(([l,v,t])=>`<button class="v2-panel" style="text-align:left;color:var(--text);cursor:pointer" onclick="v2Go('${t}')"><div class="v2-muted">${l}</div><div class="v2-value">${money(v)}</div><div class="v2-muted">Ver detalle →</div></button>`).join('')}</div>
  <div class="v2-two"><section class="v2-panel"><h2>Evolución mensual</h2><div class="v2-muted">Ingresos, gastos sin tarjeta y tarjeta registrada</div><div class="v2-chart"><canvas id="v2-history"></canvas></div></section><section class="v2-panel"><h2>Principales categorías</h2><div class="v2-muted">Gastos sin tarjeta · período seleccionado</div>${cats.map(c=>`<div class="v2-row"><span>${esc(c.label)}</span><strong class="v2-amount">${money(c.amt)}</strong></div>`).join('')||'<p class="v2-muted">Sin movimientos</p>'}</section></div>
  <section class="v2-panel"><h2>Calendario de cuotas registradas</h2><div class="v2-muted">Tarjetas y créditos · series separadas, sin consolidar posibles duplicados</div><div class="v2-chart"><canvas id="v2-future"></canvas></div></section></div>`;
