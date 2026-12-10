@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mi Portal</title>
+<title>Personal · Finanzas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111111'/%3E%3Cpolyline points='22 12 18 12 15 21 9 3 6 12 2 12' fill='none' stroke='%2300D2BE' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -231,6 +231,164 @@ tbody tr:hover td{background:rgba(0,210,190,.05)}
 .sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00D2BE,transparent);opacity:.8}
 .card-title{font-size:13px;font-weight:800;color:var(--text);letter-spacing:.02em}
 thead th{background:rgba(0,210,190,.04)}
+
+/* =========================================================
+   PERSONAL UX V2 — adaptive Apple-inspired design layer
+   Preserves all existing Sheets data and rendering logic.
+   ========================================================= */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",sans-serif;
+  --sidebar:248px;--radius:18px;--gap:18px;
+  --bg:#0b1014;--card:#141c22;--border:rgba(255,255,255,.085);
+  --text:#edf3f5;--muted:#91a0aa;--accent:#55d6c2;--navy:#159e91;
+  --green:#39c89a;--red:#ef7185;--teal:#55d6c2;
+  --shadow:0 8px 28px rgba(0,0,0,.18);--shadow-md:0 12px 32px rgba(0,0,0,.24);
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#f4f6f8;--card:#ffffff;--border:rgba(22,38,48,.09);
+    --text:#17232b;--muted:#71808a;--accent:#078f83;--navy:#087f76;
+    --green:#138b67;--red:#d94f69;--teal:#078f83;
+    --shadow:0 4px 18px rgba(25,45,58,.055);--shadow-md:0 10px 26px rgba(25,45,58,.10);
+  }
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6f8;--card:#ffffff;--border:rgba(22,38,48,.09);
+  --text:#17232b;--muted:#71808a;--accent:#078f83;--navy:#087f76;
+  --green:#138b67;--red:#d94f69;--teal:#078f83;
+  --shadow:0 4px 18px rgba(25,45,58,.055);--shadow-md:0 10px 26px rgba(25,45,58,.10);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1014;--card:#141c22;--border:rgba(255,255,255,.085);
+  --text:#edf3f5;--muted:#91a0aa;--accent:#55d6c2;--navy:#159e91;
+  --green:#39c89a;--red:#ef7185;--teal:#55d6c2;
+  --shadow:0 8px 28px rgba(0,0,0,.18);--shadow-md:0 12px 32px rgba(0,0,0,.24);
+}
+html,body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+body{letter-spacing:-.012em}
+.app{min-height:100vh;background:var(--bg)}
+.sidebar{
+  width:var(--sidebar);background:var(--card);border-right:1px solid var(--border);
+  box-shadow:4px 0 24px rgba(0,0,0,.035);padding:0 12px;
+}
+.sidebar::before{height:3px;background:linear-gradient(90deg,#55d6c2,#159e91);opacity:1}
+.sidebar-logo{padding:25px 12px 22px;border-bottom:1px solid var(--border);gap:12px}
+.logo-mark{width:38px;height:38px;border-radius:12px;box-shadow:0 5px 14px rgba(0,160,145,.2)}
+.sidebar-logo-title{font-size:16px;font-weight:800;color:var(--text);letter-spacing:-.04em}
+.sidebar-logo-sub{font-size:10px;color:var(--muted);letter-spacing:.04em}
+.sidebar-nav{padding:18px 2px;gap:5px}
+.nav-section{color:var(--muted);font-size:9px;letter-spacing:.15em;padding:14px 12px 7px}
+.nav-item{color:var(--muted);font-size:13px;font-weight:650;padding:11px 13px;border-radius:12px;gap:12px}
+.nav-item:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--text)}
+.nav-item.active{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);text-shadow:none}
+.nav-item.active::before{left:-2px;width:3px;border-radius:0 3px 3px 0}
+.nav-icon{width:18px;height:18px}
+.sidebar-footer{border-top:1px solid var(--border);color:var(--muted);padding:16px 12px}
+.sidebar-footer span{color:var(--text)}
+.main{margin-left:var(--sidebar);min-width:0}
+.topbar{
+  height:72px;position:sticky;top:0;z-index:80;display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(20px,3vw,42px);background:color-mix(in srgb,var(--bg) 86%,transparent);
+  border-bottom:1px solid var(--border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.topbar-kicker{font-size:10px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.topbar-title{font-size:16px;font-weight:750;letter-spacing:-.035em;color:var(--text);margin-top:2px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.connection-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:11px;font-weight:650;background:var(--card)}
+.connection-dot{width:7px;height:7px;border-radius:50%;background:#28b989;box-shadow:0 0 0 3px rgba(40,185,137,.12)}
+.theme-toggle{height:36px;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);font:600 11px var(--font);cursor:pointer;display:flex;align-items:center;gap:7px}
+.theme-toggle:hover{border-color:var(--accent)}
+.content{padding:28px clamp(20px,3vw,42px) 44px;max-width:1600px;width:100%;margin:0 auto}
+.hero{
+  border:1px solid color-mix(in srgb,var(--accent) 18%,var(--border));
+  background:linear-gradient(120deg,#101c21 0%,#142c30 58%,#153a38 100%);
+  border-radius:24px;padding:30px 34px;margin-bottom:22px;box-shadow:0 12px 34px rgba(0,0,0,.10)
+}
+.hero-eyebrow{font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.55)}
+.hero-title{font-size:clamp(27px,3vw,36px);letter-spacing:-.055em;font-weight:760}
+.hero-sub{font-size:13px;color:rgba(255,255,255,.62)}
+.kpi-strip{gap:14px;margin-bottom:26px}
+.kpi-card,.widget,.card{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  box-shadow:var(--shadow);border-top:1px solid var(--border)
+}
+.kpi-card{padding:19px 20px;position:relative;overflow:hidden}
+.kpi-card::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent);opacity:.8}
+.kpi-label,.widget-title{font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.kpi-val{font-size:clamp(20px,2vw,25px);letter-spacing:-.045em;font-weight:760}
+.card{padding:21px 22px}
+.card-title{font-size:14px;font-weight:720;letter-spacing:-.025em}
+.sec-label{font-size:10px;letter-spacing:.16em;color:var(--muted);margin:28px 0 13px}
+.sec-label::after{background:var(--border)}
+.widget{padding:20px}
+.widget-val{letter-spacing:-.045em}
+.period-toggle{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:3px}
+.period-btn{border-radius:8px;padding:6px 13px}
+.period-btn.active,.cat-btn.active{background:var(--navy);color:#fff}
+.filter-trigger{background:var(--card);border-radius:12px;min-height:46px}
+.filter-dropdown{background:var(--card);border-color:var(--border)}
+.tbl-scroll{border:1px solid var(--border);border-radius:12px}
+thead th{background:var(--card);color:var(--muted);font-size:10px}
+tbody td{padding:12px}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.badge{border-radius:999px;padding:4px 10px}
+.loading-state{min-height:55vh}
+.spinner{border-color:var(--border);border-top-color:var(--accent)}
+.error-box{border-radius:16px}
+#month-select{font:600 12px var(--font)}
+/* Tables and inline legacy surfaces inherit the adaptive palette where possible */
+.card [style*="rgba(255,255,255"]{ }
+.hamburger{display:none}
+@media(max-width:900px){
+  :root{--sidebar:0px}
+  .main{margin-left:0}
+  .sidebar{
+    top:auto;left:0;right:0;bottom:0;width:100%;height:76px;transform:none;
+    border-right:0;border-top:1px solid var(--border);border-radius:18px 18px 0 0;
+    padding:0 8px;background:color-mix(in srgb,var(--card) 94%,transparent);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 -8px 30px rgba(0,0,0,.08)
+  }
+  .sidebar::before,.sidebar-logo,.sidebar-footer,.nav-section,#month-select{display:none}
+  .sidebar-nav{height:100%;padding:7px 2px max(7px,env(safe-area-inset-bottom));display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .sidebar-nav::-webkit-scrollbar{display:none}
+  .nav-item{flex:1 0 68px;min-width:68px;max-width:110px;min-height:58px;padding:7px 5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-size:10px;border-radius:12px;text-align:center}
+  .nav-item.active::before{display:none}
+  .nav-icon{width:19px;height:19px}
+  .hamburger,.overlay{display:none!important}
+  .main{padding-bottom:84px}
+  .topbar{height:64px;padding:0 20px}
+  .content{padding:20px 20px 30px}
+  .hero{padding:24px 24px;border-radius:20px}
+  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mama-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .topbar{height:58px;padding:0 16px}
+  .topbar-kicker{font-size:9px}
+  .topbar-title{font-size:14px}
+  .connection-pill{font-size:0;padding:8px}
+  .connection-dot{width:8px;height:8px}
+  .theme-toggle{height:34px;padding:0 9px;font-size:10px}
+  .content{padding:16px 14px 26px}
+  .hero{padding:22px 20px;margin-bottom:16px}
+  .hero-title{font-size:25px}
+  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi-card{padding:15px 14px}
+  .kpi-val{font-size:19px}
+  .card{padding:16px}
+  .widget-grid,.widget-grid-2,.widget-grid-4{grid-template-columns:1fr}
+  .sec-label{margin-top:22px}
+  .sidebar{height:72px}
+  .sidebar-nav{justify-content:flex-start}
+  .nav-item{flex:1 0 66px;min-width:66px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -288,6 +446,16 @@ thead th{background:rgba(0,210,190,.04)}
     <div class="sidebar-footer">Última actualización<br><span id="sidebar-ts">—</span></div>
   </aside>
   <div class="main">
+    <header class="topbar">
+      <div>
+        <div class="topbar-kicker">PERSONAL · FINANZAS</div>
+        <div class="topbar-title">Tu espacio financiero</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="connection-pill" title="Fuente de datos actual: Google Sheets"><span class="connection-dot"></span>Google Sheets</div>
+        <button class="theme-toggle" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia"><span id="theme-icon">◐</span><span id="theme-label">Auto</span></button>
+      </div>
+    </header>
     <div class="content" id="page-content">
       <div class="loading-state"><div class="spinner"></div><div class="loading-text">Conectando con Google Sheets…</div></div>
     </div>
@@ -485,7 +653,7 @@ const UI = {
 };
 
 // ── CHART HELPERS ──
-const SF = "'Sofia Sans',sans-serif";
+const SF = "-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif";
 function destroyChart(key){if(charts[key]){charts[key].destroy();delete charts[key];}}
 
 function lineDataset(label,data,color,dash){
@@ -1620,6 +1788,26 @@ function setTab(tab,btn){
   else{hideTooltip();document.getElementById('page-content').innerHTML=`<div class="loading-state"><div class="loading-text">Próximamente…</div></div>`;}
 }
 
+
+// ── APPEARANCE: follows system by default; manual override available ──
+function applyTheme(mode){
+  const root=document.documentElement;
+  if(mode==='auto') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme',mode);
+  try{localStorage.setItem('personal-theme',mode);}catch(e){}
+  const labels={auto:'Auto',light:'Claro',dark:'Oscuro'};
+  const icons={auto:'◐',light:'☀',dark:'☾'};
+  const label=document.getElementById('theme-label');
+  const icon=document.getElementById('theme-icon');
+  if(label) label.textContent=labels[mode]||'Auto';
+  if(icon) icon.textContent=icons[mode]||'◐';
+}
+function cycleTheme(){
+  const current=(()=>{try{return localStorage.getItem('personal-theme')||'auto';}catch(e){return'auto';}})();
+  const next={auto:'light',light:'dark',dark:'auto'}[current]||'auto';
+  applyTheme(next);
+}
+(()=>{let mode='auto';try{mode=localStorage.getItem('personal-theme')||'auto';}catch(e){}applyTheme(mode);})();
 loadData();
 </script>
 </body>
