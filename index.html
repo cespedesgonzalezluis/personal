@@ -389,7 +389,10 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
-</style>
+
+/* Personal 2.0 — overview */
+.v2-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0 24px}.v2-head h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.055em;margin:4px 0;font-weight:750}.v2-muted{color:var(--muted);font-size:12px}.v2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.v2-panel{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;min-width:0}.v2-panel h2{font-size:16px;margin:0 0 12px}.v2-value{font-size:clamp(20px,2.5vw,32px);font-weight:750;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:8px 0}.v2-hero{background:linear-gradient(125deg,#14262c,#103b3a);color:#fff;border-radius:24px;padding:26px;display:flex;justify-content:space-between;align-items:center;gap:20px}.v2-hero .v2-muted{color:#b5d0ce}.v2-hero .v2-value{font-size:clamp(32px,5vw,54px)}.v2-two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:16px 0}.v2-link{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit}.v2-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.v2-row:last-child{border:0}.v2-private .v2-value,.v2-private .v2-amount{filter:blur(8px);user-select:none}.v2-private .v2-chart{visibility:hidden}.v2-chart{height:250px;position:relative}.v2-hero .v2-link{background:#ffffff12;color:white;border-color:#ffffff30}@media(max-width:700px){.v2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-two{grid-template-columns:1fr}.v2-panel{padding:14px}.v2-hero{padding:20px;align-items:flex-start;flex-direction:column}.v2-chart{height:220px}.v2-head{margin-top:4px}.sidebar-nav{overflow-x:auto}}
+.v2-track{height:5px;background:var(--border);border-radius:8px;overflow:hidden;margin:0 0 8px}.v2-track i{display:block;height:100%;background:#00b5a5;border-radius:8px}.v2-panel .v2-row strong{font-variant-numeric:tabular-nums}.v2-panel button:focus-visible,.v2-link:focus-visible{outline:2px solid #00b5a5;outline-offset:3px}@media(max-width:700px){.sidebar-nav{justify-content:flex-start}.sidebar-nav .nav-item{flex:0 0 76px;min-width:76px}.v2-head{flex-wrap:wrap}.v2-value{overflow-wrap:anywhere}}.v2-panel{transition:border-color .18s,transform .18s}button.v2-panel:hover{border-color:#00b5a5;transform:translateY(-2px)}@media(prefers-reduced-motion:reduce){.v2-panel{transition:none}}.v2-controls{display:flex;flex-wrap:wrap;gap:8px}.v2-hero{flex-wrap:wrap}.v2-panel,.card{font-variant-numeric:tabular-nums}.v2-link{max-width:100%}.v2-chart canvas{touch-action:pan-y}.v2-panel:focus-visible{outline:2px solid #00b5a5;outline-offset:3px}@media(max-width:700px){.v2-controls{width:100%}.v2-controls>*{flex:1}.v2-hero .v2-value{font-size:32px}.v2-grid .v2-value{font-size:20px}.v2-head h1{font-size:30px}.v2-panel h2{font-size:15px}.v2-link{min-height:44px}.v2-row{line-height:1.45}.v2-chart{height:240px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}}</style>
 </head>
 <body>
 <div class="chart-tooltip" id="chartTooltip">
@@ -411,12 +414,12 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
       </div>
     </div>
     <nav class="sidebar-nav">
-      <div class="nav-section">Reportes</div>
-      <button class="nav-item active" onclick="setTab('mensual',this)">
+      <div class="nav-section">Mi dinero</div>
+      <button class="nav-item active" data-tab="inicio" onclick="setTab('inicio',this)"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v11H3z"/><path d="M9 21v-8h6v8"/></svg>Inicio</button><button class="nav-item" onclick="setTab('mensual',this)">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         Mensual
       </button>
-      <button class="nav-item" onclick="setTab('tc',this)">
+      <div class="nav-section">Compromisos</div><button class="nav-item" onclick="setTab('tc',this)">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
         Tarjeta Crédito
       </button>
@@ -428,9 +431,9 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         Pendientes
       </button>
-      <button class="nav-item" onclick="setTab('varios',this)">
+      <div class="nav-section">Herramientas</div><button class="nav-item" onclick="setTab('varios',this)">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg>
-        Varios
+        Herramientas
       </button>
       <div class="nav-section">Familia</div>
       <button class="nav-item" onclick="setTab('ahorroMama',this)">
@@ -510,8 +513,12 @@ function hideTooltip(){tip.style.display='none';}
 function makeExternalTooltip(getHeader,getRows){
   return ctx=>{
     if(ctx.tooltip.opacity===0){hideTooltip();return;}
-    const i=ctx.tooltip.dataPoints[0].dataIndex;
+    const i=ctx.tooltip.dataPoints?.[0]?.dataIndex;
+    if(i==null){hideTooltip();return;}
     showTooltip(getHeader(i),getRows(i));
+    const rect=ctx.chart.canvas.getBoundingClientRect();
+    tip.style.left=Math.max(8,Math.min(window.innerWidth-tip.offsetWidth-8,rect.left+ctx.tooltip.caretX+12))+'px';
+    tip.style.top=Math.max(8,Math.min(window.innerHeight-tip.offsetHeight-8,rect.top+ctx.tooltip.caretY-tip.offsetHeight/2))+'px';
   };
 }
 
@@ -659,25 +666,25 @@ function destroyChart(key){if(charts[key]){charts[key].destroy();delete charts[k
 function lineDataset(label,data,color,dash){
   return{label,data,borderColor:color,borderWidth:2.5,
     ...(dash?{borderDash:dash}:{}),
-    pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:color,
+    pointRadius:1.5,pointHoverRadius:6,pointBackgroundColor:color,
     pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.35};
 }
 function stdLineOptions(tooltipFn, maxTicks=12){
-  return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],
+  return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],
     interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
     scales:{
       x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxTicksLimit:maxTicks,maxRotation:0}},
-      y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}}
+      y:{grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}}
     }};
 }
 function stdBarOptions(tooltipFn){
-  return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],
+  return{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],
     animation:{duration:500,easing:'easeOutQuart'},
     plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
     scales:{
       x:{grid:{display:false},border:{display:false},ticks:{font:{family:SF,size:11,weight:'700'},color:'#9CA3AF',maxRotation:45}},
-      y:{grid:{color:'rgba(255,255,255,.06)',drawTicks:false},border:{display:false},
+      y:{grid:{color:'rgba(128,128,128,.14)',drawTicks:false},border:{display:false},
         ticks:{font:{family:SF,size:11},color:'#9CA3AF',padding:8,callback:v=>fmtM(v,true)}}
     }};
 }
@@ -764,7 +771,9 @@ async function fetchSheet(sheet){
   const r=await fetch(`${BASE}&sheet=${encodeURIComponent(sheet)}`);
   if(!r.ok) throw new Error(`HTTP ${r.status} al cargar "${sheet}"`);
   const txt=await r.text();
-  return JSON.parse(txt.replace(/^[^{]+/,'').replace(/[^}]+$/,'')).table.rows||[];
+  const payload=JSON.parse(txt.replace(/^[^{]+/,'').replace(/[^}]+$/,''));
+  if(payload.status==='error'||!payload.table)throw new Error('No se pudo leer la hoja '+sheet);
+  return (payload.table.rows||[]).filter(row=>Array.isArray(row.c));
 }
 async function loadData(){
   try{
@@ -782,7 +791,7 @@ async function loadData(){
       const total=parseMonto(r.c[2]?.v),cuotas=Number(r.c[3]?.v)||0;
       const rawValor=parseMonto(r.c[6]?.v);
       return{movimiento:String(r.c[0]?.v||''),fecha:String(r.c[1]?.v||''),total,cuotas,
-        mes:parseMesCell(r.c[5]),valorCuota:rawValor>0?rawValor:(total>0?total/cuotas:0),
+        mes:parseMesCell(r.c[5]),valorCuota:rawValor>0?rawValor:(total>0&&cuotas>0?total/cuotas:0),
         estado:String(r.c[7]?.v||'').toLowerCase().trim()};
     }).filter(r=>r.movimiento&&r.mes);
 
@@ -811,6 +820,7 @@ async function loadData(){
     })).filter(r=>r.responsable&&r.mes);
 
     // Hoja Otros: formato Tipo|Métrica|Valor (cols A,B,C)
+    otrosData={};
     if(rowsOtros.length){
       const od={};
       const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -831,9 +841,10 @@ async function loadData(){
     document.getElementById('month-select').innerHTML=months.map(m=>`<option value="${m}"${m===selMonth?' selected':''}>${fmtMesLabel(m)}</option>`).join('');
     const now=new Date();
     document.getElementById('sidebar-ts').textContent=now.toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
-    renderPage();
+    const initial=[...document.querySelectorAll('.nav-item')].find(b=>b.getAttribute('onclick')?.startsWith("setTab('inicio',"));
+    if(initial)setTab('inicio',initial);else renderOverview();
   }catch(e){
-    document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${e.message}</small></div>`;
+    document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${esc(e.message)}</small><div><button class="v2-link" onclick="loadData()">Reintentar</button></div></div>`;
   }
 }
 
@@ -866,7 +877,7 @@ function buildDistSegs(mes){
 }
 
 // ── PÁGINA: MENSUAL ──
-function onMonthChange(){selMonth=document.getElementById('month-select').value; const tab=document.querySelector('.nav-item.active')?.dataset?.tab||'mensual'; if(tab==='mensual') renderPage();}
+function onMonthChange(){selMonth=document.getElementById('month-select').value; const tab=document.querySelector('.nav-item.active')?.dataset?.tab||'mensual'; if(tab==='mensual') renderPage();else if(tab==='inicio')renderOverview();}
 function setMes(m){selMonth=m;renderPage();}
 function setDetCat(cat){detCatFiltro=cat;renderDetalle(prevMesGlobal);renderDist();}
 function setDistFiltro(key){detCatFiltro=detCatFiltro===key?'':key;renderDetalle(prevMesGlobal);renderDist();}
@@ -878,6 +889,7 @@ function setEvoRange(n,btn){
 }
 function renderPage(){
   hideTooltip();
+  if(!selMonth){document.getElementById('page-content').textContent='Sin períodos registrados';return;}
   const s=sumsFor(selMonth);
   const selIdx=months.indexOf(selMonth);
   const prevMes=selIdx>0?months[selIdx-1]:null;
@@ -885,7 +897,8 @@ function renderPage(){
   const[mes,año]=selMonth.split('-');
   const mesLabel=fmtMesLabel(selMonth);
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Reporte Mensual',capFirst(mes),año)}
+<div class="v2-head"><div><div class="v2-muted">MI DINERO / ANÁLISIS</div><h1>Reporte mensual</h1><div class="v2-muted">${esc(mesLabel)}</div></div>${v2PeriodPicker()}</div>
+<div class="v2-hero"><div><div class="v2-muted">Ingresos registrados</div><div class="v2-value">${fmtM(s.ing)}</div><div class="v2-muted">Gastos y tarjeta se muestran por separado</div></div><div><div class="v2-muted">Gastos sin tarjeta / ingreso</div><div class="v2-value">${s.ing>0?Math.round(s.gasto/s.ing*100)+'%':'—'}</div></div></div>
 <div class="kpi-strip">
   ${UI.kpiCard('Ingreso',fmtM(s.ing),deltaKpi(s.ing,prev?.ing))}
   ${UI.kpiCard('Gasto',fmtM(s.gasto),deltaKpi(s.gasto,prev?.gasto,true))}
@@ -893,11 +906,12 @@ ${UI.hero('Reporte Mensual',capFirst(mes),año)}
 </div>
 ${UI.sectionLabel('Evolutivo mensual')}
 ${UI.card('Ingreso · Gasto · Tarjeta Crédito',
-  UI.periodToggle(evoRange,[{val:12,label:'12M',fn:'setEvoRange(12,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo'),
+  UI.periodToggle(evoRange,[{val:3,label:'3M',fn:'setEvoRange(3,this)'},{val:6,label:'6M',fn:'setEvoRange(6,this)'},{val:12,label:'12M',fn:'setEvoRange(12,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo'),
   `<div style="height:230px"><canvas id="chartEvo"></canvas></div>${UI.chartLegend([{color:'#00D2BE',label:'Ingreso'},{color:'#ED1650',label:'Gasto'},{color:'#C0C0C0',label:'Tarjeta Crédito'}])}`,
   'margin-bottom:20px')}
 ${UI.sectionLabel('Distribución del mes')}
 ${UI.card('','',`<div id="dist-bar-wrap" style="margin-top:4px"></div>`,'margin-bottom:var(--gap)')}
+<div class="v2-two"><section class="v2-panel"><h2>Categorías principales</h2>${buildDistSegs(selMonth).slice(0,6).map(c=>`<div class="v2-row"><span>${esc(c.label)}</span><strong>${fmtM(c.amt)}</strong></div><div class="v2-track"><i style="width:${s.gasto>0?Math.max(0,Math.min(100,c.amt/s.gasto*100)):0}%"></i></div>`).join('')}</section><section class="v2-panel"><h2>Variación por categoría</h2><div class="v2-muted">Respecto al período anterior registrado</div>${prevMes?buildDistSegs(selMonth).slice(0,6).map(c=>{const old=buildDistSegs(prevMes).find(x=>x.key===c.key)?.amt||0;const d=c.amt-old;return `<div class="v2-row"><span>${esc(c.label)}</span><strong>${d>0?'+':d<0?'−':''}${fmtM(Math.abs(d))}</strong></div>`}).join(''):'Sin período anterior'}</section></div>
 ${UI.sectionLabel('Detalle de gastos')}
 ${UI.card('','',`<div class="tbl-scroll"><table>
   <thead><tr><th>Categoría</th><th>Detalle</th><th style="text-align:center">vs ant.</th><th>Monto</th></tr></thead>
@@ -908,7 +922,8 @@ ${UI.card('','',`<div class="tbl-scroll"><table>
 }
 
 function renderEvoChart(){
-  const slice=evoRange===0?months:months.slice(-evoRange);
+  const history=months.slice(0,Math.max(0,months.indexOf(selMonth)+1));
+  const slice=evoRange===0?history:history.slice(-evoRange);
   const labels=slice.map(m=>{const[mes,año]=m.split('-');return[mes.slice(0,3).toUpperCase(),año];});
   const labelsFmt=slice.map(m=>fmtMesLabel(m));
   const ingresos=slice.map(m=>sumsFor(m).ing);
@@ -944,7 +959,8 @@ function getTiposReales(){
   return tipos.map(tipo=>({key:tipo,label:capFirst(tipo),color:getTypeColor(tipo,TIPO_COLOR_POOL),match:r=>r.tipo===tipo}));
 }
 function renderDistEvo(){
-  const slice=evoRange===0?months:months.slice(-evoRange);
+  const history=months.slice(0,Math.max(0,months.indexOf(selMonth)+1));
+  const slice=evoRange===0?history:history.slice(-evoRange);
   const labels=slice.map(m=>{const[mes,año]=m.split('-');return[mes.slice(0,3).toUpperCase(),año];});
   const labelsFmt=slice.map(m=>fmtMesLabel(m));
   const allCats=getTiposReales();
@@ -960,12 +976,12 @@ function renderDistEvo(){
     return{color:c.color,label:c.label,val:`${fmtM(c.amts[i])} · ${c.pcts[i].toFixed(1)}%${dStr}`};
   }));
   const yScale=distCatFilter
-    ?{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>`${v}%`}}
-    :{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>`${v}%`},min:0,max:100};
+    ?{grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>`${v}%`}}
+    :{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>`${v}%`},min:0,max:100};
   destroyChart('dist');
   charts.dist=new Chart(document.getElementById('chartDist'),{type:'line',
     data:{labels,datasets:pctData.map(cat=>({label:cat.label,data:cat.pcts,borderColor:cat.color+'cc',backgroundColor:cat.color+'0d',borderWidth:1.5,pointRadius:2,pointHoverRadius:4,pointBackgroundColor:cat.color,pointBorderColor:'#fff',pointBorderWidth:1,fill:true,tension:.4,...(distCatFilter?{}:{stack:'area'})}))},
-    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},scales:{x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxTicksLimit:evoRange===0?20:evoRange,maxRotation:0}},y:yScale}}});
+    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},scales:{x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxTicksLimit:evoRange===0?20:evoRange,maxRotation:0}},y:yScale}}});
   const legendEl=document.getElementById('dist-legend');
   if(legendEl) legendEl.innerHTML=UI.chartLegend(pctData.map(c=>({color:c.color,label:c.label})));
   const pillsEl=document.getElementById('dist-cat-pills');
@@ -1097,7 +1113,9 @@ function renderTC(){
   }).join('');
 
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Tarjeta Crédito',fmtM(deudaTotal),'pendiente')}
+<div class="v2-head"><div><div class="v2-muted">COMPROMISOS / TARJETAS</div><h1>Tarjeta de crédito</h1></div></div><div class="v2-hero"><div><div class="v2-muted">Total de cuotas pendientes</div><div class="v2-value">${fmtM(deudaTotal)}</div><div class="v2-muted">${todosMovsPend.length} compras activas</div></div><div><div class="v2-muted">Compras en última cuota</div><div class="v2-value">${todosMovsPend.filter(m=>m.pendientesCount===1).length}</div></div></div>
+<div class="v2-grid">${[['Primer período pendiente',proyMeses[0]?fmtMesLabel(proyMeses[0][0]):'—'],['Monto del primer período',proyMeses[0]?fmtM(proyMeses[0][1]):'—'],['Último período pendiente',proyMeses.length?fmtMesLabel(proyMeses[proyMeses.length-1][0]):'—']].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l} · según filtros</div><div class="v2-value">${esc(v)}</div></div>`).join('')}</div>
+<section class="v2-panel" style="margin-bottom:16px"><h2>Compras próximas a terminar</h2>${todosMovsPend.filter(m=>m.pendientesCount===1).slice(0,6).map(m=>`<div class="v2-row"><span>${esc(m.movimiento)} · ${esc(fmtMesCorto(m.mesFin))}</span><strong>${fmtM(m.pendientesMonto)}</strong></div>`).join('')||'<div class="v2-muted">Sin compras en última cuota</div>'}</section>
 ${debugBox}
 ${UI.card('Proyección Mensual',`<div style="font-size:11px;color:var(--muted);font-weight:600">${proyMeses.length} meses</div>`,`<div style="position:relative;height:260px"><canvas id="tc-chart"></canvas></div>`,'margin-bottom:var(--gap)')}
 ${UI.card('Movimientos Pendientes',`<div style="font-size:11px;color:var(--muted)">${movsFiltrados.length} movimientos</div>`,`${filtrosHTML}
@@ -1209,7 +1227,8 @@ function renderCreditos(){
   }
 
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Créditos',fmtM(totalPendiente),'pendiente')}
+<div class="v2-head"><div><div class="v2-muted">COMPROMISOS / CRÉDITOS</div><h1>Mis créditos</h1></div></div><div class="v2-hero"><div><div class="v2-muted">Suma estimada de cuotas pendientes</div><div class="v2-value">${fmtM(totalPendiente)}</div><div class="v2-muted">No equivale al capital insoluto</div></div><div><div class="v2-muted">Créditos activos</div><div class="v2-value">${activos.length}</div></div></div>
+<section class="v2-panel" style="margin:16px 0"><h2>Calendario de finalización</h2><div class="v2-muted">Cuota mensual que dejaría de estar comprometida al terminar cada crédito</div>${[...activos].filter(c=>c.mesFin).sort((a,b)=>monthKey(a.mesFin)-monthKey(b.mesFin)).map(c=>`<div class="v2-row"><span><strong>${esc(fmtMesLabel(c.mesFin))}</strong><br><span class="v2-muted">${esc(c.detalle)}</span></span><strong>${fmtM(c.valorCuota)} / mes</strong></div>`).join('')||'<div class="v2-muted">Sin fechas registradas</div>'}<div class="v2-chart"><canvas id="v2-credit-chart"></canvas></div></section>
 <div class="r-grid-1-2">
   <div class="kpi-card"><div class="kpi-label">Cuota mensual total</div><div class="kpi-val">${fmtM(totalCuotaMes)}</div><div class="kpi-delta"></div></div>
   ${itauConsumo?`<div class="card" style="padding:14px 16px">
@@ -1240,6 +1259,14 @@ ${UI.sectionLabel('Créditos Pagados')}
 <div class="r-grid-2">
   ${pagados.length?pagados.map(cardHTML).join(''):'<div style="color:#9CA3AF;font-size:13px;padding:20px 0">Sin créditos pagados</div>'}
 </div>`;
+  destroyChart('v2credit');
+  const cv=document.getElementById('v2-credit-chart');
+  if(cv&&typeof Chart!=='undefined'){
+    const pendingRows=credData.filter(r=>r.estado!=='pagado');
+    const periods=[...new Set(pendingRows.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
+    const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+    charts.v2credit=new Chart(cv,{type:'line',data:{labels:periods.map(fmtMesCorto),datasets:[{label:'Cuotas registradas',data:periods.map(m=>pendingRows.filter(r=>r.mes===m).reduce((a,r)=>a+r.valorCuota,0)),borderColor:'#00b5a5',backgroundColor:'#00b5a520',fill:true,stepped:'after',pointRadius:0,pointHoverRadius:5,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtM(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'#88888820'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}}});
+  }
 }
 
 // ── PÁGINA: AHORRO MAMÁ ──
@@ -1301,7 +1328,9 @@ function renderAhorroMama(){
       </div>`:'';
 
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Ahorro Mamá',fmtM(Math.abs(saldoActual)),saldoActual>=0?'disponible':'déficit')}
+<div class="v2-head"><div><div class="v2-muted">FAMILIA / CUENTAS INDEPENDIENTES</div><h1>Ahorro Mamá</h1></div><button class="v2-link" onclick="v2Go('mama')">Movimientos Mamá →</button></div>
+<div class="v2-hero"><div><div class="v2-muted">Saldo acumulado registrado</div><div class="v2-value">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))}</div><div class="v2-muted">${saldoActual>=0?'Disponible':'Déficit'}</div></div><div><div class="v2-muted">Resultado del último período</div><div class="v2-value">${diff==null?'—':(diff<0?'−':'+')+fmtM(Math.abs(diff))}</div></div></div>
+<div class="v2-grid">${[['Ingresos del último período',saldoPorMes.at(-1)?.ingresos||0],['Gastos del último período',saldoPorMes.at(-1)?.gastos||0],['Resultado del último período',saldoPorMes.at(-1)?.neto||0]].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l}</div><div class="v2-value">${v<0?'−':''}${fmtM(Math.abs(v))}</div></div>`).join('')}</div>
 ${diffHtml}
 ${UI.sectionLabel('Ahorro Mamá')}
 <div class="mama-grid" style="margin-bottom:24px">
@@ -1333,11 +1362,11 @@ function renderAhorroMamaChart(saldoPorMes){
       {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(237,22,80,.5)',borderColor:'rgba(237,22,80,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
       {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#00D2BE',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#00D2BE',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],interaction:{mode:'index',intersect:false},
+    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
       scales:{
         x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxRotation:0}},
-        y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
+        y:{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
         ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:'#00D2BE',callback:v=>fmtM(v,true)}}
       }}});
 }
@@ -1403,7 +1432,9 @@ function renderMama(){
       </div>`:'';
 
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Mamá',fmtM(Math.abs(saldoActual)),saldoActual>=0?'disponible':'déficit')}
+<div class="v2-head"><div><div class="v2-muted">FAMILIA / CUENTAS INDEPENDIENTES</div><h1>Mamá</h1></div><button class="v2-link" onclick="v2Go('ahorroMama')">Ahorro Mamá →</button></div>
+<div class="v2-hero"><div><div class="v2-muted">Saldo acumulado registrado</div><div class="v2-value">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))}</div><div class="v2-muted">${saldoActual>=0?'Disponible':'Déficit'}</div></div><div><div class="v2-muted">Resultado del último período</div><div class="v2-value">${diff==null?'—':(diff<0?'−':'+')+fmtM(Math.abs(diff))}</div></div></div>
+<div class="v2-grid">${[['Ingresos del último período',saldoPorMes.at(-1)?.ingresos||0],['Gastos del último período',saldoPorMes.at(-1)?.gastos||0],['Resultado del último período',saldoPorMes.at(-1)?.neto||0]].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l}</div><div class="v2-value">${v<0?'−':''}${fmtM(Math.abs(v))}</div></div>`).join('')}</div>
 ${diffHtml}
 ${UI.sectionLabel('Movimientos Mamá')}
 <div class="mama-grid" style="margin-bottom:24px">
@@ -1435,11 +1466,11 @@ function renderNewMamaChart(saldoPorMes){
       {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(237,22,80,.5)',borderColor:'rgba(237,22,80,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
       {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#00D2BE',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#00D2BE',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click'],interaction:{mode:'index',intersect:false},
+    options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
       scales:{
         x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxRotation:0}},
-        y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
+        y:{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
         ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:'#00D2BE',callback:v=>fmtM(v,true)}}
       }}});
 }
@@ -1474,6 +1505,7 @@ function renderPendientes(){
   // Segmentos distribución
   const distSegs=respUnicos.map(r=>({label:r,color:respColorMap[r],amt:activos.filter(i=>i.responsable===r).reduce((a,i)=>a+i.montoPendiente,0),opacity:!pendDistFiltro||pendDistFiltro===r?1:.3})).filter(d=>d.amt>0).sort((a,b)=>b.amt-a.amt);
   const totalDist=distSegs.reduce((a,d)=>a+d.amt,0);
+  v2ResponsibleLabels=distSegs.map(d=>d.label);
 
   // Filtrar
   const filteredItems=pendDistFiltro?activos.filter(i=>i.responsable===pendDistFiltro):activos;
@@ -1508,7 +1540,7 @@ function renderPendientes(){
   const proyColor='#00D2BE';
 
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Pendientes',fmtM(totalPend),'pendiente')}
+<div class="v2-head"><div><div class="v2-muted">COMPROMISOS / RESPONSABLES</div><h1>Pendientes</h1></div></div><div class="v2-hero"><div><div class="v2-muted">Total pendiente según selección</div><div class="v2-value">${fmtM(totalPend)}</div><div class="v2-muted">${filteredItems.length} compromisos activos</div></div><div><div class="v2-muted">Responsables con pendientes</div><div class="v2-value">${distSegs.length}</div></div></div><div class="v2-grid">${distSegs.map((d,i)=>`<button class="v2-panel" style="text-align:left;color:var(--text);cursor:pointer" data-resp-index="${i}" onclick="v2SelectResponsible(this)"><div class="v2-muted">${esc(d.label)}</div><div class="v2-value">${fmtM(d.amt)}</div><div class="v2-track"><i style="width:${totalDist>0?Math.min(100,d.amt/totalDist*100):0}%"></i></div><div class="v2-muted">${totalDist>0?Math.round(d.amt/totalDist*100):0}% del total</div></button>`).join('')}</div>
 ${UI.sectionLabel('Distribución por responsable')}
 <div class="card" style="margin-bottom:var(--gap)">
   ${UI.distBar(distSegs,totalDist,'setPendFiltro')}
@@ -1584,7 +1616,7 @@ function renderVarios(){
       const m=sv.match(/(\d{1,2})[-\/\s]([a-záéíóú]+)/i);
       if(m){
         const dia=parseInt(m[1]),mesK=m[2].toLowerCase().slice(0,3),mesN=mmap[mesK]??mmap[m[2].toLowerCase()]??-1;
-        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<now)finDate.setFullYear(now.getFullYear()+1);}
+        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<new Date(now.getFullYear(),now.getMonth(),now.getDate()))finDate.setFullYear(now.getFullYear()+1);}
       } else finDate=new Date(sv);
     }
     if(finDate&&isNaN(finDate))finDate=null;
@@ -1593,7 +1625,7 @@ function renderVarios(){
   let diasRest=null,diario=0,diarioManana=0,finLabel='—';
   if(finDate){
     // días desde HOY hasta finDate: hoy=8jun, fin=29jun → 21 días
-    diasRest=Math.max(1,Math.round((finDate-hoyStart)/86400000));
+    diasRest=finDate<hoyStart?null:Math.max(1,Math.round((finDate-hoyStart)/86400000));
     diario=totalDisp>0&&diasRest>0?totalDisp/diasRest:0;
     // mañana: misma plata, un día menos de plazo
     diarioManana=totalDisp>0&&diasRest>1?totalDisp/(diasRest-1):diario;
@@ -1665,7 +1697,7 @@ function renderVarios(){
   const pctTC=tcObjetivo>0?Math.min(Math.round(tcAvance/tcObjetivo*100),100):0;
 
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Varios','Varios','datos')}
+<div class="v2-head"><div><div class="v2-muted">PERSONAL / UTILIDADES</div><h1>Herramientas</h1><div class="v2-muted">Presupuesto, reajustes, millas y seguimiento de pagos</div></div></div>
 
 ${UI.sectionLabel('Liquidez · Cuenta Corriente')}
 <div class="r-grid-liq">
@@ -1777,13 +1809,15 @@ ${UI.sectionLabel('Liquidez · Cuenta Corriente')}
 // ── NAV ──
 function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('active');}
 function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');}
-const TAB_TITLES={mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',varios:'Varios',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
+const TAB_TITLES={inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',varios:'Herramientas',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
 function setTab(tab,btn){
   document.querySelectorAll('.nav-item').forEach(b=>{b.classList.remove('active');b.dataset.tab='';});
+  Object.keys(charts).forEach(destroyChart);
   btn.classList.add('active');btn.dataset.tab=tab;
+  btn.scrollIntoView({block:'nearest',inline:'nearest'});
   document.title=`Mi Portal · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
-  const pages={varios:renderVarios,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
+  const pages={inicio:renderOverview,varios:renderVarios,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
   if(pages[tab]) pages[tab]();
   else{hideTooltip();document.getElementById('page-content').innerHTML=`<div class="loading-state"><div class="loading-text">Próximamente…</div></div>`;}
 }
@@ -1808,6 +1842,81 @@ function cycleTheme(){
   applyTheme(next);
 }
 (()=>{let mode='auto';try{mode=localStorage.getItem('personal-theme')||'auto';}catch(e){}applyTheme(mode);})();
+
+let v2Private=false;
+let v2ResponsibleLabels=[];
+function v2SelectResponsible(btn){const label=v2ResponsibleLabels[Number(btn.dataset.respIndex)];if(label!==undefined)setPendFiltro(label);}
+function v2Go(tab){const b=[...document.querySelectorAll('.nav-item')].find(el=>el.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"));if(b)setTab(tab,b);}
+function v2ChangePeriod(value){selMonth=value;document.getElementById('month-select').value=value;const tab=document.querySelector('.nav-item.active')?.dataset.tab; if(tab==='inicio')renderOverview();else renderPage();}
+function v2PeriodPicker(){return '<select aria-label="Período financiero" class="v2-link" onchange="v2ChangePeriod(this.value)">'+months.map(m=>'<option value="'+esc(m)+'"'+(m===selMonth?' selected':'')+'>'+esc(fmtMesLabel(m))+'</option>').join('')+'</select>';}
+function v2Privacy(){v2Private=!v2Private;document.getElementById('v2-overview')?.classList.toggle('v2-private',v2Private);const b=document.getElementById('v2-privacy');if(b)b.textContent=v2Private?'Mostrar montos':'Ocultar montos';}
+function v2Budget(){
+ const g=(t,m,fb=null)=>otrosData['_get']?(otrosData['_get'](t,m)??fb):fb;
+ const now=new Date(),totalDisp=parseMonto(g('santander','monto',0));
+  let finRaw=g('santander','fecha fin',null);
+  let finDate=null;
+  if(finRaw!=null){
+    const sv=String(finRaw).trim();
+    if(typeof finRaw==='number'){
+      finDate=new Date(Date.UTC(1899,11,30)+finRaw*86400000);
+    } else if(sv.startsWith('Date(')){
+      const p=sv.replace('Date(','').replace(')','').split(',').map(Number);
+      finDate=new Date(p[0],p[1],p[2]);
+    } else {
+      const mmap={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11,
+        enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,octubre:9,noviembre:10,diciembre:11};
+      const m=sv.match(/(\d{1,2})[-\/\s]([a-záéíóú]+)/i);
+      if(m){
+        const dia=parseInt(m[1]),mesK=m[2].toLowerCase().slice(0,3),mesN=mmap[mesK]??mmap[m[2].toLowerCase()]??-1;
+        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<new Date(now.getFullYear(),now.getMonth(),now.getDate()))finDate.setFullYear(now.getFullYear()+1);}
+      } else finDate=new Date(sv);
+    }
+    if(finDate&&isNaN(finDate))finDate=null;
+  }
+  const hoyStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let diasRest=null,diario=0,diarioManana=0,finLabel='—';
+  if(finDate){
+    // días desde HOY hasta finDate: hoy=8jun, fin=29jun → 21 días
+    diasRest=finDate<hoyStart?null:Math.max(1,Math.round((finDate-hoyStart)/86400000));
+    diario=totalDisp>0&&diasRest>0?totalDisp/diasRest:0;
+    // mañana: misma plata, un día menos de plazo
+    diarioManana=totalDisp>0&&diasRest>1?totalDisp/(diasRest-1):diario;
+    finLabel=finDate.toLocaleDateString('es-CL',{day:'numeric',month:'long'});
+  }
+
+
+ return {diasRest,diario,finLabel};
+}
+function renderOverview(){
+ hideTooltip();destroyChart('overview');destroyChart('overviewFuture');
+ const s=sumsFor(selMonth), get=(t,m)=>otrosData['_get']?otrosData['_get'](t,m):null;
+ const available=get('santander','monto'),budget=v2Budget();
+ const tc=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
+ const cr=credData.filter(r=>r.estado!=='pagado');
+ const creditGroups=new Map();
+ for(const row of credData){if(!creditGroups.has(row.detalle))creditGroups.set(row.detalle,{cuotas:row.cuotas,valor:row.valorCuota,pend:0});const c=creditGroups.get(row.detalle);if(row.estado!=='pagado')c.pend++;if(row.valorCuota>0)c.valor=row.valorCuota;}
+ const creditEstimate=[...creditGroups.values()].filter(c=>c.cuotas>0).reduce((a,c)=>a+c.valor*c.pend,0);
+ const pe=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&r.cuotas>0);
+ const sum=(a,k)=>a.reduce((n,r)=>n+(Number(r[k])||0),0);
+ const money=n=>fmtM(n);
+ const cards=[['Ingresos registrados',s.ing,'mensual'],['Gastos sin tarjeta',s.gasto,'mensual'],['Tarjeta registrada',s.tc,'mensual'],['Cuotas TC pendientes',sum(tc,'valorCuota'),'tc'],['Cuotas de créditos estimadas',creditEstimate,'creditos'],['Compromisos por responsable',sum(pe,'monto'),'pendientes']];
+ const cats=buildDistSegs(selMonth).slice(0,5);
+ const future=[...new Set([...tc,...cr].map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b)).slice(0,12);
+ const hist=months.slice(0,Math.max(0,months.indexOf(selMonth)+1)).slice(-12);
+ document.getElementById('page-content').innerHTML=`<div id="v2-overview" class="${v2Private?'v2-private':''}">
+ <div class="v2-head"><div><div class="v2-muted">PERSONAL / RESUMEN</div><h1>Mi espacio financiero</h1><div class="v2-muted">${selMonth?esc(fmtMesLabel(selMonth)):'Sin período registrado'}</div></div><div class="v2-controls">${v2PeriodPicker()}<button id="v2-privacy" class="v2-link" onclick="v2Privacy()">${v2Private?'Mostrar montos':'Ocultar montos'}</button></div></div>
+ <div class="v2-hero"><div><div class="v2-muted">Disponible registrado · Santander</div><div class="v2-value">${available==null?'Sin datos':money(parseMonto(available))}</div><div class="v2-muted">Según el último valor de la hoja Otros</div></div><div><div class="v2-muted">Presupuesto diario estimado</div><div class="v2-value">${available!=null&&budget.diasRest!=null?money(budget.diario):'—'}</div><div class="v2-muted">${budget.diasRest!=null?budget.diasRest+' días · '+esc(budget.finLabel):'Sin fecha de término'}</div></div><button class="v2-link" onclick="v2Go('varios')">Ver presupuesto →</button></div>
+ <div class="v2-grid">${cards.map(([l,v,t])=>`<button class="v2-panel" style="text-align:left;color:var(--text);cursor:pointer" onclick="v2Go('${t}')"><div class="v2-muted">${l}</div><div class="v2-value">${money(v)}</div><div class="v2-muted">Ver detalle →</div></button>`).join('')}</div>
+ <div class="v2-two"><section class="v2-panel"><h2>Evolución mensual</h2><div class="v2-muted">Ingresos, gastos sin tarjeta y tarjeta registrada</div><div class="v2-chart"><canvas id="v2-history"></canvas></div></section><section class="v2-panel"><h2>Principales categorías</h2><div class="v2-muted">Gastos sin tarjeta · período seleccionado</div>${cats.map(c=>`<div class="v2-row"><span>${esc(c.label)}</span><strong class="v2-amount">${money(c.amt)}</strong></div>`).join('')||'<p class="v2-muted">Sin movimientos</p>'}</section></div>
+ <section class="v2-panel"><h2>Calendario de cuotas registradas</h2><div class="v2-muted">Tarjetas y créditos · series separadas, sin consolidar posibles duplicados</div><div class="v2-chart"><canvas id="v2-future"></canvas></div></section></div>`;
+ if(typeof Chart==='undefined')return;
+ const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#89939d';
+ const opts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{color:muted,usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'rgba(128,128,128,.12)'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}};
+ const series=(label,data,color)=>({label,data,borderColor:color,backgroundColor:color+'20',borderWidth:2.5,tension:.3,pointRadius:0,pointHoverRadius:5});
+ charts.overview=new Chart(document.getElementById('v2-history'),{type:'line',data:{labels:hist.map(fmtMesCorto),datasets:[series('Ingresos',hist.map(m=>sumsFor(m).ing),'#00b5a5'),series('Gastos sin TC',hist.map(m=>sumsFor(m).gasto),'#8293ad'),series('Tarjeta',hist.map(m=>sumsFor(m).tc),'#c99a59')]},options:opts});
+ charts.overviewFuture=new Chart(document.getElementById('v2-future'),{type:'bar',data:{labels:future.map(fmtMesCorto),datasets:[{label:'Tarjetas',data:future.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#00b5a5',borderRadius:5},{label:'Créditos',data:future.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#8293ad',borderRadius:5}]},options:opts});
+}
+
 loadData();
 </script>
 </body>
