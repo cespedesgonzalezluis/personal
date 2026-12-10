@@ -462,7 +462,8 @@ html[data-theme="light"]{--bg:#e8e9ee;--card:#ffffff;--surface-nested:#f0f2f5;--
 .chart-tooltip{background:var(--surface-raised);border:1px solid var(--border);box-shadow:0 10px 30px #00000035}
 button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:480px){.premium-movement{padding:8px;gap:7px}.premium-cat .premium-body{padding:8px!important}}
-</style>
+/* Titanium Utility */
+.ut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ut-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:13px;min-width:0;box-shadow:var(--section-shadow);font-variant-numeric:tabular-nums}.ut-card small{font-size:13px;color:var(--muted)}.ut-heading{display:flex;align-items:center;gap:12px;margin-bottom:5px}.ut-heading h2{font-size:19px;font-weight:650;margin:0}.ut-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--surface-nested);color:var(--accent);flex:none}.ut-big{font-size:clamp(32px,4vw,44px);font-weight:650;letter-spacing:-.04em;line-height:1.1}.ut-budget,.ut-miles{grid-column:1/-1}.ut-budget{background:linear-gradient(125deg,#202126,#30343c);color:#f5f5f7;border-color:#48484a}.ut-budget small,.ut-miles small{color:#c4c7d1}.ut-budget .ut-icon,.ut-miles .ut-icon{background:#ffffff14;color:#d7dbe4}.ut-budget-grid,.ut-mile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ut-metric{display:grid;gap:5px;padding:13px;background:var(--surface-nested);border:1px solid var(--border);border-radius:14px}.ut-metric strong{font-size:clamp(19px,2.5vw,27px);font-weight:650}.ut-budget .ut-metric,.ut-miles .ut-metric{background:#ffffff0d;border-color:#ffffff25}.ut-delta{color:#30d158;background:#30d15820;padding:3px 7px;border-radius:7px}.ut-ipc .ut-icon{color:var(--green)}.ut-gain{font-size:23px;font-weight:650}.ut-gain small{display:block;font-weight:400}.ut-compare{display:grid;gap:9px;background:var(--surface-nested);padding:14px;border-radius:14px;border:1px solid var(--border)}.ut-compare>div:not(.ut-track),.ut-footer,.ut-mile-label{display:flex;justify-content:space-between;gap:8px;align-items:center}.ut-track,.ut-mile-track{height:10px;border-radius:8px;background:var(--border);position:relative}.ut-track i,.ut-mile-track i{display:block;height:100%;border-radius:8px}.ut-footer{border-top:1px solid var(--border);padding-top:12px}.ut-payment-body{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,1.1fr);gap:14px;align-items:center;flex:1}.ut-ring{aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--ut-ring-color) var(--ut-progress),var(--surface-nested) 0);padding:12px;display:grid;place-items:center}.ut-ring>div{width:100%;height:100%;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}.ut-ring strong{font-size:clamp(25px,3vw,40px)}.ut-payment-metrics{display:grid;gap:7px}.ut-payment-metrics .ut-metric{padding:9px}.ut-payment-metrics strong{font-size:20px}.ut-miles{background:linear-gradient(125deg,#181a30,#30345b);color:#fff;border-color:#505579}.ut-mile-track{background:#ffffff25}.ut-mile-track i{background:#a9afff}.ut-mile-track b{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;background:#d4b16a;border:2px solid #181a30;transform:translateX(-50%)}.ut-mile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ut-mile-grid strong{font-size:22px}@media(max-width:850px){.ut-grid{grid-template-columns:1fr}.ut-mile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.ut-card{padding:16px}.ut-payment-body{gap:9px}.ut-metric{padding:10px}.ut-footer{flex-wrap:wrap}}</style>
 </head>
 <body>
 <div class="chart-tooltip" id="chartTooltip">
@@ -1631,115 +1632,21 @@ function renderVarios(){
   }
   const pctTC=tcObjetivo>0?Math.min(Math.round(tcAvance/tcObjetivo*100),100):0;
 
-  document.getElementById('page-content').innerHTML=`
-<div class="v2-head"><div><div class="v2-muted">PERSONAL / UTILIDADES</div><h1>Herramientas</h1><div class="v2-muted">Presupuesto, reajustes, millas y seguimiento de pagos</div></div></div>
+  const signed=v=>(v>0?'+':v<0?'−':'')+fmtM(Math.abs(v));
+  const progress=Math.max(0,Math.min(100,pctTC));
+  const target=metaActual>0?metaActual:0;
+  const mileProgress=target?Math.max(0,Math.min(100,millasAct/target*100)):0;
+  const ipcMax=Math.max(1,liquidoOld,liquidoNew);
+  const metric=(label,value,sub='')=>'<div class="ut-metric"><small>'+label+'</small><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+  const icons={wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6"/>',trend:'<path d="m3 17 7-7 4 4 7-9M15 5h6v6"/>',plane:'<path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/>',card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>'};
+  const heading=(k,label,sub='')=>'<div class="ut-heading"><span class="ut-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg></span><div><h2>'+label+'</h2><small>'+sub+'</small></div></div>';
+  document.getElementById('page-content').innerHTML=
+  '<div class="v2-head"><div><div class="v2-muted">PERSONAL FINANCE / UTILIDADES</div><h1>Herramientas</h1><div class="v2-muted">Tu centro de utilidades</div></div></div><div class="ut-grid">'+
+  '<section class="ut-card ut-budget">'+heading('wallet','Presupuesto diario','Santander · Saldo registrado')+'<small>Disponible</small><div class="ut-big">'+fmtM(totalDisp)+'</div><div class="ut-budget-grid">'+metric('Presupuesto diario',diasRest!=null?fmtM(diario):'—',diasRest>1?'<span class="ut-delta">'+signed(deltaDiario)+'</span> Mañana':'')+metric('Días restantes',diasRest??'—',esc(finLabel))+'</div></section>'+
+  '<section class="ut-card ut-ipc">'+heading('trend','Reajuste IPC','Estimación de remuneración')+'<div class="ut-big">'+ipcLabel+'</div><div class="ut-gain" style="color:'+(aumento<0?'var(--red)':'var(--green)')+'">'+signed(aumento)+' <small>incremento líquido estimado</small></div><div class="ut-compare"><div><small>Líquido actual</small><strong>'+ (baseOld?fmtM(liquidoOld):'—')+'</strong></div><div class="ut-track"><i style="width:'+Math.max(0,liquidoOld/ipcMax*100)+'%;background:#78909c"></i></div><div><small>Nuevo líquido estimado</small><strong>'+(baseOld?fmtM(liquidoNew):'—')+'</strong></div><div class="ut-track"><i style="width:'+Math.max(0,liquidoNew/ipcMax*100)+'%;background:var(--green)"></i></div></div><div class="ut-footer"><small>Incremento anualizado estimado</small><strong>'+(baseOld?signed(aumento*12):'—')+'</strong></div></section>'+
+  '<section class="ut-card ut-payment">'+heading('card','Seguimiento de pago','Tarjeta de Crédito')+'<div class="ut-payment-body"><div class="ut-ring" style="--ut-progress:'+progress+'%;--ut-ring-color:'+(progress>=100?'var(--green)':'var(--accent)')+'"><div><strong>'+(tcObjetivo?progress+'%':'—')+'</strong><small>Cubierto</small></div></div><div class="ut-payment-metrics">'+metric('Objetivo',tcObjetivo?fmtM(tcObjetivo):'—')+metric('Avance registrado',fmtM(tcAvance))+metric(tcAvance>tcObjetivo&&tcObjetivo?'A favor':'Por cubrir',tcObjetivo?fmtM(Math.abs(tcObjetivo-tcAvance)):'—')+'</div></div></section>'+
+  '<section class="ut-card ut-miles">'+heading('plane','LATAM Pass','Seguimiento de millas')+'<small>Millas acumuladas</small><div class="ut-big">'+fmtNum(millasAct)+' <small>millas</small></div><div class="ut-mile-track"><i style="width:'+mileProgress+'%"></i>'+ (GOLD_META>0&&target>GOLD_META?'<b style="left:'+GOLD_META/target*100+'%"></b>':'')+'</div><div class="ut-mile-label"><small>0</small><small>'+mileProgress.toFixed(1)+'% de la meta</small><small>'+fmtNum(target)+'</small></div><div class="ut-mile-grid">'+metric('Ritmo semanal',fmtNum(Math.round(promSemanal)),'millas / semana')+metric('Millas restantes',fmtNum(restantes))+metric('Meta registrada',fmtNum(target))+metric('Cumplimiento estimado',restantes===0?'Meta alcanzada':fmtFechaCorta(esSilver?fechaMetaSilver:fechaMetaGold))+'</div></section></div>';
 
-${UI.sectionLabel('Liquidez · Cuenta Corriente')}
-<div class="r-grid-liq">
-  <div class="card">
-    <div class="widget-title">Disponible</div>
-    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
-      <div style="font-size:24px;font-weight:800;color:#0a84ff;line-height:1.1">${fmtM(totalDisp)}</div>
-      ${finDate?`<div style="font-size:11px;font-weight:600;color:var(--muted)">${finLabel} · ${diasRest} días</div>`:''}
-    </div>
-    ${finDate?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div>
-        <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Disponible hoy</div>
-        <div style="font-size:18px;font-weight:800;color:var(--accent)">${fmtM(diario)}</div>
-      </div>
-      <div style="border-left:1px solid var(--border);padding-left:10px">
-        <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Disponible mañana</div>
-        <div style="font-size:18px;font-weight:800;color:#0a84ff">${fmtM(diarioManana)}</div>
-      </div>
-    </div>
-    ${deltaDiario!==0?`<div style="margin-top:8px;font-size:13px;font-weight:800;color:${deltaDiario>0?'#0a84ff':'#ff453a'}">${deltaDiario>0?'↑ +':'↓ '}${fmtM(Math.abs(deltaDiario))} por día</div>`:''}`:''}
-  </div>
-  <div class="card">
-    <div class="widget-title">Variación IPC</div>
-    <div style="font-size:24px;font-weight:800;color:#0a84ff;line-height:1.1;margin-bottom:10px">${ipcLabel}</div>
-    <div style="padding-top:10px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div>
-        <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">Líquido Actual</div>
-        <div style="font-size:15px;font-weight:800;color:var(--text)">${liquidoOld?fmtM(liquidoOld):'—'}</div>
-      </div>
-      <div style="border-left:1px solid var(--border);padding-left:8px">
-        <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">Líquido Nuevo</div>
-        <div style="font-size:15px;font-weight:800;color:var(--text)">${liquidoNew?fmtM(liquidoNew):'—'}</div>
-      </div>
-    </div>
-    ${aumento?`<div style="margin-top:8px;font-size:13px;font-weight:800;color:${aumento>0?'#0a84ff':'#ff453a'}">${aumento>0?'↑ +':'↓ '}${fmtM(Math.abs(aumento))} de aumento</div>`:''}
-  </div>
-  ${millasAct>0?`<div class="card">
-  <!-- Header: millas + badges -->
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
-    <div>
-      <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">Millas acumuladas</div>
-      <div style="font-size:28px;font-weight:800;color:#0a84ff;line-height:1">${fmtNum(millasAct)}</div>
-    </div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
-      <span style="background:${nivelColor};color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px">${nivelLabel}</span>
-      ${esSilver?`<span style="background:rgba(10,132,255,.12);color:#0a84ff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px">GOLD ✓</span>`:''}
-    </div>
-  </div>
-
-  <!-- Barra dual 0→35k -->
-  <div style="margin-bottom:16px">
-    <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:var(--muted);margin-bottom:5px">
-      <span>0</span><span style="color:#d97706">GOLD 18.000</span><span style="color:#6b7280">SILVER 35.000</span>
-    </div>
-    <div style="position:relative;height:16px;background:rgba(255,255,255,.08);border-radius:8px;overflow:hidden">
-      <div style="position:absolute;left:0;top:0;height:100%;width:${pctTotal.toFixed(1)}%;background:${nivelBg};border-radius:8px;transition:width .5s;display:flex;align-items:center;justify-content:flex-end;padding-right:6px">
-        ${pctTotal>12?`<span style="font-size:9px;font-weight:800;color:#fff;white-space:nowrap">${Math.min(Math.round(millasAct/metaActual*100),100)}%</span>`:''}
-      </div>
-      <div style="position:absolute;left:${(GOLD_META/SILVER_META*100).toFixed(1)}%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.8)"></div>
-      ${pctTotal<=12?`<span style="position:absolute;left:${pctTotal+1}%;top:50%;transform:translateY(-50%);font-size:9px;font-weight:800;color:${nivelColor};white-space:nowrap">${Math.min(Math.round(millasAct/metaActual*100),100)}%</span>`:''}
-    </div>
-  </div>
-
-  <!-- Grid 2 col: ritmo + pendiente -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--border);padding-top:14px">
-    <!-- Ritmo -->
-    <div style="padding-right:16px">
-      <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Ritmo del año</div>
-      <div style="display:flex;align-items:baseline;gap:5px">
-        <div style="font-size:20px;font-weight:800;color:var(--text)">${fmtNum(Math.round(promSemanal))}</div>
-        <div style="font-size:10px;font-weight:600;color:var(--muted)">millas/sem</div>
-      </div>
-    </div>
-    <!-- Pendiente -->
-    <div style="padding-left:16px;border-left:1px solid var(--border)">
-      <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Pendiente</div>
-      <div style="display:flex;align-items:baseline;gap:5px">
-        <div style="font-size:20px;font-weight:800;color:${nivelColor}">${fmtNum(restantes)}</div>
-        <div style="font-size:10px;font-weight:600;color:var(--muted)">${promSemanal>0?Math.ceil(restantes/promSemanal)+' sem':'—'}</div>
-      </div>
-    </div>
-  </div>
-</div>`:`<div class="card" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;font-weight:600">Sin datos LATAM Pass</div>`}
-  <div class="card">
-    <div class="widget-title">Pago Tarjeta Crédito</div>
-    <div style="font-size:24px;font-weight:800;color:#0a84ff;line-height:1.1;margin-bottom:10px">${tcObjetivo?fmtM(tcObjetivo):'—'}</div>
-    ${tcObjetivo?`
-    <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
-      <span style="font-size:16px;font-weight:800;color:${pctTC>=100?'#0a84ff':'#ff453a'}">${pctTC}%</span>
-    </div>
-    <div style="height:18px;background:rgba(10,132,255,.1);border-radius:9px;overflow:hidden;position:relative">
-      <div style="height:100%;width:${pctTC}%;background:linear-gradient(90deg,#0a84ff,#0066cc);border-radius:9px;position:relative">
-        ${pctTC>=20?`<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#fff;white-space:nowrap">${fmtM(tcAvance,true)}</span>`:''}
-      </div>
-      ${pctTC<20?`<span style="position:absolute;left:${pctTC+2}%;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#ff453a;white-space:nowrap">${fmtM(tcAvance,true)}</span>`:''}
-    </div>
-    <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;font-weight:600;color:var(--muted)">
-      <span>$0</span><span>${fmtM(tcObjetivo,true)}</span>
-    </div>
-    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px">
-      ${tcAvance>=tcObjetivo
-        ?`<span style="font-size:11px;font-weight:700;color:#0a84ff">↑ A favor</span><span style="font-size:15px;font-weight:800;color:#0a84ff">${fmtM(tcAvance-tcObjetivo)}</span>`
-        :`<span style="font-size:11px;font-weight:700;color:#ff453a">↓ Falta</span><span style="font-size:15px;font-weight:800;color:#ff453a">${fmtM(tcObjetivo-tcAvance)}</span>`
-      }
-    </div>`:`<div style="font-size:12px;color:var(--muted);font-weight:600">Sin datos</div>`}
-  </div>
-</div>`;
 }
 // ── NAV ──
 function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('active');}
