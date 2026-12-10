@@ -1351,6 +1351,7 @@ ${UI.sectionLabel('Movimientos por Mes')}
 <div class="person-list savings-history">${history}</div>`;
   renderAhorroMamaChart(saldoPorMes);
 }
+const SAVINGS_ZERO_LABELS={id:'savingsZeroLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='600 10px '+SF;ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#1c1c1e';ctx.textAlign='center';chart.data.datasets.forEach((ds,j)=>{if(!chart.isDatasetVisible(j))return;ds.data.forEach((v,k)=>{const el=chart.getDatasetMeta(j).data[k];if(!v||!el)return;const line=ds.type==='line';ctx.textBaseline=line?'bottom':v<0?'top':'bottom';const y=line?el.y-7:chart.scales.y.getPixelForValue(0)+(v<0?6:-6);ctx.fillText((v<0?'−':'')+fmtM(Math.abs(v),true),el.x,y);});});ctx.restore();}};
 function renderAhorroMamaChart(saldoPorMes){
   const familyIncome=getComputedStyle(document.documentElement).getPropertyValue('--green').trim()||silverColor('--green'),familyExpense=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||silverColor('--red');
   const slice=mamaEvoRange===0?saldoPorMes:saldoPorMes.slice(-mamaEvoRange);
@@ -1364,7 +1365,7 @@ function renderAhorroMamaChart(saldoPorMes){
     const s=slice[i],fmtS=v=>v<0?`-${fmtM(Math.abs(v))}`:fmtM(v);
     return[{color:'var(--accent)',label:'Acumulado',val:fmtS(s.saldo)},{color:'var(--green)',label:'Ingresos',val:fmtM(s.ingresos)},{color:'var(--red)',label:'Gastos',val:fmtM(s.gastos)},{color:s.neto<0?'var(--red)':s.neto>0?'var(--green)':'var(--muted)',label:'Resultado del Mes',val:fmtS(s.neto)}];
   });
-  charts.mama=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],
+  charts.mama=new Chart(canvas,{type:'bar',plugins:[SAVINGS_ZERO_LABELS],
     data:{labels,datasets:[
       {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:familyIncome+'99',borderColor:familyIncome,borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
       {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:familyExpense+'80',borderColor:familyExpense,borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
