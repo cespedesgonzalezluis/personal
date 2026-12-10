@@ -521,6 +521,14 @@ html.silver-collapsed .sidebar-nav .nav-item.active::after{right:3px;width:4px;h
 #tc-explorer .tc-explorer-controls>.v2-link{display:grid;place-items:center;padding:0}
 @media(max-width:1000px){#tc-explorer .tc-explorer-controls{grid-template-columns:minmax(0,1fr) 44px}#tc-explorer .tc-control-row{grid-column:1/-1;grid-row:2}#tc-explorer .tc-explorer-controls>.v2-link{grid-column:2;grid-row:1}}
 @media(max-width:600px){#tc-explorer .tc-control-row{grid-template-columns:repeat(2,minmax(0,1fr))}#tc-explorer .tc-inline-filter .filter-dropdown{max-width:calc(100vw - 40px)}}
+/* Consistent credit card movement columns */
+.tc-explorer-modern .commit-item>summary{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 150px 16px;column-gap:12px}
+.tc-explorer-modern .commit-main,.tc-explorer-modern .commit-progress,.tc-explorer-modern .commit-money{min-width:0}
+.tc-explorer-modern .commit-progress{width:100%;box-sizing:border-box}
+.tc-explorer-modern .commit-progress .quota-segments,.tc-explorer-modern .commit-progress .v2-track{width:100%;box-sizing:border-box}
+.tc-explorer-modern .commit-money{text-align:right;font-variant-numeric:tabular-nums}
+.tc-explorer-modern .commit-money strong{white-space:nowrap}
+@media(max-width:760px){.tc-explorer-modern .commit-item>summary{grid-template-columns:minmax(0,1fr) 116px 16px;column-gap:8px}.tc-explorer-modern .commit-progress{grid-template-columns:minmax(0,1fr);gap:5px}.tc-explorer-modern .commit-money strong{font-size:clamp(15px,4vw,20px)}}
 </style>
 </head>
 <body>
