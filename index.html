@@ -1825,8 +1825,8 @@ function renderOverview(){
  const specs=history?[['Ingresos','#30D158',periods.map(m=>sumsFor(m).ing)],['Gastos sin TC','#78909C',periods.map(m=>sumsFor(m).gasto)],['Tarjeta','#0A84FF',periods.map(m=>sumsFor(m).tc)]]:[['Tarjeta','#0A84FF',periods.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota'))],['Créditos','#5856D6',periods.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota'))]];
  const amount=v=>v2Private?'••••••':(v<0?'−':'')+money(Math.abs(v));
  const net=s.ing-s.gasto,pct=s.ing>0?s.gasto/s.ing*100:null,first=future.find(m=>tc.some(r=>r.mes===m));
- const glyph={mensual:'▥',tc:'▤',creditos:'▦',mama:'♡',ahorromama:'◎',pendientes:'≡',varios:'⌘'};
- const links=[['Mensual','mensual','#78909C'],['Tarjeta','tc','#0A84FF'],['Créditos','creditos','#5856D6'],['Mamá','mama','#AF52DE'],['Ahorro Mamá','ahorromama','#30D158'],['Pendientes','pendientes','#8E8E93']];
+ const glyph={mensual:'▥',tc:'▤',creditos:'▦',mama:'♡',ahorroMama:'◎',pendientes:'≡',varios:'⌘'};
+ const links=[['Mensual','mensual','#78909C'],['Tarjeta','tc','#0A84FF'],['Créditos','creditos','#5856D6'],['Mamá','mama','#AF52DE'],['Ahorro Mamá','ahorroMama','#30D158'],['Pendientes','pendientes','#8E8E93']];
  const commitments=[['Tarjeta de crédito',sum(tc,'valorCuota'),'tc','Cuotas pendientes','#0A84FF'],['Créditos',creditEstimate,'creditos','Cuotas restantes estimadas','#5856D6'],['Pendientes',sum(pe,'monto'),'pendientes','Por responsable','#78909C']];
  let selected=history?periods.length-1:0;
  const activity=j=>periods[j]?'<div class="v2-muted">'+esc(fmtMesLabel(periods[j]))+'</div><div class="ti-metrics">'+specs.map(([l,c,v])=>'<div><small><i style="background:'+c+'"></i>'+l+'</small><strong>'+amount(v[j])+'</strong></div>').join('')+'</div>':'<div class="v2-muted">Sin períodos registrados</div>';
