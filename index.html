@@ -478,7 +478,31 @@ html[data-theme="light"]{--bg:#e9ecef;--card:#fff;--surface-nested:#f1f3f5;--sur
 @media(min-width:901px){.sidebar,.main{transition:width .18s ease,margin-left .18s ease}.sidebar-nav{flex:1;min-height:0;overflow-y:auto}.silver-collapse{display:flex;align-items:center;gap:10px;padding:10px 12px;background:transparent;color:var(--muted);border:0;border-radius:10px;font:inherit;cursor:pointer}.silver-collapse svg{width:20px;height:20px;flex:none}.silver-collapse:hover{background:var(--surface-nested)}html.silver-collapsed{--sidebar:76px}html.silver-collapsed .sidebar{padding:0 8px}html.silver-collapsed .sidebar-logo{padding:20px 0;justify-content:center}html.silver-collapsed .sidebar-logo>div:not(.logo-mark),html.silver-collapsed .nav-section,html.silver-collapsed .silver-nav-label,html.silver-collapsed .sidebar-footer,html.silver-collapsed #theme-label,html.silver-collapsed .silver-collapse span{display:none}html.silver-collapsed .nav-item,html.silver-collapsed .silver-collapse{justify-content:center;padding:12px 0;gap:0}html.silver-collapsed .nav-icon{margin:0}html.silver-collapsed .silver-collapse svg{transform:rotate(180deg)}}
 @media(max-width:900px){.nav-item.active:after{right:25%;left:25%;top:auto;bottom:2px;width:auto;height:2px}.silver-nav-label{display:block}.silver-collapse{display:none!important}}
 @media(prefers-reduced-motion:reduce){.sidebar,.main{transition:none!important}}
-.monthly-unregistered{color:var(--muted);font-weight:500}.premium-amount:has(.monthly-unregistered) strong{color:var(--muted)}.ti-currency{font-size:.30em;font-weight:600;letter-spacing:.06em;color:#c8ccce;white-space:nowrap;margin-left:5px;vertical-align:baseline}.ti-mini{height:88px;display:grid;grid-template-columns:repeat(var(--mini-count,12),minmax(44px,1fr));gap:5px;overflow-x:auto;overflow-y:hidden;padding-top:20px;box-sizing:border-box}.ti-mini-col{height:100%;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;position:relative}.ti-mini-col i{flex:none;display:block;width:100%;max-height:100%;min-height:2px}.ti-mini-value{font-size:10px;font-weight:600;line-height:15px;text-align:center;white-space:nowrap;color:var(--text);font-variant-numeric:tabular-nums}.ti-mini-col{height:calc(100% - 15px)}.ti-mini-col i{max-height:100%}</style>
+.monthly-unregistered{color:var(--muted);font-weight:500}.premium-amount:has(.monthly-unregistered) strong{color:var(--muted)}.ti-currency{font-size:.30em;font-weight:600;letter-spacing:.06em;color:#c8ccce;white-space:nowrap;margin-left:5px;vertical-align:baseline}.ti-mini{height:88px;display:grid;grid-template-columns:repeat(var(--mini-count,12),minmax(44px,1fr));gap:5px;overflow-x:auto;overflow-y:hidden;padding-top:20px;box-sizing:border-box}.ti-mini-col{height:100%;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;position:relative}.ti-mini-col i{flex:none;display:block;width:100%;max-height:100%;min-height:2px}.ti-mini-value{font-size:10px;font-weight:600;line-height:15px;text-align:center;white-space:nowrap;color:var(--text);font-variant-numeric:tabular-nums}.ti-mini-col{height:calc(100% - 15px)}.ti-mini-col i{max-height:100%}/* Floating desktop navigation */
+@media(min-width:901px){
+:root{--sidebar:244px}html.silver-collapsed{--sidebar:76px}
+.sidebar{top:12px;bottom:12px;left:12px;right:auto;width:var(--sidebar);height:auto;box-sizing:border-box;border:1px solid var(--border);border-radius:22px;padding:0 12px;background:var(--card);box-shadow:0 8px 28px #00000012;overflow:hidden}
+.main{margin-left:calc(var(--sidebar) + 24px)}
+.sidebar-logo{padding:20px 8px 18px;gap:10px;border-bottom:1px solid var(--border)}
+.sidebar-logo-title{font-size:16px;letter-spacing:-.035em;line-height:1.15}
+.sidebar-nav{padding:12px 0;gap:4px;overflow-x:hidden;scrollbar-width:thin}
+.sidebar-nav .nav-section{padding:15px 10px 5px;font-size:10px;letter-spacing:.09em}
+.sidebar-nav .nav-item{min-height:42px;padding:10px 11px;gap:11px;border-radius:12px;font-size:14px;color:var(--text)}
+.sidebar-nav .nav-item .nav-icon{width:20px;height:20px;flex:none;color:var(--muted);stroke-width:1.65}
+.sidebar-nav .nav-item.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.sidebar-nav .nav-item.active .nav-icon{color:var(--accent)}
+.sidebar-nav .nav-item.active::before{display:none}
+.sidebar-nav .nav-item.active::after{width:6px;height:6px;right:10px;top:calc(50% - 3px);border-radius:50%}
+.sidebar-nav .ocean-theme{margin-top:auto;min-height:40px;border:1px solid var(--border);border-radius:12px;background:var(--surface-nested);color:var(--text)}
+.sidebar-nav .silver-collapse{min-height:40px;border-radius:12px}
+.sidebar-footer{padding:12px 8px 15px;font-size:10px}
+html.silver-collapsed .sidebar{padding:0 8px}
+html.silver-collapsed .sidebar-logo{padding:18px 0}
+html.silver-collapsed .sidebar-nav .nav-item{padding:10px 0;justify-content:center;gap:0}
+html.silver-collapsed .sidebar-nav .nav-item.active::after{right:3px;width:4px;height:4px}
+.sidebar-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+}
+</style>
 </head>
 <body>
 <div class="chart-tooltip" id="chartTooltip">
@@ -499,23 +523,23 @@ html[data-theme="light"]{--bg:#e9ecef;--card:#fff;--surface-nested:#f1f3f5;--sur
       </div>
     </div>
     <nav class="sidebar-nav">
-      <div class="nav-section">Mi dinero</div>
+      <div class="nav-section">General</div>
       <button class="nav-item active" data-tab="inicio" onclick="setTab('inicio',this)" aria-label="Inicio" title="Inicio"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v11H3z"/><path d="M9 21v-8h6v8"/></svg><span class="silver-nav-label">Inicio</span></button><button class="nav-item" onclick="setTab('mensual',this)" aria-label="Mensual" title="Mensual">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span class="silver-nav-label">Mensual</span></button>
-      <div class="nav-section">Compromisos</div><button class="nav-item" onclick="setTab('tc',this)" aria-label="Tarjeta Crédito" title="Tarjeta Crédito">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span class="silver-nav-label">Tarjeta Crédito</span></button>
+      <div class="nav-section">Compromisos</div><button class="nav-item" onclick="setTab('tc',this)" aria-label="Tarjeta de Crédito" title="Tarjeta de Crédito">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span class="silver-nav-label">Tarjeta de Crédito</span></button>
       <button class="nav-item" onclick="setTab('creditos',this)" aria-label="Créditos" title="Créditos">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span class="silver-nav-label">Créditos</span></button>
       <button class="nav-item" onclick="setTab('pendientes',this)" aria-label="Pendientes" title="Pendientes">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="silver-nav-label">Pendientes</span></button>
-      <div class="nav-section">Herramientas</div><button class="nav-item" onclick="setTab('varios',this)" aria-label="Herramientas" title="Herramientas">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg><span class="silver-nav-label">Herramientas</span></button>
-      <div class="nav-section">Familia</div>
+      
+      <div class="nav-section">Cuentas</div>
       <button class="nav-item" onclick="setTab('ahorroMama',this)" aria-label="Ahorro Mamá" title="Ahorro Mamá">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="silver-nav-label">Ahorro Mamá</span></button>
       <button class="nav-item" onclick="setTab('mama',this)" aria-label="Mamá" title="Mamá">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="silver-nav-label">Mamá</span></button>
-    <button class="theme-toggle ocean-theme" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia"><span id="theme-icon">◐</span><span id="theme-label">Auto</span></button><button type="button" class="silver-collapse" onclick="silverToggle()" aria-label="Contraer menú" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-4 4 4 4"/></svg><span>Contraer menú</span></button></nav>
+    <div class="nav-section">Utilidades</div><button class="nav-item" onclick="setTab('varios',this)" aria-label="Herramientas" title="Herramientas">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg><span class="silver-nav-label">Herramientas</span></button><button class="theme-toggle ocean-theme" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia"><span id="theme-icon">◐</span><span id="theme-label">Auto</span></button><button type="button" class="silver-collapse" onclick="silverToggle()" aria-label="Contraer menú" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-4 4 4 4"/></svg><span>Contraer menú</span></button></nav>
     <select id="month-select" style="display:none" onchange="onMonthChange()"></select>
     <div class="sidebar-footer">Última actualización<br><span id="sidebar-ts">—</span></div>
   </aside>
