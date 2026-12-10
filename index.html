@@ -424,6 +424,14 @@ button,input,select,textarea{font-family:var(--font)}
 .ct-label{color:var(--muted);font-size:13px;font-weight:500;min-width:0;overflow-wrap:anywhere}
 .ct-val{color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ct-row{gap:12px;margin-bottom:6px}.ct-dot{width:8px;height:8px;border-radius:50%}
+/* Premium chart popover */
+.chart-tooltip{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px 17px;min-width:230px;max-width:min(360px,calc(100vw - 16px));box-sizing:border-box;box-shadow:0 12px 36px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.08)}
+.ct-header{font-size:15px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+.ct-divider{margin-bottom:10px}
+.ct-row{gap:18px;margin-bottom:9px}
+.ct-label{font-size:13px;font-weight:500}
+.ct-val{font-size:15px;font-weight:600;letter-spacing:-.015em}
+.ct-dot{width:9px;height:9px;border-radius:50%}
 </style>
 </head>
 <body>
@@ -1343,7 +1351,7 @@ function renderAhorroMama(){
     rows.forEach(r=>{const key=r.detalle.trim();if(!grupoMap[key])grupoMap[key]={detalle:key,monto:0,tipo:r.tipo};grupoMap[key].monto+=r.monto;});
     const rowsHTML=Object.values(grupoMap)
       .sort((a,b)=>{const d=(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1);return d!==0?d:a.detalle.localeCompare(b.detalle,'es');})
-      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'#248a3d':'#ff453a';
+      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'var(--green)':'var(--red)';
         return`<tr><td style="padding:5px 10px;font-size:12px;color:var(--muted);font-weight:600;padding-left:22px"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${color};margin-right:5px;vertical-align:middle"></span>${esc(g.detalle)}</td><td style="padding:5px 10px;text-align:right;font-size:12px;font-weight:800;color:${color}">${ing?'+':'-'}${fmtM(g.monto)}</td></tr>`;
       }).join('');
     const gastoRatio=sp.ingresos>0?Math.min(Math.round(sp.gastos/sp.ingresos*100),100):0;
@@ -1370,7 +1378,7 @@ ${UI.sectionLabel('Ahorro Mamá')}
 <div class="mama-grid" style="margin-bottom:24px">
   ${UI.card('Ingresos · Gastos · Saldo acumulado',
     UI.periodToggle(mamaEvoRange,[{val:12,label:'12M',fn:'setAhorroMamaRange(12,this)'},{val:0,label:'Todo',fn:'setAhorroMamaRange(0,this)'}],'ahorroMama'),
-    `<div style="position:relative;height:340px"><canvas id="mama-chart"></canvas></div>${UI.chartLegend([{color:'#0a84ff',label:'Ingresos'},{color:'#ff453a',label:'Gastos'},{color:'#0a84ff',label:'Acumulado'}])}`)}
+    `<div style="position:relative;height:340px"><canvas id="mama-chart"></canvas></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--accent)',label:'Acumulado'}])}`)}
   ${UI.card('Movimientos por Mes','',`<div class="tbl-scroll" style="max-height:380px"><table style="width:100%">
     <thead><tr style="border-bottom:2px solid var(--border)">
       <th style="padding:8px 10px;font-size:10px;font-weight:800;color:var(--accent);text-align:left;position:sticky;top:0;background:var(--card);z-index:1">Detalle</th>
@@ -1380,6 +1388,7 @@ ${UI.sectionLabel('Ahorro Mamá')}
   renderAhorroMamaChart(saldoPorMes);
 }
 function renderAhorroMamaChart(saldoPorMes){
+  const familyIncome=getComputedStyle(document.documentElement).getPropertyValue('--green').trim()||'#248a3d',familyExpense=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#ff453a';
   const slice=mamaEvoRange===0?saldoPorMes:saldoPorMes.slice(-mamaEvoRange);
   const canvas=document.getElementById('mama-chart');
   if(!canvas) return;
@@ -1388,12 +1397,12 @@ function renderAhorroMamaChart(saldoPorMes){
   const labelsFmt=slice.map(s=>fmtMesLabel(s.mes));
   const tooltipFn=makeExternalTooltip(i=>labelsFmt[i],i=>{
     const s=slice[i],fmtS=v=>v<0?`-${fmtM(Math.abs(v))}`:fmtM(v);
-    return[{color:'#0a84ff',label:'Acumulado',val:fmtS(s.saldo)},{color:'#248a3d',label:'Ingresos',val:fmtM(s.ingresos)},{color:'#ff453a',label:'Gastos',val:fmtM(s.gastos)},{color:'#6b6a8a',label:'Neto mes',val:fmtS(s.neto)}];
+    return[{color:'var(--accent)',label:'Acumulado',val:fmtS(s.saldo)},{color:'var(--green)',label:'Ingresos',val:fmtM(s.ingresos)},{color:'var(--red)',label:'Gastos',val:fmtM(s.gastos)},{color:s.neto<0?'var(--red)':s.neto>0?'var(--green)':'var(--muted)',label:'Resultado del mes',val:fmtS(s.neto)}];
   });
   charts.mama=new Chart(canvas,{type:'bar',plugins:[MAMA_BAR_LABELS],
     data:{labels,datasets:[
-      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:'rgba(10,132,255,.6)',borderColor:'rgba(10,132,255,.85)',borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
-      {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(255,69,58,.5)',borderColor:'rgba(255,69,58,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
+      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:familyIncome+'99',borderColor:familyIncome,borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
+      {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:familyExpense+'80',borderColor:familyExpense,borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
       {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#0a84ff',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#0a84ff',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
     options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
@@ -1442,7 +1451,7 @@ function renderMama(){
     sp.rows.forEach(r=>{const key=r.detalle.trim();if(!grupoMap[key])grupoMap[key]={detalle:key,monto:0,tipo:r.tipo};grupoMap[key].monto+=r.monto;});
     const rowsHTML=Object.values(grupoMap)
       .sort((a,b)=>{const d=(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1);return d!==0?d:a.detalle.localeCompare(b.detalle,'es');})
-      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'#248a3d':'#ff453a';
+      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'var(--green)':'var(--red)';
         return`<tr><td style="padding:5px 10px;font-size:12px;color:var(--muted);font-weight:600;padding-left:22px"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${color};margin-right:5px;vertical-align:middle"></span>${esc(g.detalle)}</td><td style="padding:5px 10px;text-align:right;font-size:12px;font-weight:800;color:${color}">${ing?'+':'-'}${fmtM(g.monto)}</td></tr>`;
       }).join('');
     const gastoRatio=sp.ingresos>0?Math.min(Math.round(sp.gastos/sp.ingresos*100),100):0;
@@ -1469,7 +1478,7 @@ ${UI.sectionLabel('Movimientos Mamá')}
 <div class="mama-grid" style="margin-bottom:24px">
   ${UI.card('Ingresos · Gastos · Saldo acumulado',
     UI.periodToggle(newMamaEvoRange,[{val:12,label:'12M',fn:'setNewMamaRange(12,this)'},{val:0,label:'Todo',fn:'setNewMamaRange(0,this)'}],'newMama'),
-    `<div style="position:relative;height:340px"><canvas id="new-mama-chart"></canvas></div>${UI.chartLegend([{color:'#0a84ff',label:'Ingresos'},{color:'#ff453a',label:'Gastos'},{color:'#0a84ff',label:'Acumulado'}])}`)}
+    `<div style="position:relative;height:340px"><canvas id="new-mama-chart"></canvas></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--accent)',label:'Acumulado'}])}`)}
   ${UI.card('Movimientos por Mes','',`<div class="tbl-scroll" style="max-height:380px"><table style="width:100%">
     <thead><tr style="border-bottom:2px solid var(--border)">
       <th style="padding:8px 10px;font-size:10px;font-weight:800;color:var(--accent);text-align:left;position:sticky;top:0;background:var(--card);z-index:1">Detalle</th>
@@ -1479,6 +1488,7 @@ ${UI.sectionLabel('Movimientos Mamá')}
   renderNewMamaChart(saldoPorMes);
 }
 function renderNewMamaChart(saldoPorMes){
+  const familyIncome=getComputedStyle(document.documentElement).getPropertyValue('--green').trim()||'#248a3d',familyExpense=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#ff453a';
   const slice=newMamaEvoRange===0?saldoPorMes:saldoPorMes.slice(-newMamaEvoRange);
   const canvas=document.getElementById('new-mama-chart');
   if(!canvas) return;
@@ -1487,12 +1497,12 @@ function renderNewMamaChart(saldoPorMes){
   const labelsFmt=slice.map(s=>fmtMesLabel(s.mes));
   const tooltipFn=makeExternalTooltip(i=>labelsFmt[i],i=>{
     const s=slice[i],fmtS=v=>v<0?`-${fmtM(Math.abs(v))}`:fmtM(v);
-    return[{color:'#0a84ff',label:'Acumulado',val:fmtS(s.saldo)},{color:'#248a3d',label:'Ingresos',val:fmtM(s.ingresos)},{color:'#ff453a',label:'Gastos',val:fmtM(s.gastos)},{color:'#6b6a8a',label:'Neto mes',val:fmtS(s.neto)}];
+    return[{color:'var(--accent)',label:'Acumulado',val:fmtS(s.saldo)},{color:'var(--green)',label:'Ingresos',val:fmtM(s.ingresos)},{color:'var(--red)',label:'Gastos',val:fmtM(s.gastos)},{color:s.neto<0?'var(--red)':s.neto>0?'var(--green)':'var(--muted)',label:'Resultado del mes',val:fmtS(s.neto)}];
   });
   charts.newMama=new Chart(canvas,{type:'bar',plugins:[MAMA_BAR_LABELS],
     data:{labels,datasets:[
-      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:'rgba(10,132,255,.6)',borderColor:'rgba(10,132,255,.85)',borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
-      {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(255,69,58,.5)',borderColor:'rgba(255,69,58,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
+      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:familyIncome+'99',borderColor:familyIncome,borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
+      {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:familyExpense+'80',borderColor:familyExpense,borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
       {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#0a84ff',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#0a84ff',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
     options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
