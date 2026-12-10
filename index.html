@@ -767,7 +767,9 @@ async function fetchSheet(sheet){
   const r=await fetch(`${BASE}&sheet=${encodeURIComponent(sheet)}`);
   if(!r.ok) throw new Error(`HTTP ${r.status} al cargar "${sheet}"`);
   const txt=await r.text();
-  return JSON.parse(txt.replace(/^[^{]+/,'').replace(/[^}]+$/,'')).table.rows||[];
+  const payload=JSON.parse(txt.replace(/^[^{]+/,'').replace(/[^}]+$/,''));
+  if(payload.status==='error'||!payload.table)throw new Error('No se pudo leer la hoja '+sheet);
+  return (payload.table.rows||[]).filter(row=>Array.isArray(row.c));
 }
 async function loadData(){
   try{
@@ -785,7 +787,7 @@ async function loadData(){
       const total=parseMonto(r.c[2]?.v),cuotas=Number(r.c[3]?.v)||0;
       const rawValor=parseMonto(r.c[6]?.v);
       return{movimiento:String(r.c[0]?.v||''),fecha:String(r.c[1]?.v||''),total,cuotas,
-        mes:parseMesCell(r.c[5]),valorCuota:rawValor>0?rawValor:(total>0?total/cuotas:0),
+        mes:parseMesCell(r.c[5]),valorCuota:rawValor>0?rawValor:(total>0&&cuotas>0?total/cuotas:0),
         estado:String(r.c[7]?.v||'').toLowerCase().trim()};
     }).filter(r=>r.movimiento&&r.mes);
 
@@ -814,6 +816,7 @@ async function loadData(){
     })).filter(r=>r.responsable&&r.mes);
 
     // Hoja Otros: formato Tipo|Métrica|Valor (cols A,B,C)
+    otrosData={};
     if(rowsOtros.length){
       const od={};
       const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -836,7 +839,7 @@ async function loadData(){
     document.getElementById('sidebar-ts').textContent=now.toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
     renderOverview();
   }catch(e){
-    document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${e.message}</small></div>`;
+    document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${esc(e.message)}</small><div><button class="v2-link" onclick="loadData()">Reintentar</button></div></div>`;
   }
 }
 
@@ -1606,7 +1609,7 @@ function renderVarios(){
       const m=sv.match(/(\d{1,2})[-\/\s]([a-záéíóú]+)/i);
       if(m){
         const dia=parseInt(m[1]),mesK=m[2].toLowerCase().slice(0,3),mesN=mmap[mesK]??mmap[m[2].toLowerCase()]??-1;
-        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<now)finDate.setFullYear(now.getFullYear()+1);}
+        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<new Date(now.getFullYear(),now.getMonth(),now.getDate()))finDate.setFullYear(now.getFullYear()+1);}
       } else finDate=new Date(sv);
     }
     if(finDate&&isNaN(finDate))finDate=null;
@@ -1615,7 +1618,7 @@ function renderVarios(){
   let diasRest=null,diario=0,diarioManana=0,finLabel='—';
   if(finDate){
     // días desde HOY hasta finDate: hoy=8jun, fin=29jun → 21 días
-    diasRest=Math.max(1,Math.round((finDate-hoyStart)/86400000));
+    diasRest=finDate<hoyStart?null:Math.max(1,Math.round((finDate-hoyStart)/86400000));
     diario=totalDisp>0&&diasRest>0?totalDisp/diasRest:0;
     // mañana: misma plata, un día menos de plazo
     diarioManana=totalDisp>0&&diasRest>1?totalDisp/(diasRest-1):diario;
@@ -1858,7 +1861,7 @@ function v2Budget(){
       const m=sv.match(/(\d{1,2})[-\/\s]([a-záéíóú]+)/i);
       if(m){
         const dia=parseInt(m[1]),mesK=m[2].toLowerCase().slice(0,3),mesN=mmap[mesK]??mmap[m[2].toLowerCase()]??-1;
-        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<now)finDate.setFullYear(now.getFullYear()+1);}
+        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<new Date(now.getFullYear(),now.getMonth(),now.getDate()))finDate.setFullYear(now.getFullYear()+1);}
       } else finDate=new Date(sv);
     }
     if(finDate&&isNaN(finDate))finDate=null;
@@ -1867,7 +1870,7 @@ function v2Budget(){
   let diasRest=null,diario=0,diarioManana=0,finLabel='—';
   if(finDate){
     // días desde HOY hasta finDate: hoy=8jun, fin=29jun → 21 días
-    diasRest=Math.max(1,Math.round((finDate-hoyStart)/86400000));
+    diasRest=finDate<hoyStart?null:Math.max(1,Math.round((finDate-hoyStart)/86400000));
     diario=totalDisp>0&&diasRest>0?totalDisp/diasRest:0;
     // mañana: misma plata, un día menos de plazo
     diarioManana=totalDisp>0&&diasRest>1?totalDisp/(diasRest-1):diario;
@@ -1883,10 +1886,13 @@ function renderOverview(){
  const available=get('santander','monto'),budget=v2Budget();
  const tc=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
  const cr=credData.filter(r=>r.estado!=='pagado');
- const pe=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
+ const creditGroups=new Map();
+ for(const row of credData){if(!creditGroups.has(row.detalle))creditGroups.set(row.detalle,{cuotas:row.cuotas,valor:row.valorCuota,pend:0});const c=creditGroups.get(row.detalle);if(row.estado!=='pagado')c.pend++;if(row.valorCuota>0)c.valor=row.valorCuota;}
+ const creditEstimate=[...creditGroups.values()].filter(c=>c.cuotas>0).reduce((a,c)=>a+c.valor*c.pend,0);
+ const pe=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&r.cuotas>0);
  const sum=(a,k)=>a.reduce((n,r)=>n+(Number(r[k])||0),0);
  const money=n=>fmtM(n);
- const cards=[['Ingresos registrados',s.ing,'mensual'],['Gastos sin tarjeta',s.gasto,'mensual'],['Tarjeta registrada',s.tc,'mensual'],['Cuotas TC pendientes',sum(tc,'valorCuota'),'tc'],['Cuotas de créditos pendientes',sum(cr,'valorCuota'),'creditos'],['Compromisos por responsable',sum(pe,'monto'),'pendientes']];
+ const cards=[['Ingresos registrados',s.ing,'mensual'],['Gastos sin tarjeta',s.gasto,'mensual'],['Tarjeta registrada',s.tc,'mensual'],['Cuotas TC pendientes',sum(tc,'valorCuota'),'tc'],['Cuotas de créditos estimadas',creditEstimate,'creditos'],['Compromisos por responsable',sum(pe,'monto'),'pendientes']];
  const cats=buildDistSegs(selMonth).slice(0,5);
  const future=[...new Set([...tc,...cr].map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b)).slice(0,12);
  const hist=months.slice(-12);
