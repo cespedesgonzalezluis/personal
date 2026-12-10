@@ -392,7 +392,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 
 /* Personal 2.0 — overview */
 .v2-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0 24px}.v2-head h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.055em;margin:4px 0;font-weight:750}.v2-muted{color:var(--muted);font-size:12px}.v2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.v2-panel{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;min-width:0}.v2-panel h2{font-size:16px;margin:0 0 12px}.v2-value{font-size:clamp(20px,2.5vw,32px);font-weight:750;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:8px 0}.v2-hero{background:linear-gradient(125deg,#14262c,#103b3a);color:#fff;border-radius:24px;padding:26px;display:flex;justify-content:space-between;align-items:center;gap:20px}.v2-hero .v2-muted{color:#b5d0ce}.v2-hero .v2-value{font-size:clamp(32px,5vw,54px)}.v2-two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:16px 0}.v2-link{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit}.v2-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.v2-row:last-child{border:0}.v2-private .v2-value,.v2-private .v2-amount{filter:blur(8px);user-select:none}.v2-private .v2-chart{visibility:hidden}.v2-chart{height:250px;position:relative}.v2-hero .v2-link{background:#ffffff12;color:white;border-color:#ffffff30}@media(max-width:700px){.v2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-two{grid-template-columns:1fr}.v2-panel{padding:14px}.v2-hero{padding:20px;align-items:flex-start;flex-direction:column}.v2-chart{height:220px}.v2-head{margin-top:4px}.sidebar-nav{overflow-x:auto}}
-</style>
+.v2-track{height:5px;background:var(--border);border-radius:8px;overflow:hidden;margin:0 0 8px}.v2-track i{display:block;height:100%;background:#00b5a5;border-radius:8px}.v2-panel .v2-row strong{font-variant-numeric:tabular-nums}.v2-panel button:focus-visible,.v2-link:focus-visible{outline:2px solid #00b5a5;outline-offset:3px}</style>
 </head>
 <body>
 <div class="chart-tooltip" id="chartTooltip">
@@ -888,7 +888,8 @@ function renderPage(){
   const[mes,año]=selMonth.split('-');
   const mesLabel=fmtMesLabel(selMonth);
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Reporte Mensual',capFirst(mes),año)}
+<div class="v2-head"><div><div class="v2-muted">MI DINERO / ANÁLISIS</div><h1>Reporte mensual</h1><div class="v2-muted">${esc(mesLabel)}</div></div></div>
+<div class="v2-hero"><div><div class="v2-muted">Ingresos registrados</div><div class="v2-value">${fmtM(s.ing)}</div><div class="v2-muted">Gastos y tarjeta se muestran por separado</div></div><div><div class="v2-muted">Gastos sin tarjeta / ingreso</div><div class="v2-value">${s.ing>0?Math.round(s.gasto/s.ing*100)+'%':'—'}</div></div></div>
 <div class="kpi-strip">
   ${UI.kpiCard('Ingreso',fmtM(s.ing),deltaKpi(s.ing,prev?.ing))}
   ${UI.kpiCard('Gasto',fmtM(s.gasto),deltaKpi(s.gasto,prev?.gasto,true))}
@@ -896,11 +897,12 @@ ${UI.hero('Reporte Mensual',capFirst(mes),año)}
 </div>
 ${UI.sectionLabel('Evolutivo mensual')}
 ${UI.card('Ingreso · Gasto · Tarjeta Crédito',
-  UI.periodToggle(evoRange,[{val:12,label:'12M',fn:'setEvoRange(12,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo'),
+  UI.periodToggle(evoRange,[{val:3,label:'3M',fn:'setEvoRange(3,this)'},{val:6,label:'6M',fn:'setEvoRange(6,this)'},{val:12,label:'12M',fn:'setEvoRange(12,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo'),
   `<div style="height:230px"><canvas id="chartEvo"></canvas></div>${UI.chartLegend([{color:'#00D2BE',label:'Ingreso'},{color:'#ED1650',label:'Gasto'},{color:'#C0C0C0',label:'Tarjeta Crédito'}])}`,
   'margin-bottom:20px')}
 ${UI.sectionLabel('Distribución del mes')}
 ${UI.card('','',`<div id="dist-bar-wrap" style="margin-top:4px"></div>`,'margin-bottom:var(--gap)')}
+<div class="v2-two"><section class="v2-panel"><h2>Categorías principales</h2>${buildDistSegs(selMonth).slice(0,6).map(c=>`<div class="v2-row"><span>${esc(c.label)}</span><strong>${fmtM(c.amt)}</strong></div><div class="v2-track"><i style="width:${s.gasto>0?Math.max(0,Math.min(100,c.amt/s.gasto*100)):0}%"></i></div>`).join('')}</section><section class="v2-panel"><h2>Variación por categoría</h2><div class="v2-muted">Respecto al período anterior registrado</div>${prevMes?buildDistSegs(selMonth).slice(0,6).map(c=>{const old=buildDistSegs(prevMes).find(x=>x.key===c.key)?.amt||0;const d=c.amt-old;return `<div class="v2-row"><span>${esc(c.label)}</span><strong>${d>0?'+':d<0?'−':''}${fmtM(Math.abs(d))}</strong></div>`}).join(''):'Sin período anterior'}</section></div>
 ${UI.sectionLabel('Detalle de gastos')}
 ${UI.card('','',`<div class="tbl-scroll"><table>
   <thead><tr><th>Categoría</th><th>Detalle</th><th style="text-align:center">vs ant.</th><th>Monto</th></tr></thead>
@@ -1100,7 +1102,9 @@ function renderTC(){
   }).join('');
 
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Tarjeta Crédito',fmtM(deudaTotal),'pendiente')}
+<div class="v2-head"><div><div class="v2-muted">COMPROMISOS / TARJETAS</div><h1>Tarjeta de crédito</h1></div></div><div class="v2-hero"><div><div class="v2-muted">Total de cuotas pendientes</div><div class="v2-value">${fmtM(deudaTotal)}</div><div class="v2-muted">${todosMovsPend.length} compras activas</div></div><div><div class="v2-muted">Compras en última cuota</div><div class="v2-value">${todosMovsPend.filter(m=>m.pendientesCount===1).length}</div></div></div>
+<div class="v2-grid">${[['Primer período pendiente',proyMeses[0]?fmtMesLabel(proyMeses[0][0]):'—'],['Monto del primer período',proyMeses[0]?fmtM(proyMeses[0][1]):'—'],['Último período pendiente',proyMeses.length?fmtMesLabel(proyMeses[proyMeses.length-1][0]):'—']].map(([l,v])=>`<div class="v2-panel"><div class="v2-muted">${l} · según filtros</div><div class="v2-value">${esc(v)}</div></div>`).join('')}</div>
+<section class="v2-panel" style="margin-bottom:16px"><h2>Compras próximas a terminar</h2>${todosMovsPend.filter(m=>m.pendientesCount===1).slice(0,6).map(m=>`<div class="v2-row"><span>${esc(m.movimiento)} · ${esc(fmtMesCorto(m.mesFin))}</span><strong>${fmtM(m.pendientesMonto)}</strong></div>`).join('')||'<div class="v2-muted">Sin compras en última cuota</div>'}</section>
 ${debugBox}
 ${UI.card('Proyección Mensual',`<div style="font-size:11px;color:var(--muted);font-weight:600">${proyMeses.length} meses</div>`,`<div style="position:relative;height:260px"><canvas id="tc-chart"></canvas></div>`,'margin-bottom:var(--gap)')}
 ${UI.card('Movimientos Pendientes',`<div style="font-size:11px;color:var(--muted)">${movsFiltrados.length} movimientos</div>`,`${filtrosHTML}
@@ -1212,7 +1216,8 @@ function renderCreditos(){
   }
 
   document.getElementById('page-content').innerHTML=`
-${UI.hero('Créditos',fmtM(totalPendiente),'pendiente')}
+<div class="v2-head"><div><div class="v2-muted">COMPROMISOS / CRÉDITOS</div><h1>Mis créditos</h1></div></div><div class="v2-hero"><div><div class="v2-muted">Suma estimada de cuotas pendientes</div><div class="v2-value">${fmtM(totalPendiente)}</div><div class="v2-muted">No equivale al capital insoluto</div></div><div><div class="v2-muted">Créditos activos</div><div class="v2-value">${activos.length}</div></div></div>
+<section class="v2-panel" style="margin:16px 0"><h2>Calendario de finalización</h2><div class="v2-muted">Cuota mensual que dejaría de estar comprometida al terminar cada crédito</div>${[...activos].filter(c=>c.mesFin).sort((a,b)=>monthKey(a.mesFin)-monthKey(b.mesFin)).map(c=>`<div class="v2-row"><span><strong>${esc(fmtMesLabel(c.mesFin))}</strong><br><span class="v2-muted">${esc(c.detalle)}</span></span><strong>${fmtM(c.valorCuota)} / mes</strong></div>`).join('')||'<div class="v2-muted">Sin fechas registradas</div>'}<div class="v2-chart"><canvas id="v2-credit-chart"></canvas></div></section>
 <div class="r-grid-1-2">
   <div class="kpi-card"><div class="kpi-label">Cuota mensual total</div><div class="kpi-val">${fmtM(totalCuotaMes)}</div><div class="kpi-delta"></div></div>
   ${itauConsumo?`<div class="card" style="padding:14px 16px">
@@ -1243,6 +1248,14 @@ ${UI.sectionLabel('Créditos Pagados')}
 <div class="r-grid-2">
   ${pagados.length?pagados.map(cardHTML).join(''):'<div style="color:#9CA3AF;font-size:13px;padding:20px 0">Sin créditos pagados</div>'}
 </div>`;
+  destroyChart('v2credit');
+  const cv=document.getElementById('v2-credit-chart');
+  if(cv&&typeof Chart!=='undefined'){
+    const pendingRows=credData.filter(r=>r.estado!=='pagado');
+    const periods=[...new Set(pendingRows.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
+    const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+    charts.v2credit=new Chart(cv,{type:'line',data:{labels:periods.map(fmtMesCorto),datasets:[{label:'Cuotas registradas',data:periods.map(m=>pendingRows.filter(r=>r.mes===m).reduce((a,r)=>a+r.valorCuota,0)),borderColor:'#00b5a5',backgroundColor:'#00b5a520',fill:true,stepped:'after',pointRadius:0,pointHoverRadius:5,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtM(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'#88888820'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}}});
+  }
 }
 
 // ── PÁGINA: AHORRO MAMÁ ──
