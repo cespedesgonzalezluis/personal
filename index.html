@@ -4,17 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Personal · Finanzas</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111111'/%3E%3Cpolyline points='22 12 18 12 15 21 9 3 6 12 2 12' fill='none' stroke='%2300D2BE' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111111'/%3E%3Cpolyline points='22 12 18 12 15 21 9 3 6 12 2 12' fill='none' stroke='%230A84FF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#0d0d0d;--card:#1a1a1a;--border:rgba(255,255,255,.09);--text:#e8e8e8;--muted:#8899aa;
-  --accent:#00D2BE;--navy:#009b8d;--green:#10b981;--red:#ED1650;--teal:#00D2BE;
+  --accent:#0a84ff;--navy:#0066cc;--green:#30d158;--red:#ff453a;--teal:#0a84ff;
   --shadow:0 1px 4px rgba(0,0,0,.35),0 4px 16px rgba(0,0,0,.25);
-  --shadow-md:0 4px 20px rgba(0,210,190,.18);
-  --radius:14px;--gap:16px;--sidebar:220px;--font:'Sofia Sans',sans-serif;
+  --shadow-md:0 4px 20px rgba(10,132,255,.18);
+  --radius:14px;--gap:16px;--sidebar:220px;--font:'Sofia Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
 html,body{height:100%;font-family:var(--font)}
 body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
@@ -26,8 +27,8 @@ body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-d
 
 /* SIDEBAR */
 .sidebar{width:var(--sidebar);background:#111111;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform .25s;border-right:1px solid rgba(255,255,255,.06)}
-.sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(0,210,190,.22);display:flex;align-items:center;gap:10px}
-.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#00D2BE,#009b8d);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(10,132,255,.22);display:flex;align-items:center;gap:10px}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0a84ff,#0066cc);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .logo-mark svg{width:16px;height:16px;stroke:#fff}
 .sidebar-logo-title{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.2px;line-height:1.1}
 .sidebar-logo-sub{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);margin-top:1px}
@@ -35,8 +36,8 @@ body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-d
 .nav-section{font-size:9px;font-weight:800;color:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:.14em;padding:10px 8px 4px;margin-top:4px}
 .nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:700;color:rgba(255,255,255,.5);cursor:pointer;border:none;background:transparent;font-family:var(--font);text-align:left;width:100%;transition:all .15s;position:relative}
 .nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.8)}
-.nav-item.active{background:linear-gradient(135deg,rgba(0,210,190,.22),rgba(0,210,190,.06));color:#00D2BE;text-shadow:0 0 12px rgba(0,210,190,.4)}
-.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;background:#00D2BE;border-radius:2px}
+.nav-item.active{background:linear-gradient(135deg,rgba(10,132,255,.22),rgba(10,132,255,.06));color:#0a84ff;text-shadow:0 0 12px rgba(10,132,255,.4)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;background:#0a84ff;border-radius:2px}
 .nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.7}
 .nav-item.active .nav-icon{opacity:1}
 .sidebar-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,.07);font-size:10px;font-weight:600;color:rgba(255,255,255,.2);line-height:1.6}
@@ -48,19 +49,19 @@ body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-d
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:150;backdrop-filter:blur(2px)}
 
 /* HERO */
-.hero{background:linear-gradient(135deg,#111111 0%,#0d1d1b 55%,#0f2421 100%);border-radius:18px;padding:26px 30px 28px;position:relative;overflow:hidden;margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.hero{background:linear-gradient(135deg,#111111 0%,#252527 55%,#252527 100%);border-radius:18px;padding:26px 30px 28px;position:relative;overflow:hidden;margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .orb{position:absolute;border-radius:50%;pointer-events:none}
-.orb-1{top:-50px;right:-50px;width:240px;height:240px;background:radial-gradient(circle,rgba(0,210,190,.18) 0%,transparent 70%)}
-.orb-2{bottom:-30px;left:38%;width:160px;height:160px;background:radial-gradient(circle,rgba(0,210,190,.12) 0%,transparent 70%)}
+.orb-1{top:-50px;right:-50px;width:240px;height:240px;background:radial-gradient(circle,rgba(10,132,255,.18) 0%,transparent 70%)}
+.orb-2{bottom:-30px;left:38%;width:160px;height:160px;background:radial-gradient(circle,rgba(10,132,255,.12) 0%,transparent 70%)}
 .hero-inner{position:relative;z-index:1}
 .hero-eyebrow{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.16em;margin-bottom:5px}
 .hero-title{font-size:30px;font-weight:800;color:#fff;line-height:1.08;letter-spacing:-.4px}
-.hero-title span{background:linear-gradient(90deg,#00D2BE,#C0C0C0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-title span{background:linear-gradient(90deg,#0a84ff,#C0C0C0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .hero-sub{font-size:12px;color:rgba(255,255,255,.3);font-weight:500;margin-top:5px}
 
 /* KPI */
 .kpi-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-bottom:20px}
-.kpi-card{background:var(--card);border:1px solid var(--border);border-top:2px solid rgba(0,210,190,.5);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-top:2px solid rgba(10,132,255,.5);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s}
 .kpi-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
 .kpi-label{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
 .kpi-val{font-size:21px;font-weight:800;color:var(--text);line-height:1;margin-bottom:5px}
@@ -70,17 +71,17 @@ body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-d
 /* SECTION / CARD */
 .sec-label{font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:1.4px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 .sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
-.card{background:var(--card);border:1px solid var(--border);border-top:1px solid rgba(0,210,190,.3);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--border);border-top:1px solid rgba(10,132,255,.3);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
 .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .card-title{font-size:13px;font-weight:800;color:var(--text)}
 .mama-grid{display:grid;grid-template-columns:6fr 2.8fr;gap:var(--gap)}
 
 /* BADGES */
 .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;font-size:10px;font-weight:800;white-space:nowrap}
-.badge-navy{background:rgba(0,210,190,.12);color:#00D2BE}
-.badge-green{background:rgba(0,210,190,.12);color:#00D2BE}
-.badge-red{background:rgba(237,22,80,.08);color:#ED1650}
-.badge-teal{background:rgba(0,210,190,.12);color:#00D2BE}
+.badge-navy{background:rgba(10,132,255,.12);color:#0a84ff}
+.badge-green{background:rgba(10,132,255,.12);color:#0a84ff}
+.badge-red{background:rgba(255,69,58,.08);color:#ff453a}
+.badge-teal{background:rgba(10,132,255,.12);color:#0a84ff}
 .badge-gray{background:rgba(255,255,255,.08);color:#bbb}
 
 /* PERIOD TOGGLE */
@@ -94,7 +95,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-d
 .filter-label{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
 .filter-trigger{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;cursor:pointer;min-width:220px;transition:border-color .15s,box-shadow .15s;user-select:none}
 .filter-trigger:hover{border-color:var(--accent)}
-.filter-trigger.open{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,210,190,.12)}
+.filter-trigger.open{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.12)}
 .filter-trigger-left{display:flex;flex-direction:column;gap:2px}
 .filter-trigger-val{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
 .filter-trigger-amt{font-size:10px;font-weight:700;color:var(--muted)}
@@ -105,18 +106,18 @@ body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-d
 .filter-dropdown.open{display:block}
 .filter-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:pointer;transition:background .1s;border-bottom:1px solid rgba(255,255,255,.05)}
 .filter-option:last-child{border-bottom:none}
-.filter-option:hover{background:rgba(0,210,190,.07)}
-.filter-option.selected{background:rgba(0,210,190,.1)}
+.filter-option:hover{background:rgba(10,132,255,.07)}
+.filter-option.selected{background:rgba(10,132,255,.1)}
 .filter-option-name{font-size:12px;font-weight:600;color:var(--text)}
 .filter-option-amt{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
-.filter-option.selected .filter-option-name{color:#00D2BE;font-weight:700}
-.filter-option.selected .filter-option-amt{color:#00D2BE}
+.filter-option.selected .filter-option-name{color:#0a84ff;font-weight:700}
+.filter-option.selected .filter-option-amt{color:#0a84ff}
 .filter-option-check{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.filter-option.selected .filter-option-check{background:#00D2BE;border-color:#00D2BE}
+.filter-option.selected .filter-option-check{background:#0a84ff;border-color:#0a84ff}
 .filter-option.selected .filter-option-check::after{content:'';width:7px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);display:block}
 /* Botón limpiar — fuera del dropdown, al lado del filtro */
-.btn-clear{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border:1.5px solid rgba(237,22,80,.25);background:rgba(237,22,80,.06);border-radius:10px;font-family:var(--font);font-size:11px;font-weight:700;color:var(--red);cursor:pointer;transition:all .15s;white-space:nowrap}
-.btn-clear:hover{background:rgba(237,22,80,.12);border-color:rgba(237,22,80,.4)}
+.btn-clear{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border:1.5px solid rgba(255,69,58,.25);background:rgba(255,69,58,.06);border-radius:10px;font-family:var(--font);font-size:11px;font-weight:700;color:var(--red);cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-clear:hover{background:rgba(255,69,58,.12);border-color:rgba(255,69,58,.4)}
 
 /* CAT PILLS */
 .cat-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
@@ -134,7 +135,7 @@ thead th:last-child{text-align:right}
 tbody td{padding:9px 12px;font-size:12px;color:var(--text);border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
 tbody td:last-child{text-align:right;font-weight:800}
 tbody tr:last-child td{border-bottom:none}
-tbody tr:hover td{background:rgba(0,210,190,.05)}
+tbody tr:hover td{background:rgba(10,132,255,.05)}
 .tc-th{padding:8px;color:var(--muted);font-weight:700;white-space:nowrap;font-size:11px}
 .tc-td{padding:9px 8px;font-size:12px}
 
@@ -152,14 +153,14 @@ tbody tr:hover td{background:rgba(0,210,190,.05)}
 
 /* MISC */
 .loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 20px;gap:12px}
-.spinner{width:28px;height:28px;border:2.5px solid rgba(255,255,255,.12);border-top-color:#00D2BE;border-radius:50%;animation:spin .7s linear infinite}
+.spinner{width:28px;height:28px;border:2.5px solid rgba(255,255,255,.12);border-top-color:#0a84ff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-text{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
-.error-box{background:rgba(237,22,80,.06);border:1px solid rgba(237,22,80,.18);border-radius:12px;padding:20px;text-align:center;font-size:13px;color:var(--red);font-weight:600}
+.error-box{background:rgba(255,69,58,.06);border:1px solid rgba(255,69,58,.18);border-radius:12px;padding:20px;text-align:center;font-size:13px;color:var(--red);font-weight:600}
 .debug-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:12px 16px;font-size:12px;color:#fbbf24;font-weight:600;margin-bottom:14px;line-height:1.7}
 
 /* TOOLTIP */
-.chart-tooltip{position:fixed;z-index:9999;pointer-events:none;background:#0d1d1b;border:1px solid rgba(0,210,190,.2);border-radius:10px;padding:10px 14px;min-width:180px;font-family:var(--font);box-shadow:0 8px 32px rgba(0,0,0,.35);display:none}
+.chart-tooltip{position:fixed;z-index:9999;pointer-events:none;background:#252527;border:1px solid rgba(10,132,255,.2);border-radius:10px;padding:10px 14px;min-width:180px;font-family:var(--font);box-shadow:0 8px 32px rgba(0,0,0,.35);display:none}
 .ct-header{font-size:11px;font-weight:800;color:#fff;margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em}
 .ct-divider{height:1px;background:rgba(255,255,255,.08);margin-bottom:7px}
 .ct-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:4px}
@@ -172,7 +173,7 @@ tbody tr:hover td{background:rgba(0,210,190,.05)}
 .widget-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-bottom:20px}
 .widget-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap);margin-bottom:20px}
 .widget-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:20px}
-.widget{background:var(--card);border:1px solid var(--border);border-top:1px solid rgba(0,210,190,.3);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.widget{background:var(--card);border:1px solid var(--border);border-top:1px solid rgba(10,132,255,.3);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
 .widget-title{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
 .widget-val{font-size:22px;font-weight:800;color:var(--text);line-height:1.1}
 .widget-sub{font-size:11px;font-weight:600;color:var(--muted);margin-top:4px}
@@ -227,44 +228,44 @@ tbody tr:hover td{background:rgba(0,210,190,.05)}
 }
 
 /* ── MERCEDES AMG PETRONAS F1 IDENTITY ── */
-.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 0%,#00D2BE 35%,#a0f0e8 50%,#00D2BE 65%,transparent 100%);opacity:.7}
-.sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00D2BE,transparent);opacity:.8}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 0%,#0a84ff 35%,#b8d9ff 50%,#0a84ff 65%,transparent 100%);opacity:.7}
+.sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#0a84ff,transparent);opacity:.8}
 .card-title{font-size:13px;font-weight:800;color:var(--text);letter-spacing:.02em}
-thead th{background:rgba(0,210,190,.04)}
+thead th{background:rgba(10,132,255,.04)}
 
 /* =========================================================
    PERSONAL UX V2 — adaptive Apple-inspired design layer
    Preserves all existing Sheets data and rendering logic.
    ========================================================= */
 :root{
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",sans-serif;
+  --font:'Sofia Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --sidebar:248px;--radius:18px;--gap:18px;
-  --bg:#0b1014;--card:#141c22;--border:rgba(255,255,255,.085);
-  --text:#edf3f5;--muted:#91a0aa;--accent:#55d6c2;--navy:#159e91;
-  --green:#39c89a;--red:#ef7185;--teal:#55d6c2;
+  --bg:#000000;--card:#1c1c1e;--border:rgba(255,255,255,.085);
+  --text:#f5f5f7;--muted:#a1a1aa;--accent:#0a84ff;--navy:#0066cc;
+  --green:#30d158;--red:#ff453a;--teal:#0a84ff;
   --shadow:0 8px 28px rgba(0,0,0,.18);--shadow-md:0 12px 32px rgba(0,0,0,.24);
 }
 @media(prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
     color-scheme:light;
-    --bg:#f4f6f8;--card:#ffffff;--border:rgba(22,38,48,.09);
-    --text:#17232b;--muted:#71808a;--accent:#078f83;--navy:#087f76;
-    --green:#138b67;--red:#d94f69;--teal:#078f83;
+    --bg:#f2f2f7;--card:#ffffff;--border:rgba(22,38,48,.09);
+    --text:#1c1c1e;--muted:#636366;--accent:#007aff;--navy:#0066cc;
+    --green:#248a3d;--red:#d70015;--teal:#007aff;
     --shadow:0 4px 18px rgba(25,45,58,.055);--shadow-md:0 10px 26px rgba(25,45,58,.10);
   }
 }
 html[data-theme="light"]{
   color-scheme:light;
-  --bg:#f4f6f8;--card:#ffffff;--border:rgba(22,38,48,.09);
-  --text:#17232b;--muted:#71808a;--accent:#078f83;--navy:#087f76;
-  --green:#138b67;--red:#d94f69;--teal:#078f83;
+  --bg:#f2f2f7;--card:#ffffff;--border:rgba(22,38,48,.09);
+  --text:#1c1c1e;--muted:#636366;--accent:#007aff;--navy:#0066cc;
+  --green:#248a3d;--red:#d70015;--teal:#007aff;
   --shadow:0 4px 18px rgba(25,45,58,.055);--shadow-md:0 10px 26px rgba(25,45,58,.10);
 }
 html[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0b1014;--card:#141c22;--border:rgba(255,255,255,.085);
-  --text:#edf3f5;--muted:#91a0aa;--accent:#55d6c2;--navy:#159e91;
-  --green:#39c89a;--red:#ef7185;--teal:#55d6c2;
+  --bg:#000000;--card:#1c1c1e;--border:rgba(255,255,255,.085);
+  --text:#f5f5f7;--muted:#a1a1aa;--accent:#0a84ff;--navy:#0066cc;
+  --green:#30d158;--red:#ff453a;--teal:#0a84ff;
   --shadow:0 8px 28px rgba(0,0,0,.18);--shadow-md:0 12px 32px rgba(0,0,0,.24);
 }
 html,body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
@@ -274,9 +275,9 @@ body{letter-spacing:-.012em}
   width:var(--sidebar);background:var(--card);border-right:1px solid var(--border);
   box-shadow:4px 0 24px rgba(0,0,0,.035);padding:0 12px;
 }
-.sidebar::before{height:3px;background:linear-gradient(90deg,#55d6c2,#159e91);opacity:1}
+.sidebar::before{height:3px;background:linear-gradient(90deg,#0a84ff,#0066cc);opacity:1}
 .sidebar-logo{padding:25px 12px 22px;border-bottom:1px solid var(--border);gap:12px}
-.logo-mark{width:38px;height:38px;border-radius:12px;box-shadow:0 5px 14px rgba(0,160,145,.2)}
+.logo-mark{width:38px;height:38px;border-radius:12px;box-shadow:0 5px 14px rgba(10,132,255,.2)}
 .sidebar-logo-title{font-size:16px;font-weight:800;color:var(--text);letter-spacing:-.04em}
 .sidebar-logo-sub{font-size:10px;color:var(--muted);letter-spacing:.04em}
 .sidebar-nav{padding:18px 2px;gap:5px}
@@ -304,7 +305,7 @@ body{letter-spacing:-.012em}
 .content{padding:28px clamp(20px,3vw,42px) 44px;max-width:1600px;width:100%;margin:0 auto}
 .hero{
   border:1px solid color-mix(in srgb,var(--accent) 18%,var(--border));
-  background:linear-gradient(120deg,#101c21 0%,#142c30 58%,#153a38 100%);
+  background:linear-gradient(120deg,#1c1c1e 0%,#252527 58%,#303033 100%);
   border-radius:24px;padding:30px 34px;margin-bottom:22px;box-shadow:0 12px 34px rgba(0,0,0,.10)
 }
 .hero-eyebrow{font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.55)}
@@ -391,8 +392,32 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 
 
 /* Personal 2.0 — overview */
-.v2-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0 24px}.v2-head h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.055em;margin:4px 0;font-weight:750}.v2-muted{color:var(--muted);font-size:12px}.v2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.v2-panel{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;min-width:0}.v2-panel h2{font-size:16px;margin:0 0 12px}.v2-value{font-size:clamp(20px,2.5vw,32px);font-weight:750;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:8px 0}.v2-hero{background:linear-gradient(125deg,#14262c,#103b3a);color:#fff;border-radius:24px;padding:26px;display:flex;justify-content:space-between;align-items:center;gap:20px}.v2-hero .v2-muted{color:#b5d0ce}.v2-hero .v2-value{font-size:clamp(32px,5vw,54px)}.v2-two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:16px 0}.v2-link{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit}.v2-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.v2-row:last-child{border:0}.v2-private .v2-value,.v2-private .v2-amount{filter:blur(8px);user-select:none}.v2-private .v2-chart{visibility:hidden}.v2-chart{height:250px;position:relative}.v2-hero .v2-link{background:#ffffff12;color:white;border-color:#ffffff30}@media(max-width:700px){.v2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-two{grid-template-columns:1fr}.v2-panel{padding:14px}.v2-hero{padding:20px;align-items:flex-start;flex-direction:column}.v2-chart{height:220px}.v2-head{margin-top:4px}.sidebar-nav{overflow-x:auto}}
-.v2-track{height:5px;background:var(--border);border-radius:8px;overflow:hidden;margin:0 0 8px}.v2-track i{display:block;height:100%;background:#00b5a5;border-radius:8px}.v2-panel .v2-row strong{font-variant-numeric:tabular-nums}.v2-panel button:focus-visible,.v2-link:focus-visible{outline:2px solid #00b5a5;outline-offset:3px}@media(max-width:700px){.sidebar-nav{justify-content:flex-start}.sidebar-nav .nav-item{flex:0 0 76px;min-width:76px}.v2-head{flex-wrap:wrap}.v2-value{overflow-wrap:anywhere}}.v2-panel{transition:border-color .18s,transform .18s}button.v2-panel:hover{border-color:#00b5a5;transform:translateY(-2px)}@media(prefers-reduced-motion:reduce){.v2-panel{transition:none}}.v2-controls{display:flex;flex-wrap:wrap;gap:8px}.v2-hero{flex-wrap:wrap}.v2-panel,.card{font-variant-numeric:tabular-nums}.v2-link{max-width:100%}.v2-chart canvas{touch-action:pan-y}.v2-panel:focus-visible{outline:2px solid #00b5a5;outline-offset:3px}@media(max-width:700px){.v2-controls{width:100%}.v2-controls>*{flex:1}.v2-hero .v2-value{font-size:32px}.v2-grid .v2-value{font-size:20px}.v2-head h1{font-size:30px}.v2-panel h2{font-size:15px}.v2-link{min-height:44px}.v2-row{line-height:1.45}.v2-chart{height:240px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}}</style>
+.v2-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0 24px}.v2-head h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.055em;margin:4px 0;font-weight:750}.v2-muted{color:var(--muted);font-size:12px}.v2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.v2-panel{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;min-width:0}.v2-panel h2{font-size:16px;margin:0 0 12px}.v2-value{font-size:clamp(20px,2.5vw,32px);font-weight:750;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:8px 0}.v2-hero{background:linear-gradient(125deg,#1c1c1e,#303033);color:#fff;border-radius:24px;padding:26px;display:flex;justify-content:space-between;align-items:center;gap:20px}.v2-hero .v2-muted{color:#c7c7cc}.v2-hero .v2-value{font-size:clamp(32px,5vw,54px)}.v2-two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:16px 0}.v2-link{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit}.v2-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.v2-row:last-child{border:0}.v2-private .v2-value,.v2-private .v2-amount{filter:blur(8px);user-select:none}.v2-private .v2-chart{visibility:hidden}.v2-chart{height:250px;position:relative}.v2-hero .v2-link{background:#ffffff12;color:white;border-color:#ffffff30}@media(max-width:700px){.v2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-two{grid-template-columns:1fr}.v2-panel{padding:14px}.v2-hero{padding:20px;align-items:flex-start;flex-direction:column}.v2-chart{height:220px}.v2-head{margin-top:4px}.sidebar-nav{overflow-x:auto}}
+.v2-track{height:5px;background:var(--border);border-radius:8px;overflow:hidden;margin:0 0 8px}.v2-track i{display:block;height:100%;background:#0a84ff;border-radius:8px}.v2-panel .v2-row strong{font-variant-numeric:tabular-nums}.v2-panel button:focus-visible,.v2-link:focus-visible{outline:2px solid #0a84ff;outline-offset:3px}@media(max-width:700px){.sidebar-nav{justify-content:flex-start}.sidebar-nav .nav-item{flex:0 0 76px;min-width:76px}.v2-head{flex-wrap:wrap}.v2-value{overflow-wrap:anywhere}}.v2-panel{transition:border-color .18s,transform .18s}button.v2-panel:hover{border-color:#0a84ff;transform:translateY(-2px)}@media(prefers-reduced-motion:reduce){.v2-panel{transition:none}}.v2-controls{display:flex;flex-wrap:wrap;gap:8px}.v2-hero{flex-wrap:wrap}.v2-panel,.card{font-variant-numeric:tabular-nums}.v2-link{max-width:100%}.v2-chart canvas{touch-action:pan-y}.v2-panel:focus-visible{outline:2px solid #0a84ff;outline-offset:3px}@media(max-width:700px){.v2-controls{width:100%}.v2-controls>*{flex:1}.v2-hero .v2-value{font-size:32px}.v2-grid .v2-value{font-size:20px}.v2-head h1{font-size:30px}.v2-panel h2{font-size:15px}.v2-link{min-height:44px}.v2-row{line-height:1.45}.v2-chart{height:240px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}}
+/* Personal Finance 2.1 — Apple Graphite */
+:root{color-scheme:dark;--radius:20px;--shadow:0 3px 14px rgba(0,0,0,.12);--shadow-md:0 8px 24px rgba(0,0,0,.18)}
+body{font-size:15px;letter-spacing:0}
+button,input,select,textarea{font-family:var(--font)}
+.sidebar::before{background:var(--accent);height:2px}
+.logo-mark{background:var(--accent);box-shadow:none}
+.nav-item{font-size:14px;font-weight:500}
+.nav-item.active{font-weight:600}
+.sidebar-logo-title,.topbar-title{font-weight:700;letter-spacing:-.02em}
+.v2-head h1{font-size:clamp(26px,3vw,30px);font-weight:700;letter-spacing:-.025em}
+.v2-panel,.kpi-card,.widget,.card{border-radius:20px;box-shadow:none}
+.v2-panel h2,.card-title{font-size:16px;font-weight:500}
+.v2-value,.kpi-val,.widget-val{font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.v2-hero .v2-value{font-size:clamp(32px,5vw,44px)}
+.v2-muted{font-size:13px}
+.hero,.v2-hero{background:var(--card);color:var(--text);border:1px solid var(--border);box-shadow:none}
+.hero-eyebrow,.hero-sub,.v2-hero .v2-muted{color:var(--muted)}
+.v2-track i{background:var(--accent)}
+.chart-tooltip{background:var(--card);color:var(--text);border-color:var(--border)}
+.kpi-card::before{width:2px;opacity:.65}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light}}
+@media(max-width:700px){.nav-item{font-size:12px}.v2-hero .v2-value{font-size:clamp(30px,8vw,40px)}}
+
+</style>
 </head>
 <body>
 <div class="chart-tooltip" id="chartTooltip">
@@ -470,17 +495,17 @@ const SID  = '1nkQ4lsPoGXXzic_GLgkXR9qHlfcEe4j4q6XxheR2U3I';
 const BASE = `https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:json`;
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const ESTADO_PENDIENTE = new Set(['pendiente','por pagar','pending','activo','no pagado','debe','p']);
-const COLOR_MAP = {ahorro:'#10b981',casa:'#6366f1',deuda:'#00D2BE',mamá:'#f43f5e',mama:'#f43f5e',transporte:'#0d9488',servicios:'#f59e0b',otros:'#94a3b8'};
-const COLOR_POOL = ['#f97316','#14b8a6','#ec4899','#84cc16','#6366f1','#f43f5e','#06b6d4','#f59e0b','#10b981','#8b5cf6','#0ea5e9','#a3e635'];
-const RESP_COLORS = ['#6366f1','#f97316','#0d9488','#f59e0b','#8b5cf6','#14b8a6','#84cc16','#94a3b8','#ec4899'];
+const COLOR_MAP = {ahorro:'#30d158',casa:'#6366f1',deuda:'#0a84ff',mamá:'#f43f5e',mama:'#f43f5e',transporte:'#007aff',servicios:'#f59e0b',otros:'#94a3b8'};
+const COLOR_POOL = ['#f97316','#14b8a6','#ec4899','#84cc16','#6366f1','#f43f5e','#06b6d4','#f59e0b','#30d158','#8b5cf6','#0ea5e9','#a3e635'];
+const RESP_COLORS = ['#6366f1','#f97316','#007aff','#f59e0b','#8b5cf6','#14b8a6','#84cc16','#94a3b8','#ec4899'];
 const CAT_DEF = [
-  {key:'ahorro',label:'Ahorro',color:'#10b981',match:r=>r.tipo==='ahorro'},
+  {key:'ahorro',label:'Ahorro',color:'#30d158',match:r=>r.tipo==='ahorro'},
   {key:'hip',label:'Hipotecario',color:'#6366f1',match:r=>r.tipo==='deuda'&&r.detalle.toLowerCase().includes('hipotecario')},
   {key:'cons',label:'Consumo',color:'#8b5cf6',match:r=>r.tipo==='deuda'&&r.detalle.toLowerCase().includes('consumo')},
   {key:'casa',label:'Casa',color:'#6366f1',match:r=>r.tipo==='casa'},
   {key:'mama',label:'Mamá',color:'#f43f5e',match:r=>r.tipo==='mamá'||r.tipo==='mama'},
-  {key:'trans',label:'Transporte',color:'#0d9488',match:r=>r.tipo==='transporte'},
-  {key:'deuda',label:'Deuda',color:'#00D2BE',match:r=>r.tipo==='deuda'},
+  {key:'trans',label:'Transporte',color:'#007aff',match:r=>r.tipo==='transporte'},
+  {key:'deuda',label:'Deuda',color:'#0a84ff',match:r=>r.tipo==='deuda'},
   {key:'otros',label:'Otros',color:'#94a3b8',match:()=>false},
 ];
 
@@ -648,19 +673,19 @@ const UI = {
   },
 
   // Pill ÚLTIMA cuota
-  pillUltima: () => `<span style="margin-left:5px;font-size:9px;font-weight:800;background:rgba(0,210,190,.12);color:#00D2BE;padding:1px 5px;border-radius:5px;vertical-align:middle">ÚLTIMA</span>`,
+  pillUltima: () => `<span style="margin-left:5px;font-size:9px;font-weight:800;background:rgba(10,132,255,.12);color:#0a84ff;padding:1px 5px;border-radius:5px;vertical-align:middle">ÚLTIMA</span>`,
 
   // Progreso de cuotas (texto + barra)
   cuotasProg: (pagadas,total,isUlt) => {
     const pct=Math.round(pagadas/Math.max(total,1)*100);
-    const color=isUlt?'#00D2BE':'#00D2BE';
-    return `<div style="font-size:10px;font-weight:700;color:${isUlt?'#00D2BE':'var(--muted)'};margin-bottom:3px">${pagadas}/${total}</div>
+    const color=isUlt?'#0a84ff':'#0a84ff';
+    return `<div style="font-size:10px;font-weight:700;color:${isUlt?'#0a84ff':'var(--muted)'};margin-bottom:3px">${pagadas}/${total}</div>
       <div style="height:3px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${color};border-radius:3px"></div></div>`;
   },
 };
 
 // ── CHART HELPERS ──
-const SF = "-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif";
+const SF = "Sofia Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
 function destroyChart(key){if(charts[key]){charts[key].destroy();delete charts[key];}}
 
 function lineDataset(label,data,color,dash){
@@ -697,7 +722,7 @@ function makeBarLabelPlugin(id){
       if(!val) return;
       const bar=chart.getDatasetMeta(0).data[i];
       ctx.font=`700 10px ${SF}`;
-      ctx.fillStyle='#00D2BE';
+      ctx.fillStyle='#0a84ff';
       ctx.textAlign='center';
       ctx.textBaseline='bottom';
       ctx.fillText(fmtM(val,true), bar.x, bar.y-3); // SHORT = true → 200K / 2,05M
@@ -907,7 +932,7 @@ function renderPage(){
 ${UI.sectionLabel('Evolutivo mensual')}
 ${UI.card('Ingreso · Gasto · Tarjeta Crédito',
   UI.periodToggle(evoRange,[{val:3,label:'3M',fn:'setEvoRange(3,this)'},{val:6,label:'6M',fn:'setEvoRange(6,this)'},{val:12,label:'12M',fn:'setEvoRange(12,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo'),
-  `<div style="height:230px"><canvas id="chartEvo"></canvas></div>${UI.chartLegend([{color:'#00D2BE',label:'Ingreso'},{color:'#ED1650',label:'Gasto'},{color:'#C0C0C0',label:'Tarjeta Crédito'}])}`,
+  `<div style="height:230px"><canvas id="chartEvo"></canvas></div>${UI.chartLegend([{color:'#0a84ff',label:'Ingreso'},{color:'#ff453a',label:'Gasto'},{color:'#C0C0C0',label:'Tarjeta Crédito'}])}`,
   'margin-bottom:20px')}
 ${UI.sectionLabel('Distribución del mes')}
 ${UI.card('','',`<div id="dist-bar-wrap" style="margin-top:4px"></div>`,'margin-bottom:var(--gap)')}
@@ -929,19 +954,19 @@ function renderEvoChart(){
   const ingresos=slice.map(m=>sumsFor(m).ing);
   const gastos=slice.map(m=>sumsFor(m).gasto);
   const tcs=slice.map(m=>sumsFor(m).tc);
-  const dlt=(arr,i,inv=false)=>{if(i===0)return'';const d=arr[i]-arr[i-1];if(d===0)return'';const good=inv?d<0:d>0;return ` <span style="color:${good?'#00D2BE':'#ED1650'};font-size:10px">${d>0?'↑ +':'↓ '}${fmtM(Math.abs(d),true)}</span>`;};
+  const dlt=(arr,i,inv=false)=>{if(i===0)return'';const d=arr[i]-arr[i-1];if(d===0)return'';const good=inv?d<0:d>0;return ` <span style="color:${good?'#0a84ff':'#ff453a'};font-size:10px">${d>0?'↑ +':'↓ '}${fmtM(Math.abs(d),true)}</span>`;};
   const tooltipFn=makeExternalTooltip(i=>labelsFmt[i],i=>[
-    {color:'#00D2BE',label:`Ingreso${dlt(ingresos,i)}`,val:fmtM(ingresos[i])},
-    {color:'#ED1650',label:`Gasto${dlt(gastos,i,true)}`,val:fmtM(gastos[i])},
+    {color:'#0a84ff',label:`Ingreso${dlt(ingresos,i)}`,val:fmtM(ingresos[i])},
+    {color:'#ff453a',label:`Gasto${dlt(gastos,i,true)}`,val:fmtM(gastos[i])},
     {color:'#C0C0C0',label:`Tarjeta Crédito${dlt(tcs,i,true)}`,val:fmtM(tcs[i])},
   ]);
   destroyChart('evo');
   charts.evo=new Chart(document.getElementById('chartEvo'),{type:'line',
     data:{labels,datasets:[
       // Ingreso: área rellena semitransparente al fondo
-      {...lineDataset('Ingreso',ingresos,'#00D2BE'),fill:true,backgroundColor:'rgba(0,210,190,.08)',borderWidth:1.5,pointRadius:2.5,pointHoverRadius:5},
+      {...lineDataset('Ingreso',ingresos,'#0a84ff'),fill:true,backgroundColor:'rgba(10,132,255,.08)',borderWidth:1.5,pointRadius:2.5,pointHoverRadius:5},
       // Gasto: línea protagonista, más gruesa
-      {...lineDataset('Gasto',gastos,'#ED1650'),borderWidth:3,pointRadius:4,pointHoverRadius:7},
+      {...lineDataset('Gasto',gastos,'#ff453a'),borderWidth:3,pointRadius:4,pointHoverRadius:7},
       // TC: dashed, mismo que antes
       lineDataset('TC',tcs,'#C0C0C0',[6,4]),
     ]},
@@ -1014,7 +1039,7 @@ function renderDist(){
   const ing=sumsFor(selMonth).ing;
   const totalGasto=segs.reduce((a,s)=>a+s.amt,0);
   const disponible=ing-totalGasto;
-  const dispColor=disponible>=0?'#10b981':'#f43f5e';
+  const dispColor=disponible>=0?'#30d158':'#f43f5e';
   const allSegs=[...segs];
   if(Math.abs(disponible)>0) allSegs.push({label:disponible>=0?'Disponible':'Déficit',key:'',color:dispColor,amt:Math.abs(disponible)});
   // Aplica opacidad si hay filtro activo
@@ -1071,7 +1096,7 @@ function renderTC(){
     :pending.length===0?`<div class="debug-box">⚠ ${tcData.length} filas cargadas pero ninguna pendiente.<br>Estados: ${estadosUnicos.map(e=>`<code>${e}</code>`).join(' · ')}</div>`:'';
 
   // Tooltip CLP completo
-  const tooltipFn=makeExternalTooltip(i=>fmtMesLabel(proyMeses[i][0]),i=>[{color:'#00b89e',label:'Cuotas',val:fmtM(proyMeses[i][1])}]);
+  const tooltipFn=makeExternalTooltip(i=>fmtMesLabel(proyMeses[i][0]),i=>[{color:'#0a84ff',label:'Cuotas',val:fmtM(proyMeses[i][1])}]);
 
   // Filtros + botón limpiar separado
   const opsMeses=mesesCompra.map(m=>({value:m,label:fmtMesLabel(m),amt:fmtM(todosMovsPend.filter(mv=>mv.mesCompra===m).reduce((a,mv)=>a+mv.pendientesMonto,0))}));
@@ -1091,7 +1116,7 @@ function renderTC(){
       ${hasFiltro?btnClear('clearTcFiltros'):''}
       ${hasFiltro?`<div style="display:flex;flex-direction:column;gap:5px">
         <div class="filter-label">Pendiente filtrado</div>
-        <div style="padding:9px 14px;background:rgba(237,22,80,.07);border:1.5px solid rgba(237,22,80,.2);border-radius:10px;font-size:13px;font-weight:800;color:#ED1650">${fmtM(deudaFiltrada)}</div>
+        <div style="padding:9px 14px;background:rgba(255,69,58,.07);border:1.5px solid rgba(255,69,58,.2);border-radius:10px;font-size:13px;font-weight:800;color:#ff453a">${fmtM(deudaFiltrada)}</div>
       </div>`:''}
     </div>`;
 
@@ -1104,11 +1129,11 @@ function renderTC(){
       <td class="tc-td" style="font-weight:600;color:var(--text);max-width:220px">${esc(m.movimiento)}${isUlt?UI.pillUltima():''}</td>
       <td class="tc-td" style="text-align:center;color:var(--muted);white-space:nowrap">${fmtFecha(m.fecha)}</td>
       <td class="tc-td" style="text-align:right;color:var(--muted)">${fmtM(m.total)}</td>
-      <td class="tc-td" style="text-align:right;color:#00D2BE">${fmtM(pagadoMonto)}</td>
-      <td class="tc-td" style="text-align:right;color:#ED1650;font-weight:700">${fmtM(m.pendientesMonto)}</td>
+      <td class="tc-td" style="text-align:right;color:#0a84ff">${fmtM(pagadoMonto)}</td>
+      <td class="tc-td" style="text-align:right;color:#ff453a;font-weight:700">${fmtM(m.pendientesMonto)}</td>
       <td class="tc-td" style="text-align:right;color:var(--muted)">${fmtM(m.valorCuota)}</td>
       <td class="tc-td" style="text-align:center;min-width:80px">${UI.cuotasProg(m.pagadas,m.cuotas,isUlt)}</td>
-      <td class="tc-td" style="text-align:center;color:${isUlt?'#00D2BE':'var(--muted)'};font-weight:${isUlt?700:400};white-space:nowrap">${fmtMesCorto(m.mesFin)}</td>
+      <td class="tc-td" style="text-align:center;color:${isUlt?'#0a84ff':'var(--muted)'};font-weight:${isUlt?700:400};white-space:nowrap">${fmtMesCorto(m.mesFin)}</td>
     </tr>`;
   }).join('');
 
@@ -1129,7 +1154,7 @@ ${UI.card('Movimientos Pendientes',`<div style="font-size:11px;color:var(--muted
   <tbody>${tbodyRows}</tbody>
   <tfoot><tr style="border-top:2px solid var(--border);background:rgba(0,0,0,.015)">
     <td colspan="4" style="padding:9px;font-weight:700;color:var(--text)">Total Pendiente</td>
-    <td style="padding:9px 8px;text-align:right;font-weight:800;color:#ED1650;font-size:13px">${fmtM(deudaFiltrada)}</td>
+    <td style="padding:9px 8px;text-align:right;font-weight:800;color:#ff453a;font-size:13px">${fmtM(deudaFiltrada)}</td>
     <td style="padding:9px 8px;text-align:right;font-weight:800;color:var(--muted);font-size:13px">${fmtM(movsFiltrados.reduce((a,m)=>a+m.valorCuota,0))}</td>
     <td colspan="2"></td>
   </tr></tfoot>
@@ -1141,12 +1166,12 @@ ${UI.card('Movimientos Pendientes',`<div style="font-size:11px;color:var(--muted
     destroyChart('tc');
     const ctx=canvas.getContext('2d');
     const grad=ctx.createLinearGradient(0,0,0,260);
-    grad.addColorStop(0,'#00D2BE');grad.addColorStop(1,'#009b8d');
+    grad.addColorStop(0,'#0a84ff');grad.addColorStop(1,'#0066cc');
     const tcOpts={...stdBarOptions(tooltipFn),layout:{padding:{top:22}}};
     tcOpts.scales={...tcOpts.scales,y:{...tcOpts.scales.y,ticks:{...tcOpts.scales.y.ticks,callback:v=>{const a=Math.abs(v);if(a>=1e6)return`$${(a/1e6).toFixed(1).replace('.',',')}M`;if(a>=1e3)return`$${Math.round(a/1e3).toLocaleString('es-CL')}K`;return`$${Math.round(a).toLocaleString('es-CL')}`;}}}};
     charts.tc=new Chart(canvas,{type:'bar',plugins:[BAR_LABELS],
       data:{labels:proyMeses.map(([mes])=>{const[m,y]=mes.split('-');return[m.slice(0,3).toUpperCase(),y];}),
-        datasets:[{label:'Cuotas',data:proyMeses.map(([,v])=>v),backgroundColor:grad,hoverBackgroundColor:'#00D2BE',borderWidth:0,borderRadius:7,borderSkipped:false}]},
+        datasets:[{label:'Cuotas',data:proyMeses.map(([,v])=>v),backgroundColor:grad,hoverBackgroundColor:'#0a84ff',borderWidth:0,borderRadius:7,borderSkipped:false}]},
       options:tcOpts});
   });
 }
@@ -1171,7 +1196,7 @@ function renderCreditos(){
   const activos=todos.filter(c=>c.pendientes>0),pagados=todos.filter(c=>c.pendientes===0);
   const totalCuotaMes=activos.reduce((a,c)=>a+c.valorCuota,0);
   const totalPendiente=activos.reduce((a,c)=>a+c.valorCuota*c.pendientes,0);
-  const ACCENT='#00D2BE';
+  const ACCENT='#0a84ff';
   // Meta ahorro ITAU Consumo
   const itauConsumo=activos.find(c=>c.detalle.toLowerCase().includes('itau')&&c.detalle.toLowerCase().includes('consumo'));
   const pendienteItau=itauConsumo?itauConsumo.valorCuota*itauConsumo.pendientes:0;
@@ -1183,7 +1208,7 @@ function renderCreditos(){
   function cardHTML(c){
     const esActivo=c.pendientes>0,pct=c.cuotas>0?Math.round(c.pagadas/c.cuotas*100):0;
     const montoTotal=c.valorCuota*c.cuotas,montoPendiente=c.valorCuota*c.pendientes;
-    const barGrad=esActivo?`linear-gradient(90deg,${ACCENT},#009b8d)`:`linear-gradient(90deg,#C0C0C0,#a8a8a8)`;
+    const barGrad=esActivo?`linear-gradient(90deg,${ACCENT},#0066cc)`:`linear-gradient(90deg,#C0C0C0,#a8a8a8)`;
     const pctColor=esActivo?ACCENT:'#C0C0C0',mesFinal=esActivo?c.mesFin:c.mesFinPagado;
     return`<div class="card" style="position:relative;overflow:hidden;padding:10px 14px">
       <div style="margin-bottom:8px">
@@ -1195,7 +1220,7 @@ function renderCreditos(){
           <span style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Progreso</span>
           <span style="font-size:14px;font-weight:800;color:${pctColor}">${pct}%</span>
         </div>
-        <div style="height:18px;background:rgba(0,210,190,.08);border-radius:9px;overflow:hidden;position:relative">
+        <div style="height:18px;background:rgba(10,132,255,.08);border-radius:9px;overflow:hidden;position:relative">
           <div style="height:100%;width:${pct}%;background:${barGrad};border-radius:9px;position:relative">
             ${pct>=20?`<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#fff;white-space:nowrap">${fmtM(montoTotal-montoPendiente,true)}</span>`:''}
           </div>
@@ -1207,8 +1232,8 @@ function renderCreditos(){
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px">
-        ${[['Total cuotas',c.cuotas,'var(--text)'],['Pagadas',c.pagadas,'#059669'],['Restantes',c.pendientes,esActivo?'#ED1650':'#9CA3AF'],['Valor cuota',fmtM(c.valorCuota,true),'var(--text)']].map(([l,v,col])=>
-          `<div style="background:rgba(0,210,190,.06);border-radius:6px;padding:5px 8px">
+        ${[['Total cuotas',c.cuotas,'var(--text)'],['Pagadas',c.pagadas,'#248a3d'],['Restantes',c.pendientes,esActivo?'#ff453a':'#9CA3AF'],['Valor cuota',fmtM(c.valorCuota,true),'var(--text)']].map(([l,v,col])=>
+          `<div style="background:rgba(10,132,255,.06);border-radius:6px;padding:5px 8px">
             <div style="font-size:8px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1px">${l}</div>
             <div style="font-size:13px;font-weight:800;color:${col}">${v}</div>
           </div>`).join('')}
@@ -1216,7 +1241,7 @@ function renderCreditos(){
       <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border)">
         <div>
           <div style="font-size:8px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1px">${esActivo?'Pendiente total':'Total pagado'}</div>
-          <div style="font-size:13px;font-weight:800;color:${esActivo?'#ED1650':'#C0C0C0'}">${fmtM(esActivo?montoPendiente:montoTotal)}</div>
+          <div style="font-size:13px;font-weight:800;color:${esActivo?'#ff453a':'#C0C0C0'}">${fmtM(esActivo?montoPendiente:montoTotal)}</div>
         </div>
         <div style="text-align:right">
           <div style="font-size:8px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1px">${esActivo?'Mes fin':'Terminó'}</div>
@@ -1237,14 +1262,14 @@ function renderCreditos(){
       <div style="font-size:10px;color:var(--muted);font-weight:600">${esc(itauConsumo.detalle)}</div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <span style="font-size:11px;font-weight:700;color:var(--muted)">Acumulado <strong style="color:#059669">${fmtM(ahorroActual)}</strong></span>
-      <span style="font-size:16px;font-weight:800;color:${pctAhorro>=100?'#059669':'#0d9488'}">${pctAhorro}%</span>
+      <span style="font-size:11px;font-weight:700;color:var(--muted)">Acumulado <strong style="color:#248a3d">${fmtM(ahorroActual)}</strong></span>
+      <span style="font-size:16px;font-weight:800;color:${pctAhorro>=100?'#248a3d':'#007aff'}">${pctAhorro}%</span>
     </div>
-    <div style="height:18px;background:rgba(0,210,190,.1);border-radius:9px;overflow:hidden;position:relative">
-      <div style="height:100%;width:${pctAhorro}%;background:linear-gradient(90deg,#00D2BE,#009b8d);border-radius:9px;position:relative">
+    <div style="height:18px;background:rgba(10,132,255,.1);border-radius:9px;overflow:hidden;position:relative">
+      <div style="height:100%;width:${pctAhorro}%;background:linear-gradient(90deg,#0a84ff,#0066cc);border-radius:9px;position:relative">
         ${pctAhorro>=20?`<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#fff;white-space:nowrap">${fmtM(ahorroActual,true)}</span>`:''}
       </div>
-      ${pctAhorro<20?`<span style="position:absolute;left:${pctAhorro+2}%;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#00D2BE;white-space:nowrap">${fmtM(ahorroActual,true)}</span>`:''}
+      ${pctAhorro<20?`<span style="position:absolute;left:${pctAhorro+2}%;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#0a84ff;white-space:nowrap">${fmtM(ahorroActual,true)}</span>`:''}
     </div>
     <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;font-weight:600;color:var(--muted)">
       <span>$0</span><span>${fmtM(metaAhorro,true)}</span>
@@ -1265,7 +1290,7 @@ ${UI.sectionLabel('Créditos Pagados')}
     const pendingRows=credData.filter(r=>r.estado!=='pagado');
     const periods=[...new Set(pendingRows.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
     const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
-    charts.v2credit=new Chart(cv,{type:'line',data:{labels:periods.map(fmtMesCorto),datasets:[{label:'Cuotas registradas',data:periods.map(m=>pendingRows.filter(r=>r.mes===m).reduce((a,r)=>a+r.valorCuota,0)),borderColor:'#00b5a5',backgroundColor:'#00b5a520',fill:true,stepped:'after',pointRadius:0,pointHoverRadius:5,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtM(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'#88888820'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}}});
+    charts.v2credit=new Chart(cv,{type:'line',data:{labels:periods.map(fmtMesCorto),datasets:[{label:'Cuotas registradas',data:periods.map(m=>pendingRows.filter(r=>r.mes===m).reduce((a,r)=>a+r.valorCuota,0)),borderColor:'#0a84ff',backgroundColor:'#00b5a520',fill:true,stepped:'after',pointRadius:0,pointHoverRadius:5,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtM(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'#88888820'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}}});
   }
 }
 
@@ -1299,16 +1324,16 @@ function renderAhorroMama(){
   const tablaRows=[...mamaMeses].reverse().map(mes=>{
     const rows=mamaData.filter(r=>r.mes===mes);
     const sp=saldoPorMes.find(s=>s.mes===mes);
-    const netColor=sp.neto>=0?'#059669':'#ED1650';
+    const netColor=sp.neto>=0?'#248a3d':'#ff453a';
     const grupoMap={};
     rows.forEach(r=>{const key=r.detalle.trim();if(!grupoMap[key])grupoMap[key]={detalle:key,monto:0,tipo:r.tipo};grupoMap[key].monto+=r.monto;});
     const rowsHTML=Object.values(grupoMap)
       .sort((a,b)=>{const d=(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1);return d!==0?d:a.detalle.localeCompare(b.detalle,'es');})
-      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'#059669':'#ED1650';
+      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'#248a3d':'#ff453a';
         return`<tr><td style="padding:5px 10px;font-size:12px;color:var(--muted);font-weight:600;padding-left:22px"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${color};margin-right:5px;vertical-align:middle"></span>${esc(g.detalle)}</td><td style="padding:5px 10px;text-align:right;font-size:12px;font-weight:800;color:${color}">${ing?'+':'-'}${fmtM(g.monto)}</td></tr>`;
       }).join('');
     const gastoRatio=sp.ingresos>0?Math.min(Math.round(sp.gastos/sp.ingresos*100),100):0;
-    const barClr='#00D2BE';
+    const barClr='#0a84ff';
     return`<tbody><tr style="background:rgba(255,255,255,.04);border-top:2px solid var(--border)">
       <td style="padding:7px 10px;font-size:12px;font-weight:800;color:var(--text)">
         ${fmtMesLabel(mes)}
@@ -1322,9 +1347,9 @@ function renderAhorroMama(){
   }).join('');
 
   const diffHtml=diff!=null
-    ?`<div style="display:inline-flex;align-items:center;gap:8px;background:${diff>=0?'rgba(5,150,105,.07)':'rgba(237,22,80,.07)'};border:1px solid ${diff>=0?'rgba(5,150,105,.18)':'rgba(237,22,80,.18)'};border-radius:9px;padding:7px 14px;margin-bottom:20px">
+    ?`<div style="display:inline-flex;align-items:center;gap:8px;background:${diff>=0?'rgba(5,150,105,.07)':'rgba(255,69,58,.07)'};border:1px solid ${diff>=0?'rgba(5,150,105,.18)':'rgba(255,69,58,.18)'};border-radius:9px;padding:7px 14px;margin-bottom:20px">
         <span style="font-size:12px;font-weight:700;color:var(--muted)">vs mes anterior</span>
-        <span style="font-size:17px;font-weight:800;color:${diff>=0?'#059669':'#ED1650'}">${diff>=0?'↑':'↓'} ${fmtM(Math.abs(diff),true)}</span>
+        <span style="font-size:17px;font-weight:800;color:${diff>=0?'#248a3d':'#ff453a'}">${diff>=0?'↑':'↓'} ${fmtM(Math.abs(diff),true)}</span>
       </div>`:'';
 
   document.getElementById('page-content').innerHTML=`
@@ -1336,7 +1361,7 @@ ${UI.sectionLabel('Ahorro Mamá')}
 <div class="mama-grid" style="margin-bottom:24px">
   ${UI.card('Ingresos · Gastos · Saldo acumulado',
     UI.periodToggle(mamaEvoRange,[{val:12,label:'12M',fn:'setAhorroMamaRange(12,this)'},{val:0,label:'Todo',fn:'setAhorroMamaRange(0,this)'}],'ahorroMama'),
-    `<div style="position:relative;height:340px"><canvas id="mama-chart"></canvas></div>${UI.chartLegend([{color:'#00D2BE',label:'Ingresos'},{color:'#ED1650',label:'Gastos'},{color:'#00D2BE',label:'Acumulado'}])}`)}
+    `<div style="position:relative;height:340px"><canvas id="mama-chart"></canvas></div>${UI.chartLegend([{color:'#0a84ff',label:'Ingresos'},{color:'#ff453a',label:'Gastos'},{color:'#0a84ff',label:'Acumulado'}])}`)}
   ${UI.card('Movimientos por Mes','',`<div class="tbl-scroll" style="max-height:380px"><table style="width:100%">
     <thead><tr style="border-bottom:2px solid var(--border)">
       <th style="padding:8px 10px;font-size:10px;font-weight:800;color:var(--accent);text-align:left;position:sticky;top:0;background:var(--card);z-index:1">Detalle</th>
@@ -1354,20 +1379,20 @@ function renderAhorroMamaChart(saldoPorMes){
   const labelsFmt=slice.map(s=>fmtMesLabel(s.mes));
   const tooltipFn=makeExternalTooltip(i=>labelsFmt[i],i=>{
     const s=slice[i],fmtS=v=>v<0?`-${fmtM(Math.abs(v))}`:fmtM(v);
-    return[{color:'#00D2BE',label:'Acumulado',val:fmtS(s.saldo)},{color:'#059669',label:'Ingresos',val:fmtM(s.ingresos)},{color:'#ED1650',label:'Gastos',val:fmtM(s.gastos)},{color:'#6b6a8a',label:'Neto mes',val:fmtS(s.neto)}];
+    return[{color:'#0a84ff',label:'Acumulado',val:fmtS(s.saldo)},{color:'#248a3d',label:'Ingresos',val:fmtM(s.ingresos)},{color:'#ff453a',label:'Gastos',val:fmtM(s.gastos)},{color:'#6b6a8a',label:'Neto mes',val:fmtS(s.neto)}];
   });
   charts.mama=new Chart(canvas,{type:'bar',plugins:[MAMA_BAR_LABELS],
     data:{labels,datasets:[
-      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:'rgba(0,210,190,.6)',borderColor:'rgba(0,210,190,.85)',borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
-      {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(237,22,80,.5)',borderColor:'rgba(237,22,80,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
-      {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#00D2BE',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#00D2BE',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
+      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:'rgba(10,132,255,.6)',borderColor:'rgba(10,132,255,.85)',borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
+      {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(255,69,58,.5)',borderColor:'rgba(255,69,58,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
+      {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#0a84ff',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#0a84ff',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
     options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
       scales:{
         x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxRotation:0}},
         y:{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
-        ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:'#00D2BE',callback:v=>fmtM(v,true)}}
+        ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:'#0a84ff',callback:v=>fmtM(v,true)}}
       }}});
 }
 
@@ -1403,16 +1428,16 @@ function renderMama(){
   const diff=prevSaldo!=null?saldoActual-prevSaldo.saldo:null;
 
   const tablaRows=[...saldoPorMes].reverse().map(sp=>{
-    const netColor=sp.neto>=0?'#059669':'#ED1650';
+    const netColor=sp.neto>=0?'#248a3d':'#ff453a';
     const grupoMap={};
     sp.rows.forEach(r=>{const key=r.detalle.trim();if(!grupoMap[key])grupoMap[key]={detalle:key,monto:0,tipo:r.tipo};grupoMap[key].monto+=r.monto;});
     const rowsHTML=Object.values(grupoMap)
       .sort((a,b)=>{const d=(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1);return d!==0?d:a.detalle.localeCompare(b.detalle,'es');})
-      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'#059669':'#ED1650';
+      .map(g=>{const ing=g.tipo==='ingreso',color=ing?'#248a3d':'#ff453a';
         return`<tr><td style="padding:5px 10px;font-size:12px;color:var(--muted);font-weight:600;padding-left:22px"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${color};margin-right:5px;vertical-align:middle"></span>${esc(g.detalle)}</td><td style="padding:5px 10px;text-align:right;font-size:12px;font-weight:800;color:${color}">${ing?'+':'-'}${fmtM(g.monto)}</td></tr>`;
       }).join('');
     const gastoRatio=sp.ingresos>0?Math.min(Math.round(sp.gastos/sp.ingresos*100),100):0;
-    const barClr='#00D2BE';
+    const barClr='#0a84ff';
     return`<tbody><tr style="background:rgba(27,0,136,.03);border-top:2px solid var(--border)">
       <td style="padding:7px 10px;font-size:12px;font-weight:800;color:var(--text)">
         ${fmtMesLabel(sp.mes)}
@@ -1426,9 +1451,9 @@ function renderMama(){
   }).join('');
 
   const diffHtml=diff!=null
-    ?`<div style="display:inline-flex;align-items:center;gap:8px;background:${diff>=0?'rgba(5,150,105,.07)':'rgba(237,22,80,.07)'};border:1px solid ${diff>=0?'rgba(5,150,105,.18)':'rgba(237,22,80,.18)'};border-radius:9px;padding:7px 14px;margin-bottom:20px">
+    ?`<div style="display:inline-flex;align-items:center;gap:8px;background:${diff>=0?'rgba(5,150,105,.07)':'rgba(255,69,58,.07)'};border:1px solid ${diff>=0?'rgba(5,150,105,.18)':'rgba(255,69,58,.18)'};border-radius:9px;padding:7px 14px;margin-bottom:20px">
         <span style="font-size:12px;font-weight:700;color:var(--muted)">vs mes anterior</span>
-        <span style="font-size:17px;font-weight:800;color:${diff>=0?'#059669':'#ED1650'}">${diff>=0?'↑':'↓'} ${fmtM(Math.abs(diff),true)}</span>
+        <span style="font-size:17px;font-weight:800;color:${diff>=0?'#248a3d':'#ff453a'}">${diff>=0?'↑':'↓'} ${fmtM(Math.abs(diff),true)}</span>
       </div>`:'';
 
   document.getElementById('page-content').innerHTML=`
@@ -1440,7 +1465,7 @@ ${UI.sectionLabel('Movimientos Mamá')}
 <div class="mama-grid" style="margin-bottom:24px">
   ${UI.card('Ingresos · Gastos · Saldo acumulado',
     UI.periodToggle(newMamaEvoRange,[{val:12,label:'12M',fn:'setNewMamaRange(12,this)'},{val:0,label:'Todo',fn:'setNewMamaRange(0,this)'}],'newMama'),
-    `<div style="position:relative;height:340px"><canvas id="new-mama-chart"></canvas></div>${UI.chartLegend([{color:'#00D2BE',label:'Ingresos'},{color:'#ED1650',label:'Gastos'},{color:'#00D2BE',label:'Acumulado'}])}`)}
+    `<div style="position:relative;height:340px"><canvas id="new-mama-chart"></canvas></div>${UI.chartLegend([{color:'#0a84ff',label:'Ingresos'},{color:'#ff453a',label:'Gastos'},{color:'#0a84ff',label:'Acumulado'}])}`)}
   ${UI.card('Movimientos por Mes','',`<div class="tbl-scroll" style="max-height:380px"><table style="width:100%">
     <thead><tr style="border-bottom:2px solid var(--border)">
       <th style="padding:8px 10px;font-size:10px;font-weight:800;color:var(--accent);text-align:left;position:sticky;top:0;background:var(--card);z-index:1">Detalle</th>
@@ -1458,20 +1483,20 @@ function renderNewMamaChart(saldoPorMes){
   const labelsFmt=slice.map(s=>fmtMesLabel(s.mes));
   const tooltipFn=makeExternalTooltip(i=>labelsFmt[i],i=>{
     const s=slice[i],fmtS=v=>v<0?`-${fmtM(Math.abs(v))}`:fmtM(v);
-    return[{color:'#00D2BE',label:'Acumulado',val:fmtS(s.saldo)},{color:'#059669',label:'Ingresos',val:fmtM(s.ingresos)},{color:'#ED1650',label:'Gastos',val:fmtM(s.gastos)},{color:'#6b6a8a',label:'Neto mes',val:fmtS(s.neto)}];
+    return[{color:'#0a84ff',label:'Acumulado',val:fmtS(s.saldo)},{color:'#248a3d',label:'Ingresos',val:fmtM(s.ingresos)},{color:'#ff453a',label:'Gastos',val:fmtM(s.gastos)},{color:'#6b6a8a',label:'Neto mes',val:fmtS(s.neto)}];
   });
   charts.newMama=new Chart(canvas,{type:'bar',plugins:[MAMA_BAR_LABELS],
     data:{labels,datasets:[
-      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:'rgba(0,210,190,.6)',borderColor:'rgba(0,210,190,.85)',borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
-      {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(237,22,80,.5)',borderColor:'rgba(237,22,80,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
-      {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#00D2BE',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#00D2BE',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
+      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:'rgba(10,132,255,.6)',borderColor:'rgba(10,132,255,.85)',borderWidth:1,borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0},stack:'stack',order:2},
+      {label:'Gastos',data:slice.map(s=>-s.gastos),backgroundColor:'rgba(255,69,58,.5)',borderColor:'rgba(255,69,58,.75)',borderWidth:1,borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4},stack:'stack',order:2},
+      {label:'Acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:'#0a84ff',borderWidth:2.5,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:'#0a84ff',pointBorderColor:'#fff',pointBorderWidth:2,fill:false,tension:.3,order:1,yAxisID:'ySaldo'}
     ]},
     options:{responsive:true,maintainAspectRatio:false,events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
       scales:{
         x:{grid:{display:false},ticks:{font:{family:SF,size:10},color:'#9CA3AF',maxRotation:0}},
         y:{stacked:true,grid:{color:'rgba(128,128,128,.14)'},ticks:{font:{family:SF,size:10},color:'#9CA3AF',callback:v=>fmtM(v,true)}},
-        ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:'#00D2BE',callback:v=>fmtM(v,true)}}
+        ySaldo:{position:'right',grid:{display:false},ticks:{font:{family:SF,size:10},color:'#0a84ff',callback:v=>fmtM(v,true)}}
       }}});
 }
 
@@ -1523,21 +1548,21 @@ function renderPendientes(){
     const pagadoMonto=it.total>0?it.total-it.montoPendiente:it.pagadas*it.valorCuota;
     const isUlt=it.pendientesCount===1;
     const bg=i%2===0?'transparent':'rgba(0,0,0,.012)';
-    const color=respColorMap[it.responsable]||'#00D2BE';
+    const color=respColorMap[it.responsable]||'#0a84ff';
     return`<tr style="border-bottom:1px solid var(--border);background:${bg}">
       <td class="tc-td" style="font-weight:700;white-space:nowrap"><span style="display:inline-block;width:6px;height:6px;border-radius:2px;background:${color};margin-right:5px;vertical-align:middle"></span><span style="color:${color}">${esc(it.responsable)}</span></td>
       <td class="tc-td" style="text-align:center;color:var(--muted);white-space:nowrap">${fmtFecha(it.fecha)}</td>
       <td class="tc-td" style="max-width:260px;font-weight:600">${esc(it.detalle)}${isUlt?UI.pillUltima():''}</td>
       <td class="tc-td" style="text-align:right;color:var(--muted)">${it.total>0?fmtM(it.total):'—'}</td>
-      <td class="tc-td" style="text-align:right;color:#00D2BE">${fmtM(pagadoMonto)}</td>
-      <td class="tc-td" style="text-align:right;color:#ED1650;font-weight:700">${fmtM(it.montoPendiente)}</td>
+      <td class="tc-td" style="text-align:right;color:#0a84ff">${fmtM(pagadoMonto)}</td>
+      <td class="tc-td" style="text-align:right;color:#ff453a;font-weight:700">${fmtM(it.montoPendiente)}</td>
       <td class="tc-td" style="text-align:right;color:var(--muted)">${fmtM(it.valorCuota)}</td>
       <td class="tc-td" style="text-align:center;min-width:80px">${it.cuotas>0?UI.cuotasProg(it.pagadas,it.cuotas,isUlt):'—'}</td>
-      <td class="tc-td" style="text-align:center;color:${isUlt?'#00D2BE':'var(--muted)'};white-space:nowrap">${it.mesFin?fmtMesCorto(it.mesFin):'—'}</td>
+      <td class="tc-td" style="text-align:center;color:${isUlt?'#0a84ff':'var(--muted)'};white-space:nowrap">${it.mesFin?fmtMesCorto(it.mesFin):'—'}</td>
     </tr>`;
   }).join('');
 
-  const proyColor='#00D2BE';
+  const proyColor='#0a84ff';
 
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">COMPROMISOS / RESPONSABLES</div><h1>Pendientes</h1></div></div><div class="v2-hero"><div><div class="v2-muted">Total pendiente según selección</div><div class="v2-value">${fmtM(totalPend)}</div><div class="v2-muted">${filteredItems.length} compromisos activos</div></div><div><div class="v2-muted">Responsables con pendientes</div><div class="v2-value">${distSegs.length}</div></div></div><div class="v2-grid">${distSegs.map((d,i)=>`<button class="v2-panel" style="text-align:left;color:var(--text);cursor:pointer" data-resp-index="${i}" onclick="v2SelectResponsible(this)"><div class="v2-muted">${esc(d.label)}</div><div class="v2-value">${fmtM(d.amt)}</div><div class="v2-track"><i style="width:${totalDist>0?Math.min(100,d.amt/totalDist*100):0}%"></i></div><div class="v2-muted">${totalDist>0?Math.round(d.amt/totalDist*100):0}% del total</div></button>`).join('')}</div>
@@ -1568,8 +1593,8 @@ ${UI.sectionLabel('Detalle de compromisos')}
     <tbody>${tableRows}</tbody>
     <tfoot><tr style="border-top:2px solid var(--border);background:rgba(0,0,0,.015)">
       <td colspan="4" style="padding:9px;font-weight:700;color:var(--text)">Total</td>
-      <td style="padding:9px 8px;text-align:right;font-weight:800;color:#059669">${fmtM(filteredItems.reduce((a,i)=>a+(i.total>0?i.total-i.montoPendiente:i.pagadas*i.valorCuota),0))}</td>
-      <td style="padding:9px 8px;text-align:right;font-weight:800;color:#ED1650;font-size:13px">${fmtM(totalPend)}</td>
+      <td style="padding:9px 8px;text-align:right;font-weight:800;color:#248a3d">${fmtM(filteredItems.reduce((a,i)=>a+(i.total>0?i.total-i.montoPendiente:i.pagadas*i.valorCuota),0))}</td>
+      <td style="padding:9px 8px;text-align:right;font-weight:800;color:#ff453a;font-size:13px">${fmtM(totalPend)}</td>
       <td style="padding:9px 8px;text-align:right;font-weight:800;color:var(--muted)">${fmtM(filteredItems.reduce((a,i)=>a+i.valorCuota,0))}</td>
       <td colspan="2"></td>
     </tr></tfoot>
@@ -1674,8 +1699,8 @@ function renderVarios(){
   const esSilver=millasAct>=GOLD_META;
   const metaActual=esSilver?SILVER_META:GOLD_META;
   const nivelLabel=esSilver?'SILVER':'GOLD';
-  const nivelColor=esSilver?'#C0C0C0':'#00D2BE';
-  const nivelBg=esSilver?'linear-gradient(90deg,#C0C0C0,#a8a8a8)':'linear-gradient(90deg,#00D2BE,#009b8d)';
+  const nivelColor=esSilver?'#C0C0C0':'#0a84ff';
+  const nivelBg=esSilver?'linear-gradient(90deg,#C0C0C0,#a8a8a8)':'linear-gradient(90deg,#0a84ff,#0066cc)';
   const pctTotal=Math.min(millasAct/SILVER_META*100,100);
   const restantes=Math.max(0,metaActual-millasAct);
   const fechaMetaGold=millasAct<GOLD_META?addSemanas(semanasHastaMeta(GOLD_META)):null;
@@ -1704,7 +1729,7 @@ ${UI.sectionLabel('Liquidez · Cuenta Corriente')}
   <div class="card">
     <div class="widget-title">Disponible</div>
     <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
-      <div style="font-size:24px;font-weight:800;color:#00D2BE;line-height:1.1">${fmtM(totalDisp)}</div>
+      <div style="font-size:24px;font-weight:800;color:#0a84ff;line-height:1.1">${fmtM(totalDisp)}</div>
       ${finDate?`<div style="font-size:11px;font-weight:600;color:var(--muted)">${finLabel} · ${diasRest} días</div>`:''}
     </div>
     ${finDate?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -1714,14 +1739,14 @@ ${UI.sectionLabel('Liquidez · Cuenta Corriente')}
       </div>
       <div style="border-left:1px solid var(--border);padding-left:10px">
         <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Disponible mañana</div>
-        <div style="font-size:18px;font-weight:800;color:#00D2BE">${fmtM(diarioManana)}</div>
+        <div style="font-size:18px;font-weight:800;color:#0a84ff">${fmtM(diarioManana)}</div>
       </div>
     </div>
-    ${deltaDiario!==0?`<div style="margin-top:8px;font-size:13px;font-weight:800;color:${deltaDiario>0?'#00D2BE':'#ED1650'}">${deltaDiario>0?'↑ +':'↓ '}${fmtM(Math.abs(deltaDiario))} por día</div>`:''}`:''}
+    ${deltaDiario!==0?`<div style="margin-top:8px;font-size:13px;font-weight:800;color:${deltaDiario>0?'#0a84ff':'#ff453a'}">${deltaDiario>0?'↑ +':'↓ '}${fmtM(Math.abs(deltaDiario))} por día</div>`:''}`:''}
   </div>
   <div class="card">
     <div class="widget-title">Variación IPC</div>
-    <div style="font-size:24px;font-weight:800;color:#00D2BE;line-height:1.1;margin-bottom:10px">${ipcLabel}</div>
+    <div style="font-size:24px;font-weight:800;color:#0a84ff;line-height:1.1;margin-bottom:10px">${ipcLabel}</div>
     <div style="padding-top:10px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div>
         <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">Líquido Actual</div>
@@ -1732,18 +1757,18 @@ ${UI.sectionLabel('Liquidez · Cuenta Corriente')}
         <div style="font-size:15px;font-weight:800;color:var(--text)">${liquidoNew?fmtM(liquidoNew):'—'}</div>
       </div>
     </div>
-    ${aumento?`<div style="margin-top:8px;font-size:13px;font-weight:800;color:${aumento>0?'#00D2BE':'#ED1650'}">${aumento>0?'↑ +':'↓ '}${fmtM(Math.abs(aumento))} de aumento</div>`:''}
+    ${aumento?`<div style="margin-top:8px;font-size:13px;font-weight:800;color:${aumento>0?'#0a84ff':'#ff453a'}">${aumento>0?'↑ +':'↓ '}${fmtM(Math.abs(aumento))} de aumento</div>`:''}
   </div>
   ${millasAct>0?`<div class="card">
   <!-- Header: millas + badges -->
   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
     <div>
       <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">Millas acumuladas</div>
-      <div style="font-size:28px;font-weight:800;color:#00D2BE;line-height:1">${fmtNum(millasAct)}</div>
+      <div style="font-size:28px;font-weight:800;color:#0a84ff;line-height:1">${fmtNum(millasAct)}</div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
       <span style="background:${nivelColor};color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px">${nivelLabel}</span>
-      ${esSilver?`<span style="background:rgba(0,210,190,.12);color:#00D2BE;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px">GOLD ✓</span>`:''}
+      ${esSilver?`<span style="background:rgba(10,132,255,.12);color:#0a84ff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px">GOLD ✓</span>`:''}
     </div>
   </div>
 
@@ -1783,24 +1808,24 @@ ${UI.sectionLabel('Liquidez · Cuenta Corriente')}
 </div>`:`<div class="card" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;font-weight:600">Sin datos LATAM Pass</div>`}
   <div class="card">
     <div class="widget-title">Pago Tarjeta Crédito</div>
-    <div style="font-size:24px;font-weight:800;color:#00D2BE;line-height:1.1;margin-bottom:10px">${tcObjetivo?fmtM(tcObjetivo):'—'}</div>
+    <div style="font-size:24px;font-weight:800;color:#0a84ff;line-height:1.1;margin-bottom:10px">${tcObjetivo?fmtM(tcObjetivo):'—'}</div>
     ${tcObjetivo?`
     <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
-      <span style="font-size:16px;font-weight:800;color:${pctTC>=100?'#00D2BE':'#ED1650'}">${pctTC}%</span>
+      <span style="font-size:16px;font-weight:800;color:${pctTC>=100?'#0a84ff':'#ff453a'}">${pctTC}%</span>
     </div>
-    <div style="height:18px;background:rgba(0,210,190,.1);border-radius:9px;overflow:hidden;position:relative">
-      <div style="height:100%;width:${pctTC}%;background:linear-gradient(90deg,#00D2BE,#009b8d);border-radius:9px;position:relative">
+    <div style="height:18px;background:rgba(10,132,255,.1);border-radius:9px;overflow:hidden;position:relative">
+      <div style="height:100%;width:${pctTC}%;background:linear-gradient(90deg,#0a84ff,#0066cc);border-radius:9px;position:relative">
         ${pctTC>=20?`<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#fff;white-space:nowrap">${fmtM(tcAvance,true)}</span>`:''}
       </div>
-      ${pctTC<20?`<span style="position:absolute;left:${pctTC+2}%;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#ED1650;white-space:nowrap">${fmtM(tcAvance,true)}</span>`:''}
+      ${pctTC<20?`<span style="position:absolute;left:${pctTC+2}%;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#ff453a;white-space:nowrap">${fmtM(tcAvance,true)}</span>`:''}
     </div>
     <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;font-weight:600;color:var(--muted)">
       <span>$0</span><span>${fmtM(tcObjetivo,true)}</span>
     </div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px">
       ${tcAvance>=tcObjetivo
-        ?`<span style="font-size:11px;font-weight:700;color:#00D2BE">↑ A favor</span><span style="font-size:15px;font-weight:800;color:#00D2BE">${fmtM(tcAvance-tcObjetivo)}</span>`
-        :`<span style="font-size:11px;font-weight:700;color:#ED1650">↓ Falta</span><span style="font-size:15px;font-weight:800;color:#ED1650">${fmtM(tcObjetivo-tcAvance)}</span>`
+        ?`<span style="font-size:11px;font-weight:700;color:#0a84ff">↑ A favor</span><span style="font-size:15px;font-weight:800;color:#0a84ff">${fmtM(tcAvance-tcObjetivo)}</span>`
+        :`<span style="font-size:11px;font-weight:700;color:#ff453a">↓ Falta</span><span style="font-size:15px;font-weight:800;color:#ff453a">${fmtM(tcObjetivo-tcAvance)}</span>`
       }
     </div>`:`<div style="font-size:12px;color:var(--muted);font-weight:600">Sin datos</div>`}
   </div>
@@ -1913,8 +1938,8 @@ function renderOverview(){
  const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#89939d';
  const opts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{color:muted,usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:muted,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'rgba(128,128,128,.12)'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}};
  const series=(label,data,color)=>({label,data,borderColor:color,backgroundColor:color+'20',borderWidth:2.5,tension:.3,pointRadius:0,pointHoverRadius:5});
- charts.overview=new Chart(document.getElementById('v2-history'),{type:'line',data:{labels:hist.map(fmtMesCorto),datasets:[series('Ingresos',hist.map(m=>sumsFor(m).ing),'#00b5a5'),series('Gastos sin TC',hist.map(m=>sumsFor(m).gasto),'#8293ad'),series('Tarjeta',hist.map(m=>sumsFor(m).tc),'#c99a59')]},options:opts});
- charts.overviewFuture=new Chart(document.getElementById('v2-future'),{type:'bar',data:{labels:future.map(fmtMesCorto),datasets:[{label:'Tarjetas',data:future.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#00b5a5',borderRadius:5},{label:'Créditos',data:future.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#8293ad',borderRadius:5}]},options:opts});
+ charts.overview=new Chart(document.getElementById('v2-history'),{type:'line',data:{labels:hist.map(fmtMesCorto),datasets:[series('Ingresos',hist.map(m=>sumsFor(m).ing),'#0a84ff'),series('Gastos sin TC',hist.map(m=>sumsFor(m).gasto),'#8293ad'),series('Tarjeta',hist.map(m=>sumsFor(m).tc),'#c99a59')]},options:opts});
+ charts.overviewFuture=new Chart(document.getElementById('v2-future'),{type:'bar',data:{labels:future.map(fmtMesCorto),datasets:[{label:'Tarjetas',data:future.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#0a84ff',borderRadius:5},{label:'Créditos',data:future.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota')),backgroundColor:'#8293ad',borderRadius:5}]},options:opts});
 }
 
 loadData();
