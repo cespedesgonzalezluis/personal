@@ -960,7 +960,7 @@ function btnClear(onSelect){
 
 // ── DATA FETCH ──
 async function fetchSheet(sheet){
-  const r=await fetch(`${BASE}&sheet=${encodeURIComponent(sheet)}`);
+  const r=await fetch(`${BASE}&sheet=${encodeURIComponent(sheet)}`,{signal:AbortSignal.timeout(20000)});
   if(!r.ok) throw new Error(`HTTP ${r.status} al cargar "${sheet}"`);
   const txt=await r.text();
   const payload=JSON.parse(txt.replace(/^[^{]+/,'').replace(/[^}]+$/,''));
@@ -1034,8 +1034,9 @@ async function loadData(){
     document.getElementById('month-select').innerHTML=months.map(m=>`<option value="${m}"${m===selMonth?' selected':''}>${fmtMesLabel(m)}</option>`).join('');
     const now=new Date();
     document.getElementById('sidebar-ts').textContent=now.toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
-    portalRestore();
+    if(document.querySelector('.nav-item.active')?.dataset.tab!=='calculadoras')portalRestore();
   }catch(e){
+    if(document.querySelector('.nav-item.active')?.dataset.tab==='calculadoras')return;
     document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${esc(e.message)}</small><div><button class="v2-link" onclick="loadData()">Reintentar</button></div></div>`;
   }
 }
@@ -1814,12 +1815,7 @@ function renderCalculadoras(){
  let state=defaults();try{const saved=JSON.parse(portalRead('calc-savings')||'null');if(saved&&Array.isArray(saved.alloc)&&saved.alloc.length===7)state=saved;}catch(e){}
  const clamp=(v,max)=>Math.min(max,Math.max(0,Number(v)||0));
  state.income=clamp(state.income,1e12);state.pct=clamp(state.pct,100);state.alloc=state.alloc.map(v=>clamp(v,100));
- const money=v=>'
-</body>
-</html>
-
-<!-- Personal Finance 2.9.4 -->
-+Math.round(v).toLocaleString('es-CL');
+ const money=v=>'$'+Math.round(v).toLocaleString('es-CL');
  const root=document.getElementById('page-content');
  root.innerHTML='<div class="calc-app"><div class="calc-top"><div class="calc-head"><h1>Calculadoras</h1><p>Simuladores financieros · CLP</p></div><button class="calc-reset" id="calc-reset">↻ Restablecer</button></div><div class="calc-layout"><section class="calc-card"><h2>Distribución de ahorro</h2><div class="calc-hero"><small>Ahorro mensual</small><strong id="calc-saving"></strong><footer><span>Disponible restante</span><b id="calc-left"></b></footer></div><label class="calc-field" for="calc-income">Ingreso mensual · CLP</label><input class="calc-income" id="calc-income" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" value="'+state.income+'"><label class="calc-field" for="calc-pct">Porcentaje de ahorro</label><input id="calc-pct" type="number" min="0" max="100" step="any" value="'+state.pct+'"><div class="calc-chips">'+[10,15,20,25,30,35].map(p=>'<button data-pct="'+p+'">'+p+'%</button>').join('')+'</div></section><section class="calc-card"><div class="calc-top"><h2>Distribución por categoría</h2><span class="calc-sub" id="calc-assigned"></span></div><div class="calc-bar" id="calc-bar"></div>'+cats.map((c,i)=>'<div class="calc-row"><span class="calc-icon" style="color:'+c[3]+';background:'+c[3]+'22">'+c[2]+'</span><div><strong>'+c[0]+'</strong><small>'+c[1]+'</small></div><div class="calc-percent"><input aria-label="Porcentaje '+c[0]+'" type="number" min="0" max="100" step="any" data-alloc="'+i+'" value="'+state.alloc[i]+'">%</div><strong data-amount="'+i+'"></strong></div>').join('')+'<div class="calc-foot"><b>Total distribuido</b><b id="calc-total"></b></div><div class="calc-status" id="calc-status" role="status"></div></section></div></div>';
  const el=id=>document.getElementById(id);
@@ -1827,6 +1823,7 @@ function renderCalculadoras(){
  el('calc-income').oninput=e=>{state.income=clamp(e.target.value,1e12);update()};el('calc-pct').oninput=e=>{state.pct=clamp(e.target.value,100);update()};root.querySelectorAll('[data-alloc]').forEach(n=>n.oninput=()=>{state.alloc[Number(n.dataset.alloc)]=clamp(n.value,100);update()});root.querySelectorAll('input').forEach(n=>n.addEventListener('change',()=>{n.value=n.id==='calc-income'?state.income:n.id==='calc-pct'?state.pct:state.alloc[Number(n.dataset.alloc)]}));root.querySelectorAll('[data-pct]').forEach(b=>b.onclick=()=>{state.pct=Number(b.dataset.pct);el('calc-pct').value=state.pct;update()});el('calc-reset').onclick=()=>{portalSave('calc-savings','');renderCalculadoras()};update();
 }
 
+if((location.hash.slice(1)||portalRead('tab'))==='calculadoras')portalRestore();
 loadData();
 </script>
 </body>
