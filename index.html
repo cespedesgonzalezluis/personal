@@ -978,17 +978,29 @@ async function fetchSheet(sheet){
   if(payload.status==='error'||!payload.table)throw new Error('No se pudo leer la hoja '+sheet);
   return (payload.table.rows||[]).filter(row=>Array.isArray(row.c));
 }
-async function loadData(){
-  try{
-    Object.keys(TIPO_COLOR_POOL).forEach(k=>delete TIPO_COLOR_POOL[k]);
-    const[rowsMensual,rowsTC,rowsCred,rowsMama,rowsNewMama,rowsPend]=await Promise.all([
-      fetchSheet('mensual'),fetchSheet('Tarjeta Credito'),fetchSheet('Creditos'),
-      fetchSheet('Ahorro Mama'),fetchSheet('Mama'),fetchSheet('Pendientes')
-    ]);
-    rawData=rowsMensual.map(r=>({
+async function pfMonthlyLoad(){
+ if(!pfUser)throw Error('Sesión requerida');
+ const read=async()=>{const {data,error}=await pfClient.from('monthly_snapshot').select('movements').eq('user_id',pfUser.id).maybeSingle();if(error)throw error;return data?.movements;};
+ let saved=await read();if(Array.isArray(saved))return saved;
+ const rowsMensual=await fetchSheet('mensual');
+ const movements=rowsMensual.map(r=>({
       detalle:String(r.c[0]?.v||''),tipo:String(r.c[1]?.v||'').toLowerCase().trim(),
       mes:parseMesCell(r.c[2]),monto:parseMonto(r.c[3]?.v),sinMonto:r.c[3]?.v==null||['','null'].includes(String(r.c[3].v).trim().toLowerCase())
     })).filter(r=>r.mes&&r.detalle.trim());
+ if(!movements.length||movements.some(r=>!Number.isFinite(r.monto)))throw Error('Mensual: fuente vacía o inválida; migración cancelada');
+ const {error}=await pfClient.from('monthly_snapshot').upsert({user_id:pfUser.id,movements},{onConflict:'user_id',ignoreDuplicates:true});if(error)throw error;
+ saved=await read();
+ if(!Array.isArray(saved)||saved.length!==movements.length||saved.some((r,i)=>['detalle','tipo','mes','monto','sinMonto'].some(k=>r[k]!==movements[i][k])))throw Error('Mensual: copia no coincide con la fuente');
+ return saved;
+}
+async function loadData(){
+  try{
+    Object.keys(TIPO_COLOR_POOL).forEach(k=>delete TIPO_COLOR_POOL[k]);
+    const[monthlyMovements,rowsTC,rowsCred,rowsMama,rowsNewMama,rowsPend]=await Promise.all([
+      pfMonthlyLoad(),fetchSheet('Tarjeta Credito'),fetchSheet('Creditos'),
+      fetchSheet('Ahorro Mama'),fetchSheet('Mama'),fetchSheet('Pendientes')
+    ]);
+    rawData=monthlyMovements;
 
     tcData=rowsTC.map(r=>{
       const total=parseMonto(r.c[2]?.v),cuotas=Number(r.c[3]?.v)||0;
