@@ -981,9 +981,9 @@ async function fetchSheet(sheet){
 async function loadData(){
   try{
     Object.keys(TIPO_COLOR_POOL).forEach(k=>delete TIPO_COLOR_POOL[k]);
-    const[rowsMensual,rowsTC,rowsCred,rowsMama,rowsNewMama,rowsOtros,rowsPend]=await Promise.all([
+    const[rowsMensual,rowsTC,rowsCred,rowsMama,rowsNewMama,rowsPend]=await Promise.all([
       fetchSheet('mensual'),fetchSheet('Tarjeta Credito'),fetchSheet('Creditos'),
-      fetchSheet('Ahorro Mama'),fetchSheet('Mama'),fetchSheet('Otros'),fetchSheet('Pendientes')
+      fetchSheet('Ahorro Mama'),fetchSheet('Mama'),fetchSheet('Pendientes')
     ]);
     rawData=rowsMensual.map(r=>({
       detalle:String(r.c[0]?.v||''),tipo:String(r.c[1]?.v||'').toLowerCase().trim(),
@@ -1022,23 +1022,7 @@ async function loadData(){
       estado:String(r.c[8]?.v||'').toLowerCase().trim()
     })).filter(r=>r.responsable&&r.mes);
 
-    // Hoja Otros: formato Tipo|Métrica|Valor (cols A,B,C)
     otrosData={};
-    if(rowsOtros.length){
-      const od={};
-      const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-      rowsOtros.forEach(row=>{
-        const cells=row.c||[];
-        const tipo=norm(String(cells[0]?.v||'').trim());
-        const metrica=norm(String(cells[1]?.v||'').trim());
-        const valorRaw=cells[2]?.v!=null?cells[2].v:null;
-        if(!tipo||!metrica||valorRaw==null) return;
-        od[tipo+'|'+metrica]=valorRaw;
-      });
-      od['_get']=(t,m)=>{ const k=norm(t)+'|'+norm(m); return od[k]!=null?od[k]:null; };
-      otrosData=od;
-    }
-
     await pfMergeSettings();
     months=[...new Set(rawData.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
     selMonth=months.includes(portalRead('month'))?portalRead('month'):months[months.length-1];
@@ -1843,7 +1827,7 @@ const pfStatus=t=>document.getElementById('pf-auth-status').textContent=t;
 async function pfLogin(){if(!pfClient)return;document.getElementById('pf-google').disabled=true;try{const {error}=await pfClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(e){pfStatus(e.message);document.getElementById('pf-google').disabled=false;}}
 async function pfLogout(){await pfFlush();if(pfPending.size||pfSaving){alert('Hay cambios pendientes de sincronización. Reintenta antes de cerrar sesión.');return;}document.documentElement.classList.remove('pf-authenticated');const {error}=await pfClient.auth.signOut({scope:'local'});if(error){pfStatus('No se pudo cerrar sesión. Intenta nuevamente.');return;}location.replace(location.origin+location.pathname);}
 async function pfBoot(){try{if(!pfClient)throw Error('No se pudo conectar con Supabase');const {data,error}=await pfClient.auth.getSession();if(error)throw error;if(!data.session){pfStatus('Ingresa con tu cuenta autorizada');return;}const u=await pfClient.auth.getUser();if(u.error)throw u.error;if(u.data.user?.email?.toLowerCase()!=='cespedesluis.gonzalez@gmail.com'||u.data.user?.app_metadata?.provider!=='google'){await pfClient.auth.signOut({scope:'local'});pfStatus('Cuenta no autorizada');return;}pfUser=u.data.user;document.documentElement.classList.add('pf-authenticated');pfStarted=true;pfClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){document.documentElement.classList.remove('pf-authenticated');location.replace(location.origin+location.pathname);}});await loadData();}catch(e){pfStatus(e.message);}finally{document.getElementById('pf-google').disabled=!pfClient;}}
-async function pfMergeSettings(){if(!pfUser)return;const {data,error}=await pfClient.from('settings').select('category,metric,value').eq('user_id',pfUser.id);if(error){console.warn('Configuración no disponible',error.message);return;}pfCloud={};for(const r of data||[]){const k=r.category+'|'+r.metric;pfCloud[k]=r.value;otrosData[k]=r.value;}if(!otrosData._get)otrosData._get=(t,m)=>otrosData[(t+'|'+m).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')]??null;}
+async function pfMergeSettings(){if(!pfUser)throw Error('Sesión requerida');const read=async()=>{const {data,error}=await pfClient.from('settings').select('category,metric,value').eq('user_id',pfUser.id);if(error)throw error;return Object.fromEntries((data||[]).map(r=>[r.category+'|'+r.metric,r.value]));};let cloud=await read();const marker='system|otros migrated';const required=['ipc|base old','ipc|porcentaje','ipc|valor ipc','santander|monto','santander|fecha fin','latam|millas','latam|gold','latam|silver','credito|ahorro','tc|copec','tc|total'];if(cloud[marker]!==true||!required.every(k=>Object.hasOwn(cloud,k))){const rows=await fetchSheet('Otros');const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const source={};for(const row of rows){const cells=row.c||[];const c=norm(String(cells[0]?.v??'').trim()),m=norm(String(cells[1]?.v??'').trim());if(c&&m)source[c+'|'+m]=cells[2]?.v??'';}if(!Object.hasOwn(source,'tc|total'))source['tc|total']='';if(!required.every(k=>Object.hasOwn(cloud,k)||(Object.hasOwn(source,k)&&(k==='tc|total'||source[k]!==''))))throw Error('Migración Otros incompleta: faltan parámetros en la fuente');const payload=Object.entries(source).filter(([k])=>!Object.hasOwn(cloud,k)).map(([k,value])=>{const [category,metric]=k.split('|');return {user_id:pfUser.id,category,metric,value};});if(payload.length){const {error}=await pfClient.from('settings').upsert(payload,{onConflict:'user_id,category,metric',ignoreDuplicates:true});if(error)throw error;}cloud=await read();if(!required.every(k=>Object.hasOwn(cloud,k)))throw Error('Migración Otros no verificada');const {error}=await pfClient.from('settings').upsert({user_id:pfUser.id,category:'system',metric:'otros migrated',value:true},{onConflict:'user_id,category,metric'});if(error)throw error;cloud=await read();if(cloud[marker]!==true)throw Error('Migración no confirmada');}pfCloud=cloud;otrosData=Object.fromEntries(Object.entries(cloud).filter(([k])=>!k.startsWith('system|')));otrosData._get=(t,m)=>otrosData[(t+'|'+m).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')]??null;}
 const pfPending=new Map();let pfTimer=null,pfSaving=false,pfFailed=false;
 function pfSyncStatus(){const n=document.getElementById('pf-settings-status');if(!n)return;n.textContent=pfFailed?'Sin sincronizar · Reintentar':pfSaving?'Sincronizando…':pfPending.size?'Cambios pendientes…':'✓ Guardado automático activo';n.dataset.state=pfFailed?'error':pfSaving||pfPending.size?'pending':'ok';n.disabled=!pfFailed;}
 async function pfFlush(){clearTimeout(pfTimer);if(pfSaving||!pfPending.size||!pfUser)return;pfSaving=true;pfFailed=false;pfSyncStatus();const batch=[...pfPending.entries()];try{const {error}=await pfClient.from('settings').upsert(batch.map(([k,v])=>v),{onConflict:'user_id,category,metric'});if(error)throw error;for(const [k,v] of batch){pfCloud[k]=v.value;if(pfPending.get(k)===v){pfPending.delete(k);otrosData[k]=v.value;}}}catch(e){pfFailed=true;console.warn('Autosave:',e.message);}finally{pfSaving=false;pfSyncStatus();if(pfPending.size&&!pfFailed)pfTimer=setTimeout(pfFlush,100);}}
