@@ -590,6 +590,9 @@ html.silver-collapsed .sidebar-nav .nav-item.active::after{right:3px;width:4px;h
   .tc-payment-card .ut-payment-body{grid-template-columns:minmax(72px,100px) minmax(0,1fr)}
 }
 </style>
+<style>
+.calc-app{max-width:1100px;margin:auto;display:grid;gap:16px}.calc-head h1{font-size:30px;letter-spacing:-1px}.calc-head p,.calc-sub{color:var(--muted);font-size:13px}.calc-layout{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:16px;align-items:start}.calc-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.calc-card h2{font-size:17px;margin-bottom:14px}.calc-hero{background:linear-gradient(145deg,#24292d,#111517);color:#fff;border-radius:20px;padding:22px;margin-bottom:18px}.calc-hero small{color:#b6c0c7}.calc-hero strong{display:block;font-size:clamp(30px,4vw,44px);letter-spacing:-1.8px;margin:6px 0 14px;font-variant-numeric:tabular-nums}.calc-hero footer{border-top:1px solid #ffffff24;padding-top:12px;display:flex;justify-content:space-between;font-size:13px;gap:8px}.calc-field{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 7px}.calc-app input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;min-width:0;width:100%;font-variant-numeric:tabular-nums}.calc-app input:focus{outline:2px solid var(--accent);outline-offset:1px}.calc-chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.calc-app button{font:inherit;cursor:pointer;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);padding:8px 12px;font-weight:700}.calc-chips button[aria-pressed=true]{background:var(--accent);color:#111;border-color:transparent}.calc-bar{display:flex;height:9px;border-radius:99px;overflow:hidden;gap:3px;background:var(--bg);margin:16px 0}.calc-row{display:grid;grid-template-columns:36px minmax(0,1fr) 72px minmax(80px,auto);align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.calc-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;font-size:19px}.calc-row small{display:block;color:var(--muted);font-size:11px}.calc-row strong:last-child{text-align:right;font-variant-numeric:tabular-nums}.calc-percent{display:flex;align-items:center;gap:3px;color:var(--muted);font-size:12px}.calc-percent input{padding:7px 5px;text-align:center}.calc-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:16px;font-size:13px}.calc-status{margin-top:12px;font-size:12px}.calc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.calc-app .calc-reset{font-size:12px}.calc-card .calc-income{font-size:23px;font-weight:700}@media(max-width:760px){.calc-layout{grid-template-columns:1fr}.calc-card{padding:15px}.calc-row{gap:7px;grid-template-columns:32px minmax(0,1fr) 62px minmax(75px,auto)}.calc-icon{width:32px;height:32px}.calc-row strong{font-size:13px}}
+</style>
 </head>
 <body>
 <div class="chart-tooltip" id="chartTooltip">
@@ -613,6 +616,7 @@ html.silver-collapsed .sidebar-nav .nav-item.active::after{right:3px;width:4px;h
       <div class="nav-section">General</div>
       <button class="nav-item active" data-tab="inicio" onclick="setTab('inicio',this)" aria-label="Inicio" title="Inicio"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v11H3z"/><path d="M9 21v-8h6v8"/></svg><span class="silver-nav-label">Inicio</span></button><button class="nav-item" onclick="setTab('mensual',this)" aria-label="Mensual" title="Mensual">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span class="silver-nav-label">Mensual</span></button>
+      <button class="nav-item" onclick="setTab('calculadoras',this)" aria-label="Calculadoras" title="Calculadoras"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 4h1m6 0h1"/></svg><span class="silver-nav-label">Calculadoras</span></button>
       <div class="nav-section">Compromisos</div><button class="nav-item" onclick="setTab('tc',this)" aria-label="Tarjeta de Crédito" title="Tarjeta de Crédito">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span class="silver-nav-label">Tarjeta de Crédito</span></button>
       <button class="nav-item" onclick="setTab('creditos',this)" aria-label="Créditos" title="Créditos">
@@ -1664,7 +1668,7 @@ function renderPaymentCard(pending){
 // ── NAV ──
 function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('active');}
 function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');}
-const TAB_TITLES={inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
+const TAB_TITLES={calculadoras:'Calculadoras',inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
 function portalRead(k){try{return localStorage.getItem('personal-'+k)||''}catch(e){return ''}}
 function portalSave(k,v){try{localStorage.setItem('personal-'+k,v||'')}catch(e){}}
 function portalRoute(tab){return [...document.querySelectorAll('.nav-item')].find(b=>b.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"))}
@@ -1681,7 +1685,7 @@ function setTab(tab,btn,push=true){
   btn.scrollIntoView({block:'nearest',inline:'nearest'});
   document.title=`Personal Finance · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
-  const pages={inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
+  const pages={calculadoras:renderCalculadoras,inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
   if(pages[tab]) pages[tab]();
   else{hideTooltip();document.getElementById('page-content').innerHTML=`<div class="loading-state"><div class="loading-text">Próximamente…</div></div>`;}
 }
@@ -1801,6 +1805,26 @@ function renderOverview(){
  const opts=stdBarOptions(tt);opts.layout={padding:{top:25}};opts.scales.y.ticks.callback=v=>(v<0?'−':'')+fmtM(Math.abs(v),true);opts.onClick=(ev,els,ch)=>{const hit=ch.getElementsAtEventForMode(ev,'index',{intersect:false},false)[0];if(hit)select(hit.index)};
  opts.plugins={...opts.plugins,legend:{display:false}};
  charts.overview=new Chart(document.getElementById('ti-chart'),{type:'bar',plugins:[TI_LABELS],data:{labels:periods.map(fmtMesCorto),datasets:specs.map(([l,c,v])=>({label:l,data:v,borderColor:c,backgroundColor:c,borderWidth:history?2.5:0,tension:.25,pointRadius:history?2:0,pointHoverRadius:5,borderRadius:5}))},options:opts});
+}
+
+function renderCalculadoras(){
+ hideTooltip();
+ const cats=[['Jubilación','BTG Pactual','◈','#8b9bb4'],['Compras','MercadoPago','▣','#5b9cf5'],['Emergencia','MercadoPago','✚','#34bca7'],['Proyectos','MercadoPago','▤','#a78bfa'],['Viajes','MercadoPago','✈','#e6a84c'],['Crédito','MercadoPago','▰','#e8799d'],['Auto','MercadoPago','◇','#7c9eaa']];
+ const defaults=()=>({income:0,pct:25,alloc:[15,15,15,15,15,15,10]});
+ let state=defaults();try{const saved=JSON.parse(portalRead('calc-savings')||'null');if(saved&&Array.isArray(saved.alloc)&&saved.alloc.length===7)state=saved;}catch(e){}
+ const clamp=(v,max)=>Math.min(max,Math.max(0,Number(v)||0));
+ state.income=clamp(state.income,1e12);state.pct=clamp(state.pct,100);state.alloc=state.alloc.map(v=>clamp(v,100));
+ const money=v=>'
+</body>
+</html>
+
+<!-- Personal Finance 2.9.4 -->
++Math.round(v).toLocaleString('es-CL');
+ const root=document.getElementById('page-content');
+ root.innerHTML='<div class="calc-app"><div class="calc-top"><div class="calc-head"><h1>Calculadoras</h1><p>Simuladores financieros · CLP</p></div><button class="calc-reset" id="calc-reset">↻ Restablecer</button></div><div class="calc-layout"><section class="calc-card"><h2>Distribución de ahorro</h2><div class="calc-hero"><small>Ahorro mensual</small><strong id="calc-saving"></strong><footer><span>Disponible restante</span><b id="calc-left"></b></footer></div><label class="calc-field" for="calc-income">Ingreso mensual · CLP</label><input class="calc-income" id="calc-income" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" value="'+state.income+'"><label class="calc-field" for="calc-pct">Porcentaje de ahorro</label><input id="calc-pct" type="number" min="0" max="100" step="any" value="'+state.pct+'"><div class="calc-chips">'+[10,15,20,25,30,35].map(p=>'<button data-pct="'+p+'">'+p+'%</button>').join('')+'</div></section><section class="calc-card"><div class="calc-top"><h2>Distribución por categoría</h2><span class="calc-sub" id="calc-assigned"></span></div><div class="calc-bar" id="calc-bar"></div>'+cats.map((c,i)=>'<div class="calc-row"><span class="calc-icon" style="color:'+c[3]+';background:'+c[3]+'22">'+c[2]+'</span><div><strong>'+c[0]+'</strong><small>'+c[1]+'</small></div><div class="calc-percent"><input aria-label="Porcentaje '+c[0]+'" type="number" min="0" max="100" step="any" data-alloc="'+i+'" value="'+state.alloc[i]+'">%</div><strong data-amount="'+i+'"></strong></div>').join('')+'<div class="calc-foot"><b>Total distribuido</b><b id="calc-total"></b></div><div class="calc-status" id="calc-status" role="status"></div></section></div></div>';
+ const el=id=>document.getElementById(id);
+ function update(){const saving=Math.round(state.income*state.pct/100),sum=state.alloc.reduce((a,b)=>a+b,0),complete=Math.abs(sum-100)<1e-8;const amounts=state.alloc.map(p=>Math.round(saving*p/100));if(complete){const last=state.alloc.findLastIndex(p=>p>0);if(last>=0)amounts[last]+=saving-amounts.reduce((a,b)=>a+b,0);}const distributed=amounts.reduce((a,b)=>a+b,0);el('calc-saving').textContent=money(saving);el('calc-left').textContent=money(state.income-saving);el('calc-total').textContent=money(distributed);el('calc-assigned').textContent=Number(sum.toFixed(2))+'%';el('calc-bar').innerHTML=state.alloc.map((p,i)=>'<i style="background:'+cats[i][3]+';width:'+p/Math.max(100,sum)+'%"></i>').join('');root.querySelectorAll('[data-amount]').forEach(n=>n.textContent=money(amounts[Number(n.dataset.amount)]));root.querySelectorAll('[data-pct]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.pct)===state.pct)));el('calc-status').textContent=complete?'✓ Distribución completa':(sum<100?'Falta distribuir ':'Exceso de distribución: ')+Number(Math.abs(100-sum).toFixed(2))+'%';el('calc-status').style.color=complete?'var(--green)':'var(--red)';portalSave('calc-savings',JSON.stringify(state));}
+ el('calc-income').oninput=e=>{state.income=clamp(e.target.value,1e12);update()};el('calc-pct').oninput=e=>{state.pct=clamp(e.target.value,100);update()};root.querySelectorAll('[data-alloc]').forEach(n=>n.oninput=()=>{state.alloc[Number(n.dataset.alloc)]=clamp(n.value,100);update()});root.querySelectorAll('input').forEach(n=>n.addEventListener('change',()=>{n.value=n.id==='calc-income'?state.income:n.id==='calc-pct'?state.pct:state.alloc[Number(n.dataset.alloc)]}));root.querySelectorAll('[data-pct]').forEach(b=>b.onclick=()=>{state.pct=Number(b.dataset.pct);el('calc-pct').value=state.pct;update()});el('calc-reset').onclick=()=>{portalSave('calc-savings','');renderCalculadoras()};update();
 }
 
 loadData();
