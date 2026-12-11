@@ -543,11 +543,31 @@ html.silver-collapsed .sidebar-nav .nav-item.active::after{right:3px;width:4px;h
 .tc-wallet.monthly-wallet .v2-muted{font-size:14px;color:#c8ccce}
 .tc-wallet.monthly-wallet .mw-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
 .tc-wallet.monthly-wallet .mw-label{font-size:13px;color:#c8ccce;min-height:20px}
-.home-wallet-delta{font-size:12px;margin-top:5px;color:#82d9a0}.home-wallet-delta small{color:#c8ccce}.home-wallet-action{align-self:center}.home-wallet-action button{background:#22282b;color:#f5f5f7;border:1px solid #394347;border-radius:12px;padding:10px 14px;font:600 14px var(--font);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.home-wallet-delta{font-size:12px;margin-top:5px;color:#82d9a0}.home-wallet-delta small{color:#c8ccce}
 @media(max-width:760px){.tc-wallet.monthly-wallet{padding:18px;border-radius:20px}.tc-wallet.monthly-wallet .mw-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0}.tc-wallet.monthly-wallet .mw-metric:nth-child(odd){border-left:0;padding-left:0}.tc-wallet.monthly-wallet .mw-metric:nth-child(even){padding-right:0}.tc-wallet.monthly-wallet .mw-metric strong{font-size:18px}}
-/* Tools: shared Wallet and compact utility panels */
-.tools-standard.ut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tools-standard .ut-card{min-width:0;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:none;color:var(--text)}.tools-standard .ut-miles{grid-column:1/-1}.tools-standard .ut-heading{margin-bottom:16px}.tools-standard .ut-heading h2{font-size:18px;font-weight:700}.tools-standard .ut-icon{background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent);border-radius:12px}.tools-standard .ut-big{font-size:32px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--text)}.tools-standard .ut-metric{background:color-mix(in srgb,var(--text) 4%,var(--card));border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:0}.tools-standard .ut-metric strong{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text)}.tools-standard .ut-mile-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tools-standard .ut-footer{border-top:1px solid var(--border);padding-top:12px}.tools-wallet .home-wallet-delta{margin-top:12px}@media(max-width:760px){.tools-standard.ut-grid{grid-template-columns:minmax(0,1fr);gap:12px}.tools-standard .ut-card{padding:16px}.tools-standard .ut-mile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tools-standard .ut-big{font-size:28px}}
-.tools-standard .ut-mile-track{overflow:visible;margin-inline:8px}.tools-standard .ut-mile-track b{border-color:var(--card);box-shadow:0 0 0 1px var(--muted)}.tools-standard .ut-mile-track .ut-silver-marker{background:#B8C4D0}</style>
+/* IPC, LATAM Pass and card payment tracking */
+.utility-cards .ut-card{border-radius:20px;padding:20px;box-shadow:none}
+.utility-cards .ut-heading{margin-bottom:8px}
+.utility-cards .ut-heading h2{font-size:18px;font-weight:700}
+.utility-cards .ut-big{font-size:32px;font-weight:600}
+.utility-cards .ut-metric{min-width:0;padding:10px 12px;border-radius:12px}
+.utility-cards .ut-metric strong{font-weight:600;overflow-wrap:anywhere}
+.utility-cards .ut-mile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.utility-cards .ut-miles{grid-column:auto;background:linear-gradient(135deg,#1b0088,#260454 76%,#430c56);color:#fff;border-color:#7853b7}
+.utility-cards .ut-miles small{color:#eee4ff}
+.utility-cards .ut-miles .ut-icon{background:#ffffff20;color:#ff9eae}
+.utility-cards .ut-mile-track{overflow:visible;margin-inline:8px}
+.utility-cards .ut-mile-track i{background:linear-gradient(90deg,#bba1ff,#ff5370)}
+.utility-cards .ut-mile-track b{border-color:#260454}
+.utility-cards .ut-mile-track .ut-silver-marker{background:#cbd5e1}
+.tc-payment-card{margin:16px 0}
+.tc-payment-card .ut-payment-body{grid-template-columns:minmax(100px,144px) minmax(0,1fr)}
+@media(max-width:480px){
+  .utility-cards .ut-card{padding:16px}
+  .utility-cards .ut-big{font-size:28px}
+  .tc-payment-card .ut-payment-body{grid-template-columns:minmax(72px,100px) minmax(0,1fr)}
+}
+</style>
 </head>
 <body>
 <div class="chart-tooltip" id="chartTooltip">
@@ -583,8 +603,7 @@ html.silver-collapsed .sidebar-nav .nav-item.active::after{right:3px;width:4px;h
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="silver-nav-label">Ahorro Mamá</span></button>
       <button class="nav-item" onclick="setTab('mama',this)" aria-label="Mamá" title="Mamá">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="silver-nav-label">Mamá</span></button>
-    <div class="nav-section">Utilidades</div><button class="nav-item" onclick="setTab('varios',this)" aria-label="Herramientas" title="Herramientas">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg><span class="silver-nav-label">Herramientas</span></button><button class="theme-toggle ocean-theme" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia"><span id="theme-icon">◐</span><span id="theme-label">Auto</span></button><button type="button" class="silver-collapse" onclick="silverToggle()" aria-label="Contraer menú" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-4 4 4 4"/></svg><span>Contraer menú</span></button></nav>
+    <button class="theme-toggle ocean-theme" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia"><span id="theme-icon">◐</span><span id="theme-label">Auto</span></button><button type="button" class="silver-collapse" onclick="silverToggle()" aria-label="Contraer menú" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-4 4 4 4"/></svg><span>Contraer menú</span></button></nav>
     <select id="month-select" style="display:none" onchange="onMonthChange()"></select>
     <div class="sidebar-footer">Última actualización<br><span id="sidebar-ts">—</span></div>
   </aside>
@@ -1243,6 +1262,7 @@ function renderTC(){
 <div class="v2-head"><div><div class="v2-muted">COMPROMISOS / TARJETAS</div><h1>Tarjeta de Crédito</h1></div></div>
 <div class="tc-wallet monthly-wallet tc-wallet-modern"><div class="v2-muted">Total de Cuotas Pendientes</div><div class="v2-value">${fmtM(deudaTotal)} <span class="mw-currency">CLP</span></div><div class="v2-muted">${todosMovsPend.length} compras activas</div><div class="loan-hero-metrics mw-metrics"><div class="mw-metric"><div class="mw-label">Primer Período · ${globalPeriods.length?esc(fmtMesLabel(globalPeriods[0][0])):'—'}</div><strong>${globalPeriods.length?fmtM(globalPeriods[0][1]):'—'}</strong></div><div class="mw-metric"><div class="mw-label">Último Período</div><strong>${globalPeriods.length?esc(fmtMesLabel(globalPeriods.at(-1)[0])):'—'}</strong></div><div class="mw-metric"><div class="mw-label">Compras del Mes Actual</div><strong>${fmtM(monthTotal)}</strong></div><div class="mw-metric"><div class="mw-label">En Última Cuota</div><button class="v2-link" style="color:var(--green)" onclick="tcSearch='';tcFiltroMes='';tcFiltroMov='';tcPreference('quick','last');document.getElementById('tc-explorer').scrollIntoView({behavior:'smooth'})">${globalLast.length}/${todosMovsPend.length}</button></div></div></div>
 ${tcData.length?'':debugBox}
+<div class="utility-cards tc-payment-card">${renderPaymentCard(pending)}</div>
 <section class="v2-panel tc-controls"><h2>Análisis de Tarjeta</h2><div class="tc-analysis-tabs"><button aria-pressed="${tcAnalysis==='gastos'}" onclick="tcAnalysis='gastos';portalSave('tc-analysis',tcAnalysis);renderTC()">Gastos Realizados</button><button aria-pressed="${tcAnalysis==='cuotas'}" onclick="tcAnalysis='cuotas';portalSave('tc-analysis',tcAnalysis);renderTC()">Cuotas Pendientes</button></div>${tcAnalysis==='gastos'?spendHTML:`<div class="v2-muted">Proyección de Todas las Cuotas Pendientes</div><div class="loan-value">${fmtM(deudaTotal)}</div>${delta===null?'':`<div class="v2-muted">Variación siguiente período: ${delta<0?'−':'+'}${fmtM(Math.abs(delta))}</div>`}<div style="height:260px;position:relative"><canvas id="tc-chart"></canvas></div>`}</section>
 <section id="tc-explorer" class="v2-panel tc-explorer-modern"><h2>Movimientos · ${movsFiltrados.length}</h2>${controls}${commitmentCards(movsFiltrados,true)}<div class="commit-total">Total pendiente de la selección <strong>${fmtM(deudaFiltrada)}</strong></div></section>`;
   if(tcAnalysis==='gastos'){
@@ -1541,58 +1561,23 @@ ${UI.card('',`<div style="font-size:11px;color:var(--muted)">${proy.length} Mese
   });
 }
 
-// ── PÁGINA: VARIOS ──
-function renderVarios(){
-  hideTooltip();
-  const od=otrosData;
-  const g=(t,m,fb=null)=>{ const v=od['_get']?od['_get'](t,m):null; return v!=null?v:fb; };
+function utilityValue(type, field, fallback=null){
+  return otrosData['_get']?.(type,field)??fallback;
+}
+const utilityIcons={trend:'<path d="m3 17 7-7 4 4 7-9M15 5h6v6"/>',plane:'<path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/>',card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>'};
+const utilityHeading=(k,label,sub)=>'<div class="ut-heading"><span class="ut-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+utilityIcons[k]+'</svg></span><div><h2>'+label+'</h2><small>'+sub+'</small></div></div>';
+const utilityMetric=(label,value,sub='')=>'<div class="ut-metric"><small>'+label+'</small><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
 
-  const now=new Date();
-  const hoy=now.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'});
-
-  // ── DISPONIBLE ──
-  const totalDisp=parseMonto(g('santander','monto',0));
-  let finRaw=g('santander','fecha fin',null);
-  let finDate=null;
-  if(finRaw!=null){
-    const sv=String(finRaw).trim();
-    if(typeof finRaw==='number'){
-      finDate=new Date(Date.UTC(1899,11,30)+finRaw*86400000);
-    } else if(sv.startsWith('Date(')){
-      const p=sv.replace('Date(','').replace(')','').split(',').map(Number);
-      finDate=new Date(p[0],p[1],p[2]);
-    } else {
-      const mmap={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11,
-        enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,octubre:9,noviembre:10,diciembre:11};
-      const m=sv.match(/(\d{1,2})[-\/\s]([a-záéíóú]+)/i);
-      if(m){
-        const dia=parseInt(m[1]),mesK=m[2].toLowerCase().slice(0,3),mesN=mmap[mesK]??mmap[m[2].toLowerCase()]??-1;
-        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<new Date(now.getFullYear(),now.getMonth(),now.getDate()))finDate.setFullYear(now.getFullYear()+1);}
-      } else finDate=new Date(sv);
-    }
-    if(finDate&&isNaN(finDate))finDate=null;
-  }
-  const hoyStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  let diasRest=null,diario=0,diarioManana=0,finLabel='—';
-  if(finDate){
-    // días desde HOY hasta finDate: hoy=8jun, fin=29jun → 21 días
-    diasRest=finDate<hoyStart?null:Math.max(1,Math.round((finDate-hoyStart)/86400000));
-    diario=totalDisp>0&&diasRest>0?totalDisp/diasRest:0;
-    // mañana: misma plata, un día menos de plazo
-    diarioManana=totalDisp>0&&diasRest>1?totalDisp/(diasRest-1):diario;
-    finLabel=finDate.toLocaleDateString('es-CL',{day:'numeric',month:'long'});
-  }
-
-  // ── IPC ──
-  const ipcRaw=g('ipc','valor ipc',null);
+function renderIpcCard(amount){
+  const ipcRaw=utilityValue('ipc','valor ipc',null);
   let ipcPct=0,ipcLabel='—';
   if(ipcRaw!=null){
     const n=typeof ipcRaw==='number'?ipcRaw:parseFloat(String(ipcRaw).replace('%','').replace(',','.').trim());
     if(!isNaN(n)){ipcPct=n<1?n*100:n;ipcLabel=ipcPct.toFixed(1)+'%';}
   }
-  const baseOld=parseMonto(g('ipc','base old',0));
+  const baseOld=parseMonto(utilityValue('ipc','base old',0));
   // Porcentaje: puede venir como 0.8527 o 85.27 — normalizar a decimal
-  const pctRaw=g('ipc','porcentaje',null);
+  const pctRaw=utilityValue('ipc','porcentaje',null);
   let pctDec=1;
   if(pctRaw!=null){
     const pn=typeof pctRaw==='number'?pctRaw:parseFloat(String(pctRaw).replace('%','').replace(',','.'));
@@ -1601,11 +1586,17 @@ function renderVarios(){
   const liquidoOld=Math.round(baseOld*pctDec);
   const liquidoNew=Math.round(baseOld*(1+ipcPct/100)*pctDec);
   const aumento=liquidoNew-liquidoOld;
+  const signed=v=>(!v2Private&&v>0?'+':'')+amount(v);
+  const ipcMax=Math.max(1,liquidoOld,liquidoNew);
+  return `<section class="ut-card ut-ipc">${utilityHeading('trend','Reajuste IPC','Estimación de Remuneración')}<div class="ut-big">${ipcLabel}</div><div class="ut-gain" style="color:${v2Private?'var(--text)':aumento<0?'var(--red)':'var(--green)'}">${signed(aumento)} <small>Incremento Líquido Estimado</small></div><div class="ut-compare"><div><small>Líquido Actual</small><strong>${baseOld?amount(liquidoOld):'—'}</strong></div><div class="ut-track"><i style="width:${v2Private?0:Math.max(0,liquidoOld/ipcMax*100)}%;background:var(--chart-silver)"></i></div><div><small>Nuevo Líquido Estimado</small><strong>${baseOld?amount(liquidoNew):'—'}</strong></div><div class="ut-track"><i style="width:${v2Private?0:Math.max(0,liquidoNew/ipcMax*100)}%;background:var(--green)"></i></div></div><div class="ut-footer"><small>Incremento Anualizado Estimado</small><strong>${baseOld?signed(aumento*12):'—'}</strong></div></section>`;
+}
 
-  // ── LATAM PASS ──
-  const millasAct=parseMonto(g('latam','millas',0));
-  const GOLD_META=parseMonto(g('latam','gold',18000));
-  const SILVER_META=parseMonto(g('latam','silver',35000));
+function renderLatamCard(){
+  const now=new Date();
+  const hoyStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const millasAct=parseMonto(utilityValue('latam','millas',0));
+  const GOLD_META=parseMonto(utilityValue('latam','gold',18000));
+  const SILVER_META=parseMonto(utilityValue('latam','silver',35000));
 
   // Promedio semanal: millas / días transcurridos del año × 7
   const ini=new Date(now.getFullYear(),0,1); // 01-ene del año actual
@@ -1624,54 +1615,38 @@ function renderVarios(){
 
   const esSilver=millasAct>=GOLD_META;
   const metaActual=esSilver?SILVER_META:GOLD_META;
-  const nivelLabel=esSilver?'SILVER':'GOLD';
-  const nivelColor=esSilver?'#C0C0C0':oceanAccent();
-  const nivelBg=esSilver?'linear-gradient(90deg,#C0C0C0,#a8a8a8)':'linear-gradient(90deg,var(--accent),var(--accent))';
-  const pctTotal=Math.min(millasAct/SILVER_META*100,100);
   const restantes=Math.max(0,metaActual-millasAct);
   const fechaMetaGold=millasAct<GOLD_META?addSemanas(semanasHastaMeta(GOLD_META)):null;
   const fechaMetaSilver=millasAct<SILVER_META?addSemanas(semanasHastaMeta(SILVER_META)):null;
+  const target=metaActual>0?metaActual:0;
+  const mileProgress=target?Math.max(0,Math.min(100,millasAct/target*100)):0;
+  return `<section class="ut-card ut-miles">${utilityHeading('plane','LATAM Pass','Seguimiento de Millas')}<small>Millas Acumuladas</small><div class="ut-big">${fmtNum(millasAct)} <small>Millas</small></div><div class="ut-mile-track"><i style="width:${mileProgress}%"></i>${GOLD_META>0&&target>=GOLD_META?'<b class="ut-gold-marker" title="Gold · '+fmtNum(GOLD_META)+' Millas" style="left:'+GOLD_META/target*100+'%"></b>':''}${SILVER_META>0&&target>=SILVER_META?'<b class="ut-silver-marker" title="Silver · '+fmtNum(SILVER_META)+' Millas" style="left:'+SILVER_META/target*100+'%"></b>':''}</div><div class="ut-mile-label"><small>0</small><small>${mileProgress.toFixed(1)}% de la Meta</small><small>${fmtNum(target)}</small></div><div class="ut-mile-grid">${utilityMetric('Ritmo Semanal',fmtNum(Math.round(promSemanal)),'Millas / Semana')+utilityMetric('Millas Restantes',fmtNum(restantes))+utilityMetric('Meta Registrada',fmtNum(target))+utilityMetric('Cumplimiento Estimado',restantes===0?'Meta Alcanzada':fmtFechaCorta(esSilver?fechaMetaSilver:fechaMetaGold))}</div></section>`;
+}
 
-  const deltaDiario=diarioManana-diario;
-
-  // ── PAGO TC ──
-  const tcTotalRaw=g('tc','total',null);
-  const tcAvanceRaw=g('tc','copec',null);
+function renderPaymentCard(pending){
+  const tcTotalRaw=utilityValue('tc','total',null);
+  const tcAvanceRaw=utilityValue('tc','copec',null);
   const tcAvance=tcAvanceRaw!=null?parseMonto(tcAvanceRaw):0;
   let tcObjetivo=tcTotalRaw!=null?parseMonto(tcTotalRaw):0;
   if(!tcObjetivo){
     const proyTCMap={};
-    tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado)).forEach(r=>{proyTCMap[r.mes]=(proyTCMap[r.mes]||0)+r.valorCuota;});
+    pending.forEach(r=>{proyTCMap[r.mes]=(proyTCMap[r.mes]||0)+r.valorCuota;});
     const primMes=Object.entries(proyTCMap).sort((a,b)=>monthKey(a[0])-monthKey(b[0]))[0];
     if(primMes) tcObjetivo=primMes[1];
   }
   const pctTC=tcObjetivo>0?Math.min(Math.round(tcAvance/tcObjetivo*100),100):0;
-
-  const signed=v=>(v>0?'+':v<0?'−':'')+fmtM(Math.abs(v));
   const progress=Math.max(0,Math.min(100,pctTC));
-  const target=metaActual>0?metaActual:0;
-  const mileProgress=target?Math.max(0,Math.min(100,millasAct/target*100)):0;
-  const ipcMax=Math.max(1,liquidoOld,liquidoNew);
-  const metric=(label,value,sub='')=>'<div class="ut-metric"><small>'+label+'</small><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
-  const icons={wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6"/>',trend:'<path d="m3 17 7-7 4 4 7-9M15 5h6v6"/>',plane:'<path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/>',card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>'};
-  const heading=(k,label,sub='')=>'<div class="ut-heading"><span class="ut-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg></span><div><h2>'+label+'</h2><small>'+sub+'</small></div></div>';
-  document.getElementById('page-content').innerHTML=`
-<div class="v2-head"><div><div class="v2-muted">PERSONAL FINANCE / UTILIDADES</div><h1>Herramientas</h1></div></div>
-<div class="tc-wallet monthly-wallet tools-wallet"><div class="v2-muted">Disponible Registrado</div><div class="v2-value" style="color:#00D2BE">${fmtM(totalDisp)} <span class="mw-currency">CLP</span></div><div class="v2-muted">Santander</div><div class="loan-hero-metrics mw-metrics">${[['Presupuesto Diario',diasRest!=null?fmtM(diario):'—'],['Días Restantes',diasRest??'—'],['Fin del Período',finLabel],['Presupuesto Mañana',diasRest!=null?fmtM(diarioManana):'—']].map(([l,v])=>'<div class="mw-metric"><div class="mw-label">'+l+'</div><strong>'+esc(v)+'</strong></div>').join('')}</div>${diasRest>1?'<div class="home-wallet-delta">'+signed(deltaDiario)+' <small>Mañana</small></div>':''}</div>
-${UI.sectionLabel('Utilidades')}
-<div class="ut-grid tools-standard">
-<section class="ut-card ut-ipc">${heading('trend','Reajuste IPC','Estimación de Remuneración')}<div class="ut-big">${ipcLabel}</div><div class="ut-gain" style="color:${aumento<0?'var(--red)':'var(--green)'}">${signed(aumento)} <small>Incremento Líquido Estimado</small></div><div class="ut-compare"><div><small>Líquido Actual</small><strong>${baseOld?fmtM(liquidoOld):'—'}</strong></div><div class="ut-track"><i style="width:${Math.max(0,liquidoOld/ipcMax*100)}%;background:var(--chart-silver)"></i></div><div><small>Nuevo Líquido Estimado</small><strong>${baseOld?fmtM(liquidoNew):'—'}</strong></div><div class="ut-track"><i style="width:${Math.max(0,liquidoNew/ipcMax*100)}%;background:var(--green)"></i></div></div><div class="ut-footer"><small>Incremento Anualizado Estimado</small><strong>${baseOld?signed(aumento*12):'—'}</strong></div></section>
-<section class="ut-card ut-payment">${heading('card','Seguimiento de Pago','Tarjeta de Crédito')}<div class="ut-payment-body"><div class="ut-ring" style="--ut-progress:${progress}%;--ut-ring-color:${progress>=100?'var(--green)':'var(--accent)'}"><div><strong>${tcObjetivo?progress+'%':'—'}</strong><small>Cubierto</small></div></div><div class="ut-payment-metrics">${metric('Objetivo',tcObjetivo?fmtM(tcObjetivo):'—')+metric('Avance Registrado',fmtM(tcAvance))+metric(tcAvance>tcObjetivo&&tcObjetivo?'A Favor':'Por Cubrir',tcObjetivo?fmtM(Math.abs(tcObjetivo-tcAvance)):'—')}</div></div></section>
-<section class="ut-card ut-miles">${heading('plane','LATAM Pass','Seguimiento de Millas')}<small>Millas Acumuladas</small><div class="ut-big">${fmtNum(millasAct)} <small>Millas</small></div><div class="ut-mile-track"><i style="width:${mileProgress}%"></i>${GOLD_META>0&&target>=GOLD_META?'<b class="ut-gold-marker" title="Gold · '+fmtNum(GOLD_META)+' Millas" style="left:'+GOLD_META/target*100+'%"></b>':''}${SILVER_META>0&&target>=SILVER_META?'<b class="ut-silver-marker" title="Silver · '+fmtNum(SILVER_META)+' Millas" style="left:'+SILVER_META/target*100+'%"></b>':''}</div><div class="ut-mile-label"><small>0</small><small>${mileProgress.toFixed(1)}% de la Meta</small><small>${fmtNum(target)}</small></div><div class="ut-mile-grid">${metric('Ritmo Semanal',fmtNum(Math.round(promSemanal)),'Millas / Semana')+metric('Millas Restantes',fmtNum(restantes))+metric('Meta Registrada',fmtNum(target))+metric('Cumplimiento Estimado',restantes===0?'Meta Alcanzada':fmtFechaCorta(esSilver?fechaMetaSilver:fechaMetaGold))}</div></section></div>`;
+  return `<section class="ut-card ut-payment">${utilityHeading('card','Seguimiento de Pago','Tarjeta de Crédito')}<div class="ut-payment-body"><div class="ut-ring" style="--ut-progress:${progress}%;--ut-ring-color:${progress>=100?'var(--green)':'var(--accent)'}"><div><strong>${tcObjetivo?progress+'%':'—'}</strong><small>Cubierto</small></div></div><div class="ut-payment-metrics">${utilityMetric('Objetivo',tcObjetivo?fmtM(tcObjetivo):'—')+utilityMetric('Avance Registrado',fmtM(tcAvance))+utilityMetric(tcAvance>tcObjetivo&&tcObjetivo?'A Favor':'Por Cubrir',tcObjetivo?fmtM(Math.abs(tcObjetivo-tcAvance)):'—')}</div></div></section>`;
 }
+
 // ── NAV ──
 function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('active');}
 function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');}
-const TAB_TITLES={inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',varios:'Herramientas',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
+const TAB_TITLES={inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta Crédito',creditos:'Créditos',pendientes:'Pendientes',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
 function portalRead(k){try{return localStorage.getItem('personal-'+k)||''}catch(e){return ''}}
 function portalSave(k,v){try{localStorage.setItem('personal-'+k,v||'')}catch(e){}}
 function portalRoute(tab){return [...document.querySelectorAll('.nav-item')].find(b=>b.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"))}
-function portalRestore(){const tab=location.hash.slice(1)||portalRead('tab')||'inicio';const b=portalRoute(tab)||portalRoute('inicio');if(b)setTab(portalRoute(tab)?tab:'inicio',b,false);else renderOverview()}
+function portalRestore(){if(location.hash==='#varios')history.replaceState(null,'','#inicio');const tab=location.hash.slice(1)||portalRead('tab')||'inicio';const b=portalRoute(tab)||portalRoute('inicio');if(b)setTab(portalRoute(tab)?tab:'inicio',b,false);else renderOverview()}
 window.addEventListener('popstate',portalRestore);
 function commitmentCards(items,isTC){
  return '<div class="commit-list">'+(items.map(m=>{const name=isTC?m.movimiento:m.detalle, pending=isTC?m.pendientesMonto:m.montoPendiente, paid=m.total>0?m.total-pending:m.pagadas*m.valorCuota, count=isTC?m.pendientesCount:Math.max(0,m.cuotas-m.pagadas), pct=m.cuotas>0?Math.max(0,Math.min(100,m.pagadas/m.cuotas*100)):0;return `<details class="commit-item"><summary><div class="commit-main"><div class="commit-name">${esc(name)} ${count===1?UI.pillUltima():''}</div><div class="v2-muted">${esc(fmtFecha(m.fecha))} · Finaliza ${esc(fmtMesCorto(m.mesFin))}</div></div><div class="commit-money"><div class="v2-muted">Pendiente</div><strong>${fmtM(pending)}</strong></div><span class="commit-chevron">⌄</span><div class="commit-progress">${m.cuotas>0&&m.cuotas<=48?`<div class="quota-segments" aria-hidden="true">${Array.from({length:m.cuotas},(_,k)=>`<i class="${k<m.pagadas?'done':''}"></i>`).join('')}</div>`:`<div class="v2-track"><i style="width:${pct}%"></i></div>`}<span>${m.pagadas}/${m.cuotas} cuotas · ${fmtM(m.valorCuota)}/mes</span></div></summary><div class="commit-detail">${[['Monto original',fmtM(m.total)],['Pagado',fmtM(paid)],['Cuotas restantes',count],['Fecha registrada',fmtFecha(m.fecha)]].map(([k,v])=>`<div><div class="v2-muted">${k}</div><strong>${esc(v)}</strong></div>`).join('')}</div></details>`}).join('')||'<div class="v2-muted">Sin compromisos para esta selección.</div>')+'</div>';
@@ -1684,7 +1659,7 @@ function setTab(tab,btn,push=true){
   btn.scrollIntoView({block:'nearest',inline:'nearest'});
   document.title=`Personal Finance · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
-  const pages={inicio:renderOverview,varios:renderVarios,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
+  const pages={inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMama,pendientes:renderPendientes};
   if(pages[tab]) pages[tab]();
   else{hideTooltip();document.getElementById('page-content').innerHTML=`<div class="loading-state"><div class="loading-text">Próximamente…</div></div>`;}
 }
@@ -1757,7 +1732,7 @@ function v2Budget(){
   }
 
 
- return {diasRest,diario,finLabel};
+ return {diasRest,diario,diarioManana,finLabel};
 }
 const TI_LABELS={id:'tiLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='600 10px '+SF;ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#1c1c1e';ctx.textAlign='center';chart.data.datasets.forEach((ds,j)=>ds.data.forEach((v,k)=>{const bar=chart.getDatasetMeta(j).data[k];if(!v||!bar)return;ctx.textBaseline=v<0?'top':'bottom';ctx.fillText((v<0?'−':'')+fmtM(Math.abs(v),true),bar.x,bar.y+(v<0?3:-4))}));ctx.restore()}};
 let overviewMode=portalRead('overview-mode')||'history',overviewRange=portalRead('overview-range')==='0'?0:6;
@@ -1784,15 +1759,16 @@ function renderOverview(){
  const delta=available!=null&&budget.diasRest>1?budget.diario/(budget.diasRest-1):null;
  const ringColor=pct===null?silverColor('--chart-silver'):pct<=50?silverColor('--green'):pct<=70?'#A8C73A':pct<=85?'#FF9F0A':silverColor('--red');
  const tcMonths=future.filter(m=>tc.some(r=>r.mes===m)).slice(0,12),tcValues=tcMonths.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota')),tcMax=Math.max(1,...tcValues);
- const glyph={mensual:'▥',tc:'▤',creditos:'▦',mama:'♡',ahorroMama:'◎',pendientes:'≡',varios:'⌘'};
+ const glyph={mensual:'▥',tc:'▤',creditos:'▦',mama:'♡',ahorroMama:'◎',pendientes:'≡'};
  const links=[['Mensual','mensual',silverColor('--chart-silver')],['Tarjeta de Crédito','tc',oceanAccent()],['Créditos','creditos','#5856D6'],['Mamá','mama','#AF52DE'],['Ahorro Mamá','ahorroMama',silverColor('--green')],['Pendientes','pendientes','#8E8E93']];
  const commitments=[['Tarjeta de Crédito',sum(tc,'valorCuota'),'tc','Cuotas Pendientes',oceanAccent()],['Créditos',creditEstimate,'creditos','Cuotas Restantes','#5856D6'],['Pendientes',sum(pe,'monto'),'pendientes','Por Responsable',silverColor('--chart-silver')]];
  let selected=history?periods.length-1:0;
  const activity=j=>periods[j]?'<div class="v2-muted">'+esc(fmtMesLabel(periods[j]))+'</div><div class="ti-metrics">'+specs.map(([l,c,v])=>'<div><small><i style="background:'+c+'"></i>'+l+'</small><strong>'+amount(v[j])+'</strong></div>').join('')+'</div>':'<div class="v2-muted">Sin períodos registrados</div>';
  document.getElementById('page-content').innerHTML=`<div id="v2-overview" class="ti-home">
  <div class="v2-head"><div><div class="v2-muted">PERSONAL FINANCE</div><h1>Resumen</h1><div class="v2-muted">${selMonth?esc(fmtMesLabel(selMonth)):'Sin período registrado'}</div></div><div class="v2-controls">${v2PeriodPicker()}<button class="ti-eye" aria-label="${v2Private?'Mostrar montos':'Ocultar montos'}" title="${v2Private?'Mostrar montos':'Ocultar montos'}" aria-pressed="${v2Private}" onclick="v2Privacy()">${smartIcon(v2Private?'off':'eye')}</button></div></div>
- <div class="tc-wallet monthly-wallet home-wallet"><div class="v2-muted">Disponible Registrado</div><div class="v2-value" style="color:#00D2BE">${available==null?'Sin datos':amount(parseMonto(available))+' <span class="mw-currency">CLP</span>'}</div><div class="v2-muted">Santander</div><div class="loan-hero-metrics mw-metrics"><div class="mw-metric"><div class="mw-label">Presupuesto Diario</div><strong>${available!=null&&budget.diasRest!=null?amount(budget.diario):'—'}</strong>${delta!==null&&!v2Private?'<div class="home-wallet-delta"><b>+'+money(delta)+'</b> <small>Mañana</small></div>':''}</div><div class="mw-metric"><div class="mw-label">Días Restantes</div><strong>${budget.diasRest??'—'}</strong></div><div class="mw-metric"><div class="mw-label">Fin del Período</div><strong>${esc(budget.finLabel||'—')}</strong></div><div class="mw-metric home-wallet-action"><button onclick="v2Go('varios')">Ver Presupuesto <span aria-hidden="true">›</span></button></div></div></div>
+ <div class="tc-wallet monthly-wallet home-wallet"><div class="v2-muted">Disponible Registrado</div><div class="v2-value" style="color:#00D2BE">${available==null?'Sin datos':amount(parseMonto(available))+' <span class="mw-currency">CLP</span>'}</div><div class="v2-muted">Santander</div><div class="loan-hero-metrics mw-metrics"><div class="mw-metric"><div class="mw-label">Presupuesto Diario</div><strong>${available!=null&&budget.diasRest!=null?amount(budget.diario):'—'}</strong>${delta!==null&&!v2Private?'<div class="home-wallet-delta"><b>+'+money(delta)+'</b> <small>Mañana</small></div>':''}</div><div class="mw-metric"><div class="mw-label">Días Restantes</div><strong>${budget.diasRest??'—'}</strong></div><div class="mw-metric"><div class="mw-label">Fin del Período</div><strong>${esc(budget.finLabel||'—')}</strong></div><div class="mw-metric"><div class="mw-label">Presupuesto Mañana</div><strong>${available!=null&&budget.diasRest!=null?amount(budget.diarioManana):'—'}</strong></div></div></div>
  <div class="ti-bento"><button class="ti-widget ti-result" onclick="v2Go('mensual')"><small>RESULTADO MENSUAL <span>↗</span></small><strong class="ti-result-value" style="color:${net<0?'var(--red)':net>0?'var(--green)':'var(--text)'}">${!v2Private&&net>0?'+':''}${amount(net)}</strong><div class="ti-result-body"><div class="ti-ring" style="--ring-color:${v2Private?silverColor('--chart-silver'):ringColor};--progress:${v2Private?0:Math.min(100,Math.max(0,pct||0))}%"><div><strong style="color:${v2Private?'var(--text)':ringColor}">${v2Private?'•••':pct===null?'—':Math.round(pct)+'%'}</strong><small>Gastos / Ingresos</small></div></div><div class="ti-metrics"><div><small>Ingresos</small><strong>${amount(s.ing)}</strong></div><div><small>Gastos</small><strong>${amount(s.gasto)}</strong></div></div></div></button><button class="ti-widget ti-tc" onclick="v2Go('tc')"><small>Tarjeta de Crédito <span>↗</span></small><div class="ti-tc-grid"><div><strong>${amount(s.tc)}</strong></div><div><small>Próximas Cuotas</small><strong>${first?amount(sum(tc.filter(r=>r.mes===first),'valorCuota')):'—'}</strong><small>${first?esc(fmtMesLabel(first)):'Sin cuotas registradas'}</small></div></div>${!v2Private&&tcValues.length?'<div class="ti-mini" style="--mini-count:'+tcValues.length+'">'+tcValues.map((v,j)=>'<div class="ti-mini-col"><span class="ti-mini-value" title="'+esc(money(v))+'">'+esc(fmtM(v,true))+'</span><i title="'+esc(fmtMesLabel(tcMonths[j]))+' · '+money(v)+'" style="height:'+Math.max(3,v/tcMax*100)+'%"></i></div>').join('')+'</div><small>Proyección de Cuotas Pendientes</small>':''}</button></div>
+ <div class="ut-grid utility-cards">${renderIpcCard(amount)}${renderLatamCard()}</div>
  <section class="ti-panel"><h2>Actividad Financiera</h2><div class="ti-toolbar"><div class="tc-analysis-tabs"><button aria-pressed="${history}" onclick="overviewPref('mode','history')">Evolución</button><button aria-pressed="${!history}" onclick="overviewPref('mode','future')">Próximas Cuotas</button></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div id="ti-activity">${activity(selected)}</div>${v2Private?'<div class="ti-hidden">Gráfico oculto por privacidad visual</div>':'<div class="ti-chart-scroll"><div style="height:265px;min-width:'+Math.max(320,periods.length*(history?112:90))+'px"><canvas id="ti-chart"></canvas></div></div>'}<div class="ti-months">${periods.map((m,j)=>`<button data-month="${j}" aria-pressed="${j===selected}">${esc(fmtMesCorto(m))}</button>`).join('')}</div></section>
  <section class="ti-panel"><h2>Compromisos</h2>${commitments.map(([l,v,k,d,c])=>`<button class="ti-row" onclick="v2Go('${k}')"><span class="ti-icon" style="color:${c}">${glyph[k]}</span><span class="ti-row-label"><strong>${l}</strong><small>${d}</small></span><strong>${amount(v)}</strong><span class="ti-chevron">›</span></button>`).join('')}</section>
  </div>`;
@@ -1810,4 +1786,4 @@ loadData();
 </body>
 </html>
 
-<!-- Personal Finance 2.9.2: full Pages redeployment -->
+<!-- Personal Finance 2.9.3 -->
