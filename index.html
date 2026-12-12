@@ -509,6 +509,26 @@ html[data-theme=dark] .tc-movement-detail {
 }
 @media(max-width:860px) { .sidebar-action { min-height:44px; } }
 
+
+.tc-purchase-dialog { width:min(580px,calc(100vw - 24px)); }
+.tc-purchase-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
+.tc-purchase-fields label,.tc-due-picker { min-width:0; }
+.tc-due-picker { margin:0; border:0; padding:0; }
+.tc-due-picker legend { font-weight:600; padding:0; margin-bottom:5px; }
+.tc-due-picker > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(76px,.48fr); gap:6px; }
+.tc-purchase-projection { border:1px solid var(--border); padding:12px; background:var(--surface-nested); border-radius:12px; min-width:0; }
+.tc-projection-heading { display:flex; align-items:baseline; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; }
+.tc-projection-heading span { color:var(--muted); font-size:12px; }
+.tc-purchase-projection ol { max-height:165px; overflow-y:auto; padding:0; margin:7px 0 0; list-style:none; }
+.tc-purchase-projection li { display:grid; grid-template-columns:25px minmax(0,1fr) auto; gap:8px; align-items:center; padding:5px 2px; }
+.tc-purchase-projection li+li { border-top:1px solid var(--border); }
+.tc-projection-number { display:grid; place-items:center; background:var(--card); color:var(--accent); border-radius:6px; font-size:11px; min-height:23px; }
+#pf-toast[data-kind=purchase] { --toast-tone:#fc4a78; background:#1b0088; color:#fff; border-color:#fc4a78; }
+#pf-toast[data-kind=purchase] .pf-toast-detail,#pf-toast[data-kind=purchase] button { color:#eee8ff; }
+#pf-toast[data-kind=purchase] .pf-toast-icon { color:#fff; background:#5e278d; }
+#pf-toast[data-kind=purchase] button:hover { background:#492696; color:#fff; }
+@media(max-width:420px) { .tc-purchase-fields { grid-template-columns:minmax(0,1fr); gap:8px; } }
+
 </style>
 </head>
 <body><div id="pf-login"><div class="pf-login-card"><div class="pf-login-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M6 14l4-4 4 2 4-6m-4 0h4v4"/></svg></div><h1>Personal Finance</h1><p>Inicia sesión para acceder a tu espacio financiero privado.</p><button id="pf-google" disabled onclick="pfLogin()">Continuar con Google</button><p id="pf-auth-status" role="status">Verificando sesión…</p></div></div>
@@ -1006,71 +1026,159 @@ async function tcSetPayment(button){
  }
 }
 
-function tcPurchaseOpen(){
- if(!pfUser)return;
+const tcClpInput=new Intl.NumberFormat('es-CL',{useGrouping:'always'});
+function tcLongDate(value){
+ if(!value)return '';
+ const date=new Date(value+'T12:00:00');
+ if(Number.isNaN(date.getTime()))return '';
+ const parts=new Intl.DateTimeFormat('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(date);
+ const part=type=>parts.find(item=>item.type===type).value;
+ return `${capFirst(part('weekday'))} ${part('day')} de ${part('month')} de ${part('year')}`;
+}
+function tcFormatAmountInput(input){
+ const end=input.selectionStart??input.value.length;
+ const remaining=input.value.slice(end).replace(/\D/g,'').length;
+ const digits=input.value.replace(/\D/g,'').slice(0,12);
+ input.value=digits?tcClpInput.format(Number(digits)):'';
+ let caret=input.value.length,left=remaining;
+ while(caret>0&&left>0){caret--;if(/\d/.test(input.value[caret]))left--;}
+ input.setSelectionRange(caret,caret);
+}
+async function tcPurchaseEdit(button){
+ const id=button.dataset.purchaseId;
+ button.disabled=true;
+ try{
+   const {data,error}=await pfClient.from('credit_card_purchases').select(tcPurchaseFields).eq('id',id).single();
+   if(error||!data)throw Error('No se pudo abrir la compra.');
+   const statuses=await tcLoadStatuses();
+   tcPurchaseOpen(data,statuses);
+ }catch(error){
+   pfToast('No se pudo abrir la compra','error','Reintenta desde Movimientos.');
+ }finally{button.disabled=false;}
+}
+function tcPurchaseOpen(original=null,statuses=new Map()){
+ if(!pfUser||document.querySelector('.tc-purchase-dialog[open]'))return;
+ const locked=Boolean(original&&[...statuses].some(([key,paid])=>paid&&key.startsWith('purchase:'+original.id+':')));
  const dialog=document.createElement('dialog');
- dialog.className='pf-move-dialog';
+ dialog.className='pf-move-dialog tc-purchase-dialog';
  dialog.setAttribute('aria-labelledby','tc-purchase-title');
- dialog.innerHTML='<form><h2 id="tc-purchase-title">Nueva compra</h2><label>Nombre<input name="description" required maxlength="160" autocomplete="off"></label><label>Fecha Compra<input type="date" name="date" min="1900-01-01" max="9990-12-31" required></label><label>Total · CLP<input name="amount" inputmode="numeric" pattern="[0-9]+" maxlength="12" required></label><label>Número de Cuotas<input type="number" name="installments" min="1" max="120" step="1" value="1" required></label><label>Mes Cuota<input type="month" name="firstMonth" min="1900-01" max="9990-12" required></label><p class="v2-muted" data-projection></p><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><button type="button">Cancelar</button><button type="submit">Guardar compra</button></div></form>';
+ dialog.innerHTML=`<form>
+   <h2 id="tc-purchase-title">${original?'Editar Compra':'Nueva Compra'}</h2>
+   <label>Nombre<input name="description" required maxlength="160" autocomplete="off"></label>
+   <div class="tc-purchase-fields">
+     <label>Fecha de Compra<input type="date" name="date" min="1900-01-01" max="9990-12-31" required><span data-date-label class="v2-muted"></span></label>
+     <label>Total en CLP<input name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required></label>
+     <label>Número de Cuotas<input type="number" name="installments" min="1" max="120" step="1" value="1" required></label>
+     <fieldset class="tc-due-picker"><legend>Mes Cuota</legend><div><select name="dueMonth" aria-label="Mes de la primera cuota">${MESES.map((month,i)=>`<option value="${i+1}">${capFirst(month)}</option>`).join('')}</select><input type="number" name="dueYear" aria-label="Año de la primera cuota" min="1900" max="9990" step="1" required></div></fieldset>
+   </div>
+   ${locked?'<p class="v2-muted">Para cambiar el monto o el calendario, primero devuelve a pendiente las cuotas pagadas.</p>':''}
+   <section class="tc-purchase-projection" data-projection hidden aria-label="Proyección de cuotas"></section>
+   <p class="pf-move-status" role="status"></p>
+   <div class="pf-move-actions">${original?'<button type="button" data-action="delete">Eliminar compra</button>':''}<button type="button" data-action="cancel">Cancelar</button><button type="submit">${original?'Guardar cambios':'Guardar compra'}</button></div>
+ </form>`;
  const form=dialog.querySelector('form');
- const {description,date,amount,installments,firstMonth}=form.elements;
+ const {description,date,amount,installments,dueMonth,dueYear}=form.elements;
  const status=dialog.querySelector('[role=status]');
  const projection=dialog.querySelector('[data-projection]');
- const cancel=form.querySelector('[type=button]');
+ const dateLabel=dialog.querySelector('[data-date-label]');
+ const cancel=form.querySelector('[data-action=cancel]');
+ const remove=form.querySelector('[data-action=delete]');
  const save=form.querySelector('[type=submit]');
- const today=tcToday();
- date.value=today;
- firstMonth.value=today.slice(0,7);
+ const today=tcToday(),[year,month]=(original?.first_due_month||today).split('-');
+ description.value=original?.description||'';
+ date.value=original?.purchase_date||today;
+ amount.value=original?tcClpInput.format(original.total_clp):'';
+ installments.value=original?.installments||1;
+ dueMonth.value=String(Number(month));
+ dueYear.value=year;
+ const scheduleFields=[date,amount,installments,dueMonth,dueYear];
+ for(const field of scheduleFields)field.disabled=locked;
  let busy=false;
- let purchase=null;
- function validate(){
-   firstMonth.min=date.value.slice(0,7)||'1900-01';
-   const total=Number(amount.value),count=Number(installments.value);
-   description.setCustomValidity(description.value.trim()?'':'Ingresa una descripción.');
-   amount.setCustomValidity(total>0?'':'Ingresa un monto mayor que cero.');
-   installments.setCustomValidity(total>0&&count>total?'Cada cuota debe ser de al menos $1.':'');
-   firstMonth.setCustomValidity(firstMonth.value&&firstMonth.value<firstMonth.min?'La primera cuota debe ser del mes de compra o posterior.':'');
-   projection.textContent=total>0&&Number.isInteger(count)&&count>0&&count<=120&&count<=total
-     ? count+' '+(count===1?'cuota de ':'cuotas desde ')+fmtM(Math.floor(total/count))+(total%count?' · Se distribuye la diferencia de redondeo.':'') : '';
+ const id=original?.id||crypto.randomUUID();
+ let submitted=null;
+ function values(){
+   return {description:description.value.trim(),purchase_date:date.value,total_clp:Number(amount.value.replace(/\D/g,'')),
+     installments:Number(installments.value),first_due_month:`${dueYear.value}-${dueMonth.value.padStart(2,'0')}-01`};
  }
- form.oninput=validate;
+ function validate(){
+   const entry=values();
+   const validMonth=/^\d{4}-(0[1-9]|1[0-2])-01$/.test(entry.first_due_month)&&dueYear.validity.valid&&entry.first_due_month.slice(0,7)>=date.value.slice(0,7);
+   if(date.value)dateLabel.textContent=tcLongDate(date.value);
+   else dateLabel.textContent='';
+   description.setCustomValidity(entry.description?'':'Ingresa un nombre.');
+   amount.setCustomValidity(entry.total_clp>0?'':'Ingresa un monto mayor que cero.');
+   installments.setCustomValidity(entry.total_clp>0&&entry.installments>entry.total_clp?'Cada cuota debe ser de al menos $1.':'');
+   dueMonth.setCustomValidity(validMonth?'':'Selecciona un mes igual o posterior al de la compra.');
+   projection.hidden=!(date.value&&date.validity.valid&&validMonth&&entry.total_clp>0&&Number.isInteger(entry.installments)&&entry.installments>0&&entry.installments<=120&&entry.installments<=entry.total_clp);
+   if(projection.hidden){projection.replaceChildren();return;}
+   const rows=tcPurchaseRows({...entry,id});
+   projection.innerHTML=`<div class="tc-projection-heading"><strong>Proyección de Cuotas</strong><span>${rows.length} ${rows.length===1?'cuota':'cuotas'} · ${fmtM(entry.total_clp)}</span></div><ol>${rows.map((row,i)=>`<li><span class="tc-projection-number">${i+1}</span><span>${esc(fmtMesLabel(row.mes))}</span><strong>${fmtM(row.valorCuota)}</strong></li>`).join('')}</ol>`;
+ }
+ form.oninput=event=>{if(event.target===amount)tcFormatAmountInput(amount);validate();};
+ validate();
+ function setBusy(value){
+   busy=value;
+   cancel.disabled=save.disabled=value;
+   if(remove)remove.disabled=value;
+ }
  cancel.onclick=()=>dialog.close();
  dialog.oncancel=event=>{if(busy)event.preventDefault();};
  dialog.onclose=()=>dialog.remove();
+ if(remove)remove.onclick=async()=>{
+   if(busy||!confirm('¿Eliminar esta compra y todas sus cuotas?'))return;
+   setBusy(true);
+   status.textContent='Eliminando…';
+   try{
+     const {error}=await pfClient.from('credit_card_purchases').delete().eq('id',id);
+     if(error)throw error;
+     tcData=tcData.filter(row=>row.purchaseId!==id);
+     dialog.close();
+     renderTC();
+     pfToast('Compra eliminada','purchase','La proyección de cuotas se actualizó.');
+   }catch(error){status.textContent='No se pudo eliminar la compra. Reintenta.';}
+   finally{setBusy(false);}
+ };
  form.onsubmit=async event=>{
    event.preventDefault();
    if(busy)return;
-   if(!purchase){
+   if(!submitted){
      validate();
      if(!form.reportValidity())return;
-     purchase={id:crypto.randomUUID(),description:description.value.trim(),purchase_date:date.value,total_clp:Number(amount.value),
-       installments:Number(installments.value),first_due_month:firstMonth.value+'-01'};
-     for(const field of [description,date,amount,installments,firstMonth])field.disabled=true;
+     submitted=values();
+     for(const field of [description,...scheduleFields])field.disabled=true;
    }
-   busy=true;
-   cancel.disabled=save.disabled=true;
+   setBusy(true);
    status.textContent='Guardando…';
    try{
-     const {error}=await pfClient.from('credit_card_purchases').upsert(purchase,{onConflict:'id',ignoreDuplicates:true});
-     if(error)throw error;
-     const result=await pfClient.from('credit_card_purchases').select(tcPurchaseFields).eq('id',purchase.id).single();
+     if(original){
+       const {error}=await pfClient.from('credit_card_purchases').update(submitted).eq('id',id).select('id').single();
+       if(error)throw error;
+     }else{
+       const {error}=await pfClient.from('credit_card_purchases').upsert({...submitted,id},{onConflict:'id',ignoreDuplicates:true});
+       if(error)throw error;
+     }
+     const [result,latest]=await Promise.all([
+       pfClient.from('credit_card_purchases').select(tcPurchaseFields).eq('id',id).single(),
+       original?tcLoadStatuses():Promise.resolve(new Map())
+     ]);
      if(result.error||!result.data)throw Error('No se pudo verificar el guardado.');
-     tcData=tcData.filter(row=>row.purchaseId!==purchase.id).concat(tcPurchaseRows(result.data));
-     tcSearch=tcFiltroMes=tcFiltroMov='';
-     if(tcQuick==='paid')tcQuick='active';
-     portalSave('tc-month','');
-     portalSave('tc-mov','');
-     portalSave('tc-quick',tcQuick);
+     const updated=tcPurchaseRows(result.data);
+     for(const row of updated)if(latest.get(row.installmentKey))row.estado='pagado';
+     tcData=tcData.filter(row=>row.purchaseId!==id).concat(updated);
+     if(!original){
+       tcSearch=tcFiltroMes=tcFiltroMov='';
+       if(tcQuick==='paid')tcQuick='active';
+       portalSave('tc-month','');
+       portalSave('tc-mov','');
+       portalSave('tc-quick',tcQuick);
+     }
      dialog.close();
      renderTC();
-     pfToast('Compra guardada');
+     pfToast(original?'Compra actualizada':'Compra guardada','purchase','La proyección de cuotas se actualizó.');
    }catch(error){
-     status.textContent='No se pudo confirmar el guardado. Reintenta para verificar esta misma compra.';
+     status.textContent=error.code==='23514'?'No se pudo cambiar el calendario. Revisa si hay cuotas pagadas.':'No se pudo confirmar el guardado. Reintenta para verificar esta misma compra.';
      save.textContent='Reintentar';
-   }finally{
-     busy=false;
-     cancel.disabled=save.disabled=false;
-   }
+   }finally{setBusy(false);}
  };
  document.body.append(dialog);
  dialog.showModal();
@@ -1248,7 +1356,7 @@ function pfToast(message,kind='success',detail=''){
  clearTimeout(pfToastTimer);
  clearTimeout(pfToastHideTimer);
  card.dataset.kind=kind;
- card.querySelector('.pf-toast-icon').innerHTML=kind==='success'
+ card.querySelector('.pf-toast-icon').innerHTML=kind!=='error'
    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v7m0 4h.01"/></svg>';
  if(typeof card.showPopover==='function'){
@@ -1493,7 +1601,7 @@ function renderTC(){
   const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">Gastos Realizados</div><div class="loan-value" style="color:var(--text)">${fmtM(spendTotal)}</div><div class="v2-muted">${spendRows.length} compras · Promedio diario: ${fmtM(spendTotal/days)}</div></div><div class="tc-spend-select"><select aria-label="Período de gastos" onchange="tcSpendScale=this.value;tcSpendPoint='';renderTC()">${options([['30','Últimos 30 Días'],['month','Por Mes'],['year','Por Año']],tcSpendScale)}</select>${tcSpendScale==='30'?'':`<select aria-label="Fecha" onchange="tcSpendMonth=this.value;tcSpendPoint='';renderTC()">${options(tcSpendScale==='year'?[...new Set(monthKeys.map(k=>k.slice(0,4)))].map(y=>[monthKeys.find(k=>k.startsWith(y)),y]):monthKeys.map(k=>[k,k]),tcSpendMonth)}</select>`}</div></div><div style="height:260px;position:relative"><canvas id="tc-chart" role="img" aria-label="Actividad de tarjeta de crédito"></canvas></div>`;
   const controls=`<div class="tc-controls tc-explorer-controls"><div class="smart-search">${smartIcon('search')}<input id="tc-search" type="search" aria-label="Buscar movimiento" placeholder="Buscar movimiento…" value="${esc(tcSearch)}" oninput="tcSearchChange(this.value)"></div><div class="tc-control-row"><select aria-label="Estado" onchange="tcPreference('quick',this.value)">${options([['active','Activos'],['last','Última Cuota'],['paid','Pagados'],['all','Todos']],tcQuick)}</select><select aria-label="Ordenar" onchange="tcPreference('sort',this.value)">${options([['date','Más Recientes'],['amount','Monto Pendiente'],['remaining','Cuotas Restantes']],tcSort)}</select>${filtrosHTML}</div><button class="v2-link" onclick="tcSearch='';tcQuick='active';portalSave('tc-quick','active');clearTcFiltros()" aria-label="Limpiar Filtros" title="Limpiar Filtros">↺</button></div>`;
   document.getElementById('page-content').innerHTML=`
-<header class="v2-head"><div><h1>Tarjeta de Crédito</h1></div><button type="button" class="pf-move-primary" onclick="tcPurchaseOpen()">+ Nueva compra</button></header>
+<header class="v2-head"><div><h1>Tarjeta de Crédito</h1></div><button type="button" class="pf-move-primary" onclick="tcPurchaseOpen()">+ Nueva Compra</button></header>
 <section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Total de Cuotas Pendientes</div><div class="v2-value">${fmtM(deudaTotal)} <span class="mw-currency">CLP</span></div><div class="v2-muted">${todosMovsPend.length} compras activas</div></div><div class="mw-metrics"><div class="mw-metric"><div class="mw-label">Primer Período · ${globalPeriods.length?esc(fmtMesLabel(globalPeriods[0][0])):'—'}</div><strong>${globalPeriods.length?fmtM(globalPeriods[0][1]):'—'}</strong></div><div class="mw-metric"><div class="mw-label">Último Período</div><strong>${globalPeriods.length?esc(fmtMesLabel(globalPeriods.at(-1)[0])):'—'}</strong></div><div class="mw-metric"><div class="mw-label">Compras del Mes Actual</div><strong>${fmtM(monthTotal)}</strong></div><div class="mw-metric"><div class="mw-label">En Última Cuota</div><button class="v2-link" style="color:var(--green)" onclick="tcSearch='';tcFiltroMes='';tcFiltroMov='';tcPreference('quick','last');document.getElementById('tc-explorer').scrollIntoView({behavior:'smooth'})">${globalLast.length}/${todosMovsPend.length}</button></div></div></section>
 ${tcData.length?'':debugBox}
 <div class="tc-overview-grid">
@@ -1937,7 +2045,7 @@ function tcMovementList(items){
      return `<li class="tc-quota${paid?' is-paid':''}${isCurrent?' is-current':''}" title="${esc(label)}" aria-label="${esc(label)}">${index+1}${paid?'<span class="tc-quota-check" aria-hidden="true">✓</span>':''}</li>`;
    }).join('');
    return `<details class="tc-movement"><summary><div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))}</small></div><div class="tc-movement-count">${move.pagadas}/${total} pagadas</div><div class="tc-movement-amount"><strong>${fmtM(move.pendientesMonto)}</strong><small>Pendiente</small></div><span class="tc-movement-chevron" aria-hidden="true">›</span></summary>
-   <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong><span>Total de la compra · ${fmtM(move.total)}</span></div><ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>
+   <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong><span>Total de la compra · ${fmtM(move.total)}</span>${move.purchaseId?`<button type="button" data-purchase-id="${esc(move.purchaseId)}" onclick="tcPurchaseEdit(this)">Editar compra</button>`:''}</div><ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>
    <div class="tc-quota-legend"><span><i class="tc-quota is-paid" aria-hidden="true">✓</i>Pagada</span><span><i class="tc-quota"></i>Pendiente</span><span><i class="tc-quota is-current"></i>Mes actual</span></div></div></details>`;
  }).join('')+'</div>';
 }
