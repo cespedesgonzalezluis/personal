@@ -1027,22 +1027,33 @@ async function pfMonthlyLoad(){
  if(!Array.isArray(saved)||saved.length!==movements.length||saved.some((r,i)=>['detalle','tipo','mes','monto','sinMonto'].some(k=>r[k]!==movements[i][k])))throw Error('Mensual: copia no coincide con la fuente');
  return saved;
 }
-async function loadData(){
-  try{
-    Object.keys(TIPO_COLOR_POOL).forEach(k=>delete TIPO_COLOR_POOL[k]);
-    const[monthlyMovements,rowsTC,rowsCred,rowsMama,rowsNewMama,rowsPend]=await Promise.all([
-      pfMonthlyLoad(),fetchSheet('Tarjeta Credito'),fetchSheet('Creditos'),
-      fetchSheet('Ahorro Mama'),fetchSheet('Mama'),fetchSheet('Pendientes')
-    ]);
-    rawData=monthlyMovements;
-
-    tcData=rowsTC.map(r=>{
+async function pfCreditCardLoad(){
+ if(!pfUser)throw Error('Sesión requerida');
+ const read=async()=>{const {data,error}=await pfClient.from('credit_card_snapshot').select('movements').eq('user_id',pfUser.id).maybeSingle();if(error)throw error;return data;};
+ const existing=await read();if(existing)return existing.movements;
+ const rowsTC=await fetchSheet('Tarjeta Credito');
+     const parsed=rowsTC.map(r=>{
       const total=parseMonto(r.c[2]?.v),cuotas=Number(r.c[3]?.v)||0;
       const rawValor=parseMonto(r.c[6]?.v);
       return{movimiento:String(r.c[0]?.v||''),fecha:String(r.c[1]?.v||''),total,cuotas,
         mes:parseMesCell(r.c[5]),valorCuota:rawValor>0?rawValor:(total>0&&cuotas>0?total/cuotas:0),
         estado:String(r.c[7]?.v||'').toLowerCase().trim()};
     }).filter(r=>r.movimiento&&r.mes);
+ if(!parsed.length||parsed.some(r=>![r.total,r.cuotas,r.valorCuota].every(Number.isFinite)))throw Error('Migración Tarjeta de Crédito: datos inválidos o vacíos');
+ const {error}=await pfClient.from('credit_card_snapshot').upsert({user_id:pfUser.id,movements:parsed},{onConflict:'user_id',ignoreDuplicates:true});if(error)throw error;
+ const saved=await read();if(!saved||saved.movements.length!==parsed.length||parsed.some((r,i)=>Object.keys(r).some(k=>saved.movements[i][k]!==r[k])))throw Error('Migración Tarjeta de Crédito no verificada');
+ return saved.movements;
+}
+async function loadData(){
+  try{
+    Object.keys(TIPO_COLOR_POOL).forEach(k=>delete TIPO_COLOR_POOL[k]);
+    const[monthlyMovements,rowsTC,rowsCred,rowsMama,rowsNewMama,rowsPend]=await Promise.all([
+      pfMonthlyLoad(),pfCreditCardLoad(),fetchSheet('Creditos'),
+      fetchSheet('Ahorro Mama'),fetchSheet('Mama'),fetchSheet('Pendientes')
+    ]);
+    rawData=monthlyMovements;
+
+    tcData=rowsTC;
 
     credData=rowsCred.map(r=>({
       detalle:String(r.c[0]?.v||''),fecha:String(r.c[1]?.v||''),cuotas:Number(r.c[2]?.v)||0,
