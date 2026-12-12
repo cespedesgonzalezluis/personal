@@ -24,8 +24,8 @@
   --surface-nested: #eeedf6;
   --surface-raised: var(--card);
   --border: #dedde8;
-  --text: #211b39;
-  --muted: var(--brand-gray);
+  --text: var(--brand-indigo);
+  --muted: #554780;
   --accent: var(--brand-indigo);
   --navy: var(--accent);
   --on-accent: var(--brand-white);
@@ -49,7 +49,7 @@
 html[data-theme=dark] {
   color-scheme: dark;
   --bg: #141121; --card: #1e1a31; --surface-nested: #2b2541; --surface-raised: #332b4b;
-  --border: #47405a; --text: #f5f2ff; --muted: #c4bed2;
+  --border: #47405a; --text: #eee8ff; --muted: #cdc1ef;
   --accent: #c3b4ff; --on-accent: #21105e;
   --green: #a0dd9e; --red: #ff9ab1;
   --chart-silver: #a997e9; --chart-muted: #aaa6b5;
@@ -361,13 +361,13 @@ html.pf-authenticated #pf-login { display: none; }
 .tc-movement-chevron { text-align:center; font-size:20px; color:var(--muted); }
 .tc-movement[open] .tc-movement-chevron { transform:rotate(90deg); }
 .tc-movement-detail {
- --quota-panel:#f5f6fa; --quota-border:#dedde8; --quota-bg:#e6e6ec; --quota-ink:#4d4d4d;
+ --quota-panel:#f5f6fa; --quota-border:#dedde8; --quota-bg:#e6e6ec; --quota-ink:var(--text);
  --quota-paid:#2e7d32; --quota-paid-ink:#fff; --quota-current:#1b0088;
  background:var(--quota-panel); border:1px solid var(--quota-border); border-radius:12px;
  padding:12px; margin:0 4px 10px; min-width:0;
 }
 html[data-theme=dark] .tc-movement-detail {
- --quota-panel:#252137; --quota-border:#47405a; --quota-bg:#383348; --quota-ink:#e9e5f0;
+ --quota-panel:#252137; --quota-border:#47405a; --quota-bg:#383348; --quota-ink:var(--text);
  --quota-paid:#a0dd9e; --quota-paid-ink:#173218; --quota-current:#c3b4ff;
 }
 .tc-movement-detail-head,.tc-quota-legend,.tc-quota-legend span { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
@@ -1371,7 +1371,7 @@ function renderDetalle(prevMes){
   const prevRows=prevMes?rawData.filter(r=>r.mes===prevMes):[];
   document.getElementById('tbody-detalle').innerHTML=rows.map(row=>{
     const prv=prevRows.find(p=>p.detalle===row.detalle);
-    let badge='<span style="color:#797786;font-size:13px;font-weight:700">—</span>';
+    let badge='<span style="color:var(--muted);font-size:13px;font-weight:700">—</span>';
     if(prv?.monto>0){
       const d=row.monto-prv.monto;
       if(Math.abs(d)<1) badge=`<span class="badge badge-gray" style="font-size:11px;padding:2px 8px">≈ igual</span>`;
@@ -1379,7 +1379,7 @@ function renderDetalle(prevMes){
     }
     const tipoColor=getTypeColor(row.tipo,TIPO_COLOR_POOL);
     return`<tr><td style="font-size:13px;font-weight:800;white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:4px;color:${tipoColor}"><span style="width:7px;height:7px;border-radius:2px;background:${tipoColor};flex-shrink:0;display:inline-block"></span>${esc(capFirst(row.tipo))}</span></td><td style="font-size:13px">${esc(row.detalle)}</td><td style="text-align:center">${badge}</td><td style="font-size:13px">${fmtM(row.monto)}</td></tr>`;
-  }).join('')||`<tr><td colspan="4" style="color:#797786;font-size:12px;padding:20px 0">Sin registros</td></tr>`;
+  }).join('')||`<tr><td colspan="4" style="color:var(--muted);font-size:12px;padding:20px 0">Sin registros</td></tr>`;
 }
 
 function renderDist(){
