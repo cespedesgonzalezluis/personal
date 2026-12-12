@@ -14,6 +14,7 @@
   color-scheme: light;
   --brand-indigo: #1b0088;
   --brand-green: #2e7d32;
+  --brand-turquoise: #00b5ad;
   --brand-coral: #b20f3b;
   --brand-gray: #4d4d4d;
   --brand-paper: #f5f6fa;
@@ -398,6 +399,26 @@ html[data-theme=dark] .tc-movement-detail {
 .tc-analysis-tabs button[aria-pressed=true],.period-btn.active { box-shadow:0 2px 6px #211b3910; }
 .pf-move-primary:hover:not(:disabled) { filter:brightness(1.12); }
 .home-utility-summary > small { color:var(--accent); font-weight:700; }
+
+/* Rounded, consistently padded choices with an explicit selected state. */
+.tc-analysis-tabs,.period-toggle {
+  width:fit-content; max-width:100%; padding:4px; gap:3px;
+  border:1px solid var(--border); border-radius:24px; background:var(--surface-nested);
+}
+.tc-analysis-tabs button,.period-toggle .period-btn {
+  min-height:36px; padding:6px 14px; border:1px solid transparent;
+  border-radius:20px; font-weight:650; line-height:1.2; white-space:nowrap;
+}
+.tc-analysis-tabs button[aria-pressed=true],.period-toggle .period-btn.active {
+  color:var(--on-accent); background:var(--accent); border-color:var(--accent); box-shadow:none;
+}
+.prism-activity { width:100%; }
+.prism-activity .ti-toolbar { justify-content:space-between; }
+.prism-activity .ti-mini i,.ti-tc .ti-mini i { background:var(--brand-turquoise); }
+@media(max-width:580px) {
+  .tc-analysis-tabs button,.period-toggle .period-btn { min-height:44px; padding-inline:10px; }
+}
+
 </style>
 </head>
 <body><div id="pf-login"><div class="pf-login-card"><div class="pf-login-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M6 14l4-4 4 2 4-6m-4 0h4v4"/></svg></div><h1>Personal Finance</h1><p>Inicia sesión para acceder a tu espacio financiero privado.</p><button id="pf-google" disabled onclick="pfLogin()">Continuar con Google</button><p id="pf-auth-status" role="status">Verificando sesión…</p></div></div>
@@ -632,7 +653,7 @@ const UI = {
 
   // Toggle de período
   periodToggle: (active,items,scope='') =>
-    `<div class="period-toggle"${scope?` data-scope="${scope}"`:''}>${items.map(it=>`<button class="period-btn${active===it.val?' active':''}" onclick="${it.fn}">${it.label}</button>`).join('')}</div>`,
+    `<div class="period-toggle"${scope?` data-scope="${scope}"`:''}>${items.map(it=>`<button class="period-btn${active===it.val?' active':''}" aria-pressed="${active===it.val}" onclick="${it.fn}">${it.label}</button>`).join('')}</div>`,
 
   // Barra de distribución estándar — segs: [{label,color,amt}], total para %, clickFn opcional
   distBar: (segs, total, clickFn='') => {
@@ -1071,8 +1092,10 @@ function setDetCat(cat){detCatFiltro=cat;renderDetalle(prevMesGlobal);renderDist
 function setDistFiltro(key){detCatFiltro=detCatFiltro===key?'':key;renderDetalle(prevMesGlobal);renderDist();}
 function setEvoRange(n,btn){
   evoRange=n;
-  document.querySelectorAll('[data-scope="evo"] .period-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
+  document.querySelectorAll('[data-scope="evo"] .period-btn').forEach(b=>{
+    b.classList.toggle('active',b===btn);
+    b.setAttribute('aria-pressed',String(b===btn));
+  });
   renderEvoChart();
 }
 let monthlyMode=portalRead('monthly-mode')||'general',monthlyView='cards';
@@ -1472,7 +1495,10 @@ function calcAhorroMamaSaldos(){
 }
 function setAhorroMamaRange(n,btn){
   mamaEvoRange=n;
-  document.querySelectorAll('[data-scope="ahorroMama"] .period-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('[data-scope="ahorroMama"] .period-btn').forEach(b=>{
+    b.classList.toggle('active',b===btn);
+    b.setAttribute('aria-pressed',String(b===btn));
+  });
   btn.classList.add('active');
   renderAhorroMamaChart(calcAhorroMamaSaldos());
 }
@@ -1551,7 +1577,10 @@ function calcMamaTransSaldos(){
 }
 function setNewMamaRange(n,btn){
   newMamaEvoRange=n;
-  document.querySelectorAll('[data-scope="newMama"] .period-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('[data-scope="newMama"] .period-btn').forEach(b=>{
+    b.classList.toggle('active',b===btn);
+    b.setAttribute('aria-pressed',String(b===btn));
+  });
   btn.classList.add('active');
   renderNewMamaChart(calcMamaTransSaldos());
 }
@@ -1914,35 +1943,24 @@ function renderOverview(){
  const available=get('santander','monto'),budget=v2Budget();
  const tc=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
  const cr=credData.filter(r=>r.estado!=='pagado');
- const creditGroups=new Map();
- for(const row of credData){if(!creditGroups.has(row.detalle))creditGroups.set(row.detalle,{cuotas:row.cuotas,valor:row.valorCuota,pend:0});const c=creditGroups.get(row.detalle);if(row.estado!=='pagado')c.pend++;if(row.valorCuota>0)c.valor=row.valorCuota;}
- const creditEstimate=[...creditGroups.values()].filter(c=>c.cuotas>0).reduce((a,c)=>a+c.valor*c.pend,0);
- const pe=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&r.cuotas>0);
  const sum=(a,k)=>a.reduce((n,r)=>n+(Number(r[k])||0),0);
  const money=n=>fmtM(n);
  const future=[...new Set([...tc,...cr].map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
  const hist=months.slice(0,Math.max(0,months.indexOf(selMonth)+1));
  const history=overviewMode==='history', periods=overviewRange===0?(history?hist:future):(history?hist.slice(-6):future.slice(0,6));
- const green=getComputedStyle(document.documentElement).getPropertyValue('--green').trim()||silverColor('--green');
- const specs=history?[['Ingresos',silverColor('--green'),periods.map(m=>sumsFor(m).ing)],['Gastos',silverColor('--red'),periods.map(m=>sumsFor(m).gasto)],['Tarjeta de Crédito',silverColor('--chart-silver'),periods.map(m=>sumsFor(m).tc)]]:[['Tarjeta de Crédito',silverColor('--chart-silver'),periods.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota'))],['Créditos',silverColor('--accent'),periods.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota'))]];
+ const specs=history?[['Ingresos',silverColor('--green'),periods.map(m=>sumsFor(m).ing)],['Gastos',silverColor('--red'),periods.map(m=>sumsFor(m).gasto)],['Tarjeta de Crédito',silverColor('--brand-turquoise'),periods.map(m=>sumsFor(m).tc)]]:[['Tarjeta de Crédito',silverColor('--brand-turquoise'),periods.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota'))],['Créditos',silverColor('--accent'),periods.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota'))]];
  const amount=v=>v2Private?'••••••':(v<0?'−':'')+money(Math.abs(v));
  const net=s.ing-s.gasto,pct=s.ing>0?s.gasto/s.ing*100:null,first=future.find(m=>tc.some(r=>r.mes===m));
  const delta=available!=null&&budget.diasRest>1?budget.diario/(budget.diasRest-1):null;
  const ringColor=pct===null?silverColor('--chart-muted'):pct<=50?silverColor('--green'):pct<=85?silverColor('--accent'):silverColor('--red');
  const tcMonths=future.filter(m=>tc.some(r=>r.mes===m)).slice(0,12),tcValues=tcMonths.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota')),tcMax=Math.max(1,...tcValues);
- const glyph={mensual:'▥',tc:'▤',creditos:'▦',mama:'♡',ahorroMama:'◎',pendientes:'≡'};
- const links=[['Mensual','mensual',silverColor('--chart-silver')],['Tarjeta de Crédito','tc',oceanAccent()],['Créditos','creditos','#6350a3'],['Mamá','mama','#6350a3'],['Ahorro Mamá','ahorroMama',silverColor('--green')],['Pendientes','pendientes','#797786']];
- const commitments=[['Tarjeta de Crédito',sum(tc,'valorCuota'),'tc','Cuotas Pendientes',oceanAccent()],['Créditos',creditEstimate,'creditos','Cuotas Restantes','#6350a3'],['Pendientes',sum(pe,'monto'),'pendientes','Por Responsable',silverColor('--chart-silver')]];
  let selected=history?periods.length-1:0;
  const activity=j=>periods[j]?'<div class="v2-muted">'+esc(fmtMesLabel(periods[j]))+'</div><div class="ti-metrics">'+specs.map(([l,c,v])=>'<div><small><i style="background:'+c+'"></i>'+l+'</small><strong>'+amount(v[j])+'</strong></div>').join('')+'</div>':'<div class="v2-muted">Sin períodos registrados</div>';
  document.getElementById('page-content').innerHTML=`<div id="v2-overview" class="ti-home">
  <header class="v2-head"><div><h1>Resumen</h1><div class="v2-muted">${selMonth?esc(fmtMesLabel(selMonth)):'Sin período registrado'}</div></div><div class="v2-controls">${v2PeriodPicker()}<button class="ti-eye" aria-label="${v2Private?'Mostrar montos':'Ocultar montos'}" title="${v2Private?'Mostrar montos':'Ocultar montos'}" aria-pressed="${v2Private}" onclick="v2Privacy()">${smartIcon(v2Private?'off':'eye')}</button></div></header>
  <section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Disponible Registrado</div><div class="v2-value">${available==null?'Sin datos':amount(parseMonto(available))+' <span class="mw-currency">CLP</span>'}</div><div class="v2-muted">Santander</div></div><div class="mw-metrics"><div class="mw-metric"><div class="mw-label">Presupuesto Diario</div><strong>${available!=null&&budget.diasRest!=null?amount(budget.diario):'—'}</strong>${delta!==null&&!v2Private?'<div class="home-wallet-delta"><b>+'+money(delta)+'</b> <small>Mañana</small></div>':''}</div><div class="mw-metric"><div class="mw-label">Días Restantes</div><strong>${budget.diasRest??'—'}</strong></div><div class="mw-metric"><div class="mw-label">Fin del Período</div><strong>${esc(budget.finLabel||'—')}</strong></div><div class="mw-metric"><div class="mw-label">Presupuesto Mañana</div><strong>${available!=null&&budget.diasRest!=null?amount(budget.diarioManana):'—'}</strong></div></div></section>
  <div class="ti-bento"><button class="ti-widget ti-result" onclick="v2Go('mensual')"><small>RESULTADO MENSUAL <span>↗</span></small><strong class="ti-result-value" style="color:${net<0?'var(--red)':net>0?'var(--green)':'var(--text)'}">${!v2Private&&net>0?'+':''}${amount(net)}</strong><div class="ti-result-body"><div class="ti-ring" style="--ring-color:${v2Private?silverColor('--chart-silver'):ringColor};--progress:${v2Private?0:Math.min(100,Math.max(0,pct||0))}%"><div><strong style="color:${v2Private?'var(--text)':ringColor}">${v2Private?'•••':pct===null?'—':Math.round(pct)+'%'}</strong><small>Gastos / Ingresos</small></div></div><div class="ti-metrics"><div><small>Ingresos</small><strong>${amount(s.ing)}</strong></div><div><small>Gastos</small><strong>${amount(s.gasto)}</strong></div></div></div></button><button class="ti-widget ti-tc" onclick="v2Go('tc')"><small>Tarjeta de Crédito <span>↗</span></small><div class="ti-tc-grid"><div><strong>${amount(s.tc)}</strong></div><div><small>Próximas Cuotas</small><strong>${first?amount(sum(tc.filter(r=>r.mes===first),'valorCuota')):'—'}</strong><small>${first?esc(fmtMesLabel(first)):'Sin cuotas registradas'}</small></div></div>${!v2Private&&tcValues.length?'<div class="ti-mini" style="--mini-count:'+tcValues.length+'">'+tcValues.map((v,j)=>'<div class="ti-mini-col"><span class="ti-mini-value" title="'+esc(money(v))+'">'+esc(fmtM(v,true))+'</span><i title="'+esc(fmtMesLabel(tcMonths[j]))+' · '+money(v)+'" style="height:'+Math.max(3,v/tcMax*100)+'%"></i></div>').join('')+'</div><small>Proyección de Cuotas Pendientes</small>':''}</button></div>
- <div class="workspace">
- <section class="ti-panel prism-activity"><h2>Actividad Financiera</h2><div class="ti-toolbar"><div class="tc-analysis-tabs"><button aria-pressed="${history}" onclick="overviewPref('mode','history')">Evolución</button><button aria-pressed="${!history}" onclick="overviewPref('mode','future')">Próximas Cuotas</button></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div id="ti-activity">${activity(selected)}</div>${v2Private?'<div class="ti-hidden">Gráfico oculto por privacidad visual</div>':'<div class="ti-chart-scroll"><div style="height:265px;min-width:'+Math.max(320,periods.length*(history?112:90))+'px"><canvas id="ti-chart" role="img" aria-label="Actividad financiera por período"></canvas></div></div>'}<div class="ti-months">${periods.map((m,j)=>`<button data-month="${j}" aria-pressed="${j===selected}">${esc(fmtMesCorto(m))}</button>`).join('')}</div></section>
- <section class="ti-panel prism-commitments"><h2>Compromisos</h2>${commitments.map(([l,v,k,d,c])=>`<button class="ti-row" onclick="v2Go('${k}')"><span class="ti-icon" style="color:${c}">${glyph[k]}</span><span class="ti-row-label"><strong>${l}</strong><small>${d}</small></span><strong>${amount(v)}</strong><span class="ti-chevron">›</span></button>`).join('')}</section>
- </div>
+ <section class="ti-panel prism-activity"><h2>Actividad Financiera</h2><div class="ti-toolbar"><div class="tc-analysis-tabs"><button aria-pressed="${history}" onclick="overviewPref('mode','history')">Evolución</button><button aria-pressed="${!history}" onclick="overviewPref('mode','future')">Próximas Cuotas</button></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div id="ti-activity">${activity(selected)}</div>${v2Private?'<div class="ti-hidden">Gráfico oculto por privacidad visual</div>':'<div class="ti-chart-scroll"><div style="height:clamp(265px,30vw,350px);min-width:'+Math.max(320,periods.length*(history?112:90))+'px"><canvas id="ti-chart" role="img" aria-label="Actividad financiera por período"></canvas></div></div>'}<div class="ti-months">${periods.map((m,j)=>`<button data-month="${j}" aria-pressed="${j===selected}">${esc(fmtMesCorto(m))}</button>`).join('')}</div></section>
  <div class="ut-grid utility-cards home-utility-cards">${renderIpcCard(amount)}${renderLatamCard()}</div>
  </div>`;
  const select=j=>{if(!periods[j])return;selected=j;document.getElementById('ti-activity').innerHTML=activity(j);document.querySelectorAll('.ti-months button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.month)===j)))};
