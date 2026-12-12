@@ -1770,11 +1770,14 @@ function tcMovementList(items){
  return '<div class="tc-movement-list">'+items.map(move=>{
    const rows=move.installments.slice().sort((a,b)=>monthKey(a.mes)-monthKey(b.mes));
    const total=Math.max(move.cuotas,rows.length);
+   // Older snapshots can contain only the remaining installments.
+   const recordedPaid=rows.filter(row=>row.estado==='pagado').length;
+   const priorPaid=move.purchaseId?0:Math.min(total-rows.length,Math.max(0,move.pagadas-recordedPaid));
    const tiles=Array.from({length:total},(_,index)=>{
-     const row=rows[index];
-     const paid=row?.estado==='pagado';
+     const row=rows[index-priorPaid];
+     const paid=index<priorPaid||row?.estado==='pagado';
      const isCurrent=row?.mes===current;
-     const state=paid?'Pagada':row&&ESTADO_PENDIENTE.has(row.estado)?'Pendiente':'Sin estado registrado';
+     const state=paid?(row?'Pagada':'Pagada según historial'):row&&ESTADO_PENDIENTE.has(row.estado)?'Pendiente':'Sin estado registrado';
      const label=['Cuota '+(index+1),row?fmtMesLabel(row.mes):'',state,row?fmtM(row.valorCuota):'',isCurrent?'Mes actual':''].filter(Boolean).join(' · ');
      return `<li class="tc-quota${paid?' is-paid':''}${isCurrent?' is-current':''}" title="${esc(label)}" aria-label="${esc(label)}">${index+1}${paid?'<span class="tc-quota-check" aria-hidden="true">✓</span>':''}</li>`;
    }).join('');
