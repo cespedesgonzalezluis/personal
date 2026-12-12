@@ -323,16 +323,31 @@ html.pf-authenticated #pf-login { display: none; }
 .tc-movement-amount { text-align:right; }
 .tc-movement-chevron { text-align:center; font-size:20px; color:var(--muted); }
 .tc-movement[open] .tc-movement-chevron { transform:rotate(90deg); }
-.tc-movement-detail { background:var(--surface-nested); border-radius:12px; padding:13px; margin:0 6px 10px; }
+.tc-movement-detail {
+ --quota-panel:#f6f7f9; --quota-border:#d9dde4; --quota-bg:#e4e7ec; --quota-ink:#414955;
+ --quota-paid:#176344; --quota-paid-ink:#fff; --quota-current:#146c87;
+ background:var(--quota-panel); border:1px solid var(--quota-border); border-radius:12px;
+ padding:12px; margin:0 4px 10px; min-width:0;
+}
+html[data-theme=dark] .tc-movement-detail {
+ --quota-panel:#202328; --quota-border:#424955; --quota-bg:#373d46; --quota-ink:#e2e6ec;
+ --quota-paid:#a0e4bf; --quota-paid-ink:#153b29; --quota-current:#79d6ef;
+}
 .tc-movement-detail-head,.tc-quota-legend,.tc-quota-legend span { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 .tc-movement-detail-head { justify-content:space-between; }
 .tc-movement-detail-head span,.tc-quota-legend { color:var(--muted); font-size:12px; }
-.tc-quota-list { display:flex; flex-wrap:wrap; gap:7px; list-style:none; margin:10px 0; padding:0; }
-.tc-quota { display:inline-grid; place-items:center; width:32px; height:32px; border:1px solid var(--border); border-radius:7px; background:var(--card); color:var(--muted); font-size:12px; font-weight:650; }
-.tc-quota.is-paid { background:color-mix(in srgb,var(--green) 17%,var(--card)); color:var(--green); }
-.tc-quota.is-current { border:2px solid var(--accent); }
-.tc-quota-legend { gap:13px; }
-.tc-quota-legend .tc-quota { width:13px; height:13px; border-radius:3px; }
+.tc-quota-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(36px,1fr)); gap:7px; list-style:none; margin:11px 0; padding:0; }
+.tc-quota {
+ position:relative; display:inline-grid; place-items:center; width:36px; height:36px;
+ border:1px solid var(--quota-border); border-radius:7px; background:var(--quota-bg);
+ color:var(--quota-ink); font-size:12px; font-weight:700; line-height:1;
+}
+.tc-quota.is-paid { background:var(--quota-paid); border-color:var(--quota-paid); color:var(--quota-paid-ink); }
+.tc-quota-check { position:absolute; right:2px; top:1px; font-size:9px; }
+.tc-quota.is-current { outline:2px solid var(--quota-current); outline-offset:1px; }
+.tc-quota-legend { gap:8px 14px; }
+.tc-quota-legend .tc-quota { width:14px; height:14px; border-radius:3px; font-size:10px; }
+.tc-movement-amount { overflow-wrap:anywhere; }
 @media(max-width:580px) {
  .tc-movement > summary { grid-template-columns:minmax(0,1fr) auto 12px; gap:2px 8px; }
  .tc-movement-count { grid-column:1; grid-row:2; }
@@ -1705,11 +1720,11 @@ function tcMovementList(items){
      const isCurrent=row?.mes===current;
      const state=paid?'Pagada':row&&ESTADO_PENDIENTE.has(row.estado)?'Pendiente':'Sin estado registrado';
      const label=['Cuota '+(index+1),row?fmtMesLabel(row.mes):'',state,row?fmtM(row.valorCuota):'',isCurrent?'Mes actual':''].filter(Boolean).join(' · ');
-     return `<li class="tc-quota${paid?' is-paid':''}${isCurrent?' is-current':''}" title="${esc(label)}" aria-label="${esc(label)}">${index+1}</li>`;
+     return `<li class="tc-quota${paid?' is-paid':''}${isCurrent?' is-current':''}" title="${esc(label)}" aria-label="${esc(label)}">${index+1}${paid?'<span class="tc-quota-check" aria-hidden="true">✓</span>':''}</li>`;
    }).join('');
    return `<details class="tc-movement"><summary><div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))}</small></div><div class="tc-movement-count">${move.pagadas}/${total} pagadas</div><div class="tc-movement-amount"><strong>${fmtM(move.pendientesMonto)}</strong><small>Pendiente</small></div><span class="tc-movement-chevron" aria-hidden="true">›</span></summary>
    <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong><span>Total de la compra · ${fmtM(move.total)}</span></div><ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>
-   <div class="tc-quota-legend"><span><i class="tc-quota is-paid"></i>Pagada</span><span><i class="tc-quota"></i>Pendiente</span><span><i class="tc-quota is-current"></i>Mes actual</span></div></div></details>`;
+   <div class="tc-quota-legend"><span><i class="tc-quota is-paid" aria-hidden="true">✓</i>Pagada</span><span><i class="tc-quota"></i>Pendiente</span><span><i class="tc-quota is-current"></i>Mes actual</span></div></div></details>`;
  }).join('')+'</div>';
 }
 function commitmentCards(items,isTC){
