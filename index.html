@@ -628,7 +628,7 @@ html[data-theme=dark] .x-stat.pos { background:#1a2f27; border-color:#25483a; } 
 .x-ring { flex:0 0 auto; margin-left:auto; width:68px; aspect-ratio:1; border-radius:50%; padding:8px; background:conic-gradient(#7a4cf0 var(--p,0%), var(--surface-nested) 0); }
 .x-ring > div { width:100%; height:100%; border-radius:50%; background:var(--card); }
 .x-row2 { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:var(--gap); align-items:stretch; }
-.x-row3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-items:stretch; }
+.x-row3 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); align-items:stretch; }
 .x-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
 .x-head h2 { font-size:18px; }
 .x-head a, .x-more { border:0; background:transparent; min-height:0; padding:0; color:var(--accent); font-weight:600; font-size:13px; cursor:pointer; }
@@ -1160,7 +1160,21 @@ dialog.pf-confirm::backdrop{background:rgba(21,26,60,.5);backdrop-filter:blur(4p
 .pf-settings .pf-field .pf-field-hint{display:block;margin-top:6px;font-size:11.5px;line-height:1.35}
 @media(max-width:560px){.pf-settings section[data-c] .pf-field label,.pf-settings section.pf-ipc label{font-size:12px}.pf-settings section[data-c] .pf-field input,.pf-settings section.pf-ipc input{padding-left:10px;padding-right:8px;font-size:14px}.pf-settings .pf-date{padding-right:6px}.pf-settings .pf-billing-actions button{font-size:13px}}
 </style>
-</head>
+<style>
+#v2-overview .salary-note{color:var(--muted);font-size:13px}
+.daily-focus{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px;margin:0 0 16px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:14px;font-size:14px;font-weight:600}
+.daily-focus strong{display:block;font-size:clamp(25px,2.2vw,32px);letter-spacing:-.035em;color:var(--accent)}
+.daily-focus>div+div{font-size:13px;font-weight:500;line-height:1.5;color:var(--muted);text-align:right}
+#v2-overview .ut-card{gap:11px;padding:17px 20px;min-height:0}
+#v2-overview .ut-heading small,#v2-overview .ut-compare .ut-track{display:none}
+#v2-overview .ut-big{font-size:24px}
+#v2-overview .ut-compare,#v2-overview .ut-mile-grid{gap:7px 14px}
+#v2-overview .ut-metric{padding:0;background:none;border:0;box-shadow:none}
+#v2-overview .ut-footer{padding-top:9px}
+#v2-overview .ut-cmp-head strong,#v2-overview .ut-footer strong{font-size:15px}
+#v2-overview .ut-mile-track{height:6px}
+#v2-overview .home-utility-summary{gap:3px}
+</style></head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
 <main class="pf-l-wrap">
@@ -3167,14 +3181,13 @@ function renderOverview(){
  hideTooltip();destroyChart('overview');destroyChart('overviewFuture');
  const s=sumsFor(selMonth), get=(t,m)=>otrosData['_get']?otrosData['_get'](t,m):null;
  const available=get('santander','monto'),budget=v2Budget();
- const tc=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
  const cr=credData.filter(r=>r.estado!=='pagado');
- const sum=(a,k)=>a.reduce((n,r)=>n+(Number(r[k])||0),0);
  const amount=v=>(v<0?'−':'')+fmtM(Math.abs(v));
- const net=s.ing-s.gasto, savePct=s.ing>0?Math.round(net/s.ing*100):0;
- const nextOf=rows=>[...new Set(rows.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b))[0];
- const tcMes=nextOf(tc), crMes=nextOf(cr);
- const tcNext=tcMes?sum(tc.filter(r=>r.mes===tcMes),'valorCuota'):0, crNext=crMes?sum(cr.filter(r=>r.mes===crMes),'valorCuota'):0;
+ const net=s.ing-s.gasto;
+ const entries=rawData.filter(r=>r.mes===selMonth);
+ const salary=Math.max(0,...entries.filter(r=>r.tipo==='ingreso'&&/sueldo|salario|remuneraci[oó]n/i.test(r.detalle)).map(r=>Number(r.monto)||0));
+ const saved=entries.filter(r=>r.tipo==='ahorro').reduce((n,r)=>n+(Number(r.monto)||0),0);
+ const share=value=>salary>0?(value*100/salary).toLocaleString('es-CL',{maximumFractionDigits:1})+'%':'—';
  const hist=months.slice(0,Math.max(0,months.indexOf(selMonth)+1));
  const periods=overviewRange===0?hist:hist.slice(-6);
  const ico=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -3183,7 +3196,9 @@ function renderOverview(){
  const top=segs.slice(0,4), resto=segs.slice(4).reduce((n,x)=>n+x.amt,0);
  const cats=top.map(x=>({label:x.label,color:x.color,amt:x.amt}));
  if(resto>0)cats.push({label:'Otras',color:silverColor('--chart-muted'),amt:resto});
- let acc=0;const stops=cats.map(c=>{const from=acc;acc+=totalG?c.amt/totalG*100:0;return c.color+' '+from+'% '+acc+'%'}).join(',');
+ const showRing=salary>0&&totalG<=salary;
+ let acc=0;
+ const stops=showRing?cats.map(c=>{const from=acc;acc+=c.amt/salary*100;return c.color+' '+from+'% '+acc+'%'}).concat('var(--border) '+acc+'% 100%').join(','):'';
  // Presupuesto del mes: gastos vs ingresos del período
  const usePct=s.ing>0?Math.min(100,Math.round(s.gasto/s.ing*100)):0;
  const daily=available!=null&&budget.diasRest!=null?amount(budget.diario):null;
@@ -3199,20 +3214,19 @@ function renderOverview(){
    <div class="x-stat pos"><span class="x-ico">${ico('<path d="M12 5v14M6 13l6 6 6-6"/>')}</span><div><span class="x-name">Ingresos</span><strong>${amount(s.ing)}</strong></div></div>
    <div class="x-stat neg"><span class="x-ico">${ico('<path d="M12 19V5M6 11l6-6 6 6"/>')}</span><div><span class="x-name">Gastos</span><strong>${amount(s.gasto)}</strong></div></div>
    <div class="x-stat bal"><span class="x-ico">${ico('<path d="M12 3v18M5 7h14M5 7l-2 6a3 3 0 0 0 4 0L5 7zm14 0l-2 6a3 3 0 0 0 4 0l-2-6zM8 21h8"/>')}</span><div><span class="x-name">Balance</span><strong style="color:${net<0?'var(--red)':'inherit'}">${amount(net)}</strong></div></div>
-   <div class="x-stat x-stat-ring"><div><span class="x-name">Ahorro</span><span class="x-name" style="display:block;font-size:13px">de tus ingresos</span></div><span class="x-ring" style="--p:${Math.max(0,Math.min(100,savePct))}%" role="img" aria-label="${savePct}% de tus ingresos"><div>${savePct}%</div></span></div>
+   <div class="x-stat"><div><span class="x-name">Ahorro del mes</span><strong>${amount(saved)}</strong><small class="salary-note">${salary?share(saved)+' del sueldo':'Sin sueldo registrado'}</small></div></div>
  </section>
  <section class="x-row2">
    <div class="x-card"><div class="x-head"><h2>Evolución mensual</h2><div class="x-legend"><span><i style="background:#1fa971"></i>Ingresos</span><span><i style="background:#7a4cf0"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 meses'}</button>`).join('')}</div></div><div class="x-chart"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div>
-   <div class="x-card"><div class="x-head"><h2>Gastos por categoría</h2></div>${cats.length?`<div class="x-donut"><div class="x-pie" style="background:conic-gradient(${stops})"><div><strong>${amount(totalG)}</strong><small>Total gastos</small></div></div><ul class="x-cats">${cats.map(c=>`<li><i style="background:${c.color}"></i><span>${esc(c.label)}</span><b>${totalG?Math.round(c.amt/totalG*100):0}%</b></li>`).join('')}</ul></div>`:'<div class="v2-muted">Sin gastos en este período</div>'}</div>
+   <div class="x-card"><div class="x-head"><h2>Gastos por categoría</h2><small class="salary-note">${salary?'% del sueldo':'Sin sueldo registrado'}</small></div>
+   ${cats.length?`<div class="x-donut"><div class="x-pie" style="background:${showRing?'conic-gradient('+stops+')':'var(--border)'}"><div><strong>${amount(totalG)}</strong><small>${salary?share(totalG)+' del sueldo':'Total gastos'}</small></div></div>
+   <ul class="x-cats">${cats.map(c=>`<li><i style="background:${c.color}"></i><span>${esc(c.label)}</span><b>${salary?share(c.amt):amount(c.amt)}</b></li>`).join('')}
+   ${showRing&&totalG<salary?`<li><i style="background:var(--border)"></i><span>Sin asignar</span><b>${share(salary-totalG)}</b></li>`:''}</ul></div>`:'<div class="v2-muted">Sin gastos en este período</div>'}</div>
  </section>
  <section class="x-row3">
-   <div class="x-card"><div class="x-head"><h2>Presupuesto del mes</h2></div><div class="x-big2">${amount(s.gasto)} <small>de ${amount(s.ing)}</small> <b style="float:right;font-size:15px;color:var(--accent)">${usePct}%</b></div><div class="x-pbar" role="progressbar" aria-valuenow="${usePct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${usePct}%"></i></div><div class="x-tip">${net>=0?'Te quedan <b>'+amount(net)+'</b> por gastar este mes.':'Superaste tus ingresos por <b>'+amount(-net)+'</b>.'}</div>${daily?`<div class="x-caption" style="margin:12px 0 0">Presupuesto diario ${daily} · ${budget.diasRest} días restantes${budget.finLabel?' · hasta '+esc(budget.finLabel):''}</div>`:''}</div>
+   <div class="x-card"><div class="x-head"><h2>Presupuesto del mes</h2></div>
+   ${daily?`<div class="daily-focus"><div>Presupuesto diario<strong>${daily}</strong></div><div>${budget.diasRest===1?'1 día restante':budget.diasRest+' días restantes'}${budget.finLabel?'<br>Hasta el '+esc(budget.finLabel):''}</div></div>`:''}<div class="x-big2">${amount(s.gasto)} <small>de ${amount(s.ing)}</small> <b style="float:right;font-size:15px;color:var(--accent)">${usePct}%</b></div><div class="x-pbar" role="progressbar" aria-valuenow="${usePct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${usePct}%"></i></div><div class="x-tip">${net>=0?'Te quedan <b>'+amount(net)+'</b> por gastar este mes.':'Superaste tus ingresos por <b>'+amount(-net)+'</b>.'}</div></div>
    <div class="x-card"><div class="x-head"><h2>Metas</h2><button class="x-more" onclick="v2Go('creditos')">Ver todas →</button></div>${metaAhorro>0?`<div class="x-goal"><span class="x-ico">◎</span><div><strong>Meta de ahorro</strong><div class="x-caption" style="margin:0">${amount(ahorro)} de ${amount(metaAhorro)}</div><div class="x-pbar" style="margin:8px 0 0"><i style="width:${metaPct}%"></i></div></div><b>${metaPct}%</b></div>`:'<div class="v2-muted">Sin metas registradas</div>'}</div>
-   <div class="x-card"><div class="x-head"><h2>Cuentas</h2><button class="x-more" onclick="v2Go('tc')">Ver todas →</button></div><div class="x-acc">
-     <div><span>Santander<small>Disponible registrado</small></span><strong>${available==null?'—':amount(parseMonto(available))}</strong></div>
-     <div><span>Tarjeta de crédito<small>${tcMes?'Próximas cuotas · '+esc(fmtMesLabel(tcMes)):'Sin cuotas registradas'}</small></span><strong style="color:${tcNext?'var(--red)':'inherit'}">${tcNext?amount(-tcNext):'—'}</strong></div>
-     <div><span>Créditos<small>${crMes?'Cuota · '+esc(fmtMesLabel(crMes)):'Sin créditos activos'}</small></span><strong style="color:${crNext?'var(--red)':'inherit'}">${crNext?amount(-crNext):'—'}</strong></div>
-   </div></div>
  </section>
  <div class="x-grid2">${renderIpcCard(amount)}${renderLatamCard()}</div>
  </div>`;
