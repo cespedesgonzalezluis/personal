@@ -1432,6 +1432,17 @@ ${renderPaymentCard(pending)}</div>
 }
 
 // ── PÁGINA: CRÉDITOS ──
+let creditProjectionRange=18;
+function creditProjectionPeriods(rows,range,startMonth){
+ const start=monthKey(startMonth);
+ return [...new Set(rows.filter(row=>row.estado!=='pagado').map(row=>row.mes))]
+   .filter(month=>range===0||(monthKey(month)>=start&&monthKey(month)<start+range))
+   .sort((a,b)=>monthKey(a)-monthKey(b));
+}
+function setCreditProjectionRange(range){
+ creditProjectionRange=range;
+ renderCreditos();
+}
 function renderCreditos(){
   hideTooltip();
   function fechaTs(str){
@@ -1470,17 +1481,20 @@ function renderCreditos(){
 <section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Suma Estimada de Cuotas Pendientes</div><div class="v2-value">${fmtM(totalPendiente)} <span class="mw-currency">CLP</span></div><div class="v2-muted">No equivale al capital insoluto</div></div><div class="mw-metrics">${[['Cuota Mensual Total',fmtM(totalCuotaMes)],['Créditos Activos',activos.length],['Cuotas Restantes',activos.reduce((a,c)=>a+c.pendientes,0)],['Próxima Finalización',milestones.length?fmtMesLabel(milestones[0].mesFin):'—']].map(([l,v])=>`<div class="mw-metric"><div class="mw-label">${esc(l)}</div><strong>${esc(String(v))}</strong></div>`).join('')}</div></section>
 <section class="v2-panel ledger-panel"><h2>Créditos activos</h2>
 <div class="loan-grid credit-active-grid">${activos.map(cardHTML).join('')||'<div class="v2-muted">Sin créditos activos</div>'}</div></section>
-<div class="workspace"><section class="v2-panel loan-projection"><h2>Proyección de Cuotas Mensuales</h2><div class="v2-muted">Según las cuotas registradas</div><div class="ti-chart-scroll"><div id="credit-chart-size" style="height:265px;position:relative"><canvas id="v2-credit-chart" role="img" aria-label="Proyección mensual de créditos"></canvas></div></div><h2>Calendario de Finalización</h2><div class="loan-timeline">${milestones.map(c=>`<div class="loan-event"><div><strong>${esc(fmtMesLabel(c.mesFin))}</strong><div class="v2-muted">${esc(c.detalle)}</div></div><div><strong style="color:var(--green)">+${fmtM(c.valorCuota)}</strong><div class="v2-muted">Cuota Mensual Liberada</div></div></div>`).join('')||'<div class="v2-muted">Sin fechas registradas</div>'}</div></section>
+<div class="workspace"><section class="v2-panel loan-projection"><div class="card-header"><h2>Proyección de Cuotas Mensuales</h2>${UI.periodToggle(creditProjectionRange,[{val:18,label:'18 meses',fn:'setCreditProjectionRange(18)'},{val:0,label:'Todo',fn:'setCreditProjectionRange(0)'}],'creditos')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="ti-chart-scroll"><div id="credit-chart-size" style="height:265px;position:relative"><canvas id="v2-credit-chart" role="img" aria-label="Proyección mensual de créditos"></canvas></div></div><h2>Calendario de Finalización</h2><div class="loan-timeline">${milestones.map(c=>`<div class="loan-event"><div><strong>${esc(fmtMesLabel(c.mesFin))}</strong><div class="v2-muted">${esc(c.detalle)}</div></div><div><strong style="color:var(--green)">+${fmtM(c.valorCuota)}</strong><div class="v2-muted">Cuota Mensual Liberada</div></div></div>`).join('')||'<div class="v2-muted">Sin fechas registradas</div>'}</div></section>
 ${itauConsumo?`<section class="v2-panel loan-goal"><div class="loan-heading"><span class="loan-icon">◎</span><div><strong>Meta de Ahorro</strong><div class="v2-muted">${esc(itauConsumo.detalle)}</div></div><strong style="color:var(--accent)">${pctAhorro}%</strong></div><div class="v2-muted">Ahorro Acumulado</div><div class="loan-value" style="color:var(--green)">${fmtM(ahorroActual)}</div><div class="v2-track"><i style="width:${Math.max(0,pctAhorro)}%"></i></div><div class="loan-footer"><span>Meta: ${fmtM(metaAhorro)}</span><span>Restante: ${fmtM(Math.max(0,metaAhorro-ahorroActual))}</span></div></section>`:''}
 </div><details class="loan-card loan-history"><summary><div class="loan-heading"><span class="loan-icon" style="color:var(--green)">✓</span><div><strong>Créditos Finalizados</strong><div class="v2-muted">${pagados.length} Créditos Completados</div></div><span class="commit-chevron">⌄</span></div></summary><div class="loan-grid loan-history-body">${pagados.map(cardHTML).join('')||'<div class="v2-muted">Sin créditos finalizados</div>'}</div></details>`;
   destroyChart('v2credit');
   const cv=document.getElementById('v2-credit-chart');
-  if(chartReady(cv,credData.some(row=>row.estado!=='pagado'))){
-    const pendingRows=credData.filter(r=>r.estado!=='pagado');
-    const periods=[...new Set(pendingRows.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
+  const periods=creditProjectionPeriods(credData,creditProjectionRange,tcCurrentMonth());
+  if(chartReady(cv,periods.length>0)){
+    const periodTotals=new Map(periods.map(month=>[month,0]));
+    for(const row of credData){
+      if(row.estado!=='pagado'&&periodTotals.has(row.mes))periodTotals.set(row.mes,periodTotals.get(row.mes)+row.valorCuota);
+    }
     const muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
     document.getElementById('credit-chart-size').style.minWidth=Math.max(0,periods.length*68)+'px';
-    charts.v2credit=new Chart(cv,{type:'bar',plugins:[TI_LABELS],data:{labels:periods.map(fmtMesCorto),datasets:[{label:'Cuotas registradas',data:periods.map(m=>pendingRows.filter(r=>r.mes===m).reduce((a,r)=>a+r.valorCuota,0)),borderColor:oceanAccent(),backgroundColor:oceanAccent(),borderRadius:5,maxBarThickness:38,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{enabled:false,external:makeExternalTooltip()}},scales:{x:{grid:{display:false},ticks:{color:muted,autoSkip:false,maxRotation:0}},y:{beginAtZero:true,grid:{color:'#88888820'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}}});
+    charts.v2credit=new Chart(cv,{type:'bar',plugins:[TI_LABELS],data:{labels:periods.map(fmtMesCorto),datasets:[{label:'Cuotas registradas',data:periods.map(m=>periodTotals.get(m)),borderColor:oceanAccent(),backgroundColor:oceanAccent(),borderRadius:5,maxBarThickness:38,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{enabled:false,external:makeExternalTooltip()}},scales:{x:{grid:{display:false},ticks:{color:muted,autoSkip:false,maxRotation:0}},y:{beginAtZero:true,grid:{color:'#88888820'},ticks:{color:muted,callback:v=>fmtM(v,true)}}}}});
   }
 }
 
