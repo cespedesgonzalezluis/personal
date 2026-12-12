@@ -722,6 +722,26 @@ html[data-theme=light] .hamburger span{background:var(--text)}
 html[data-theme=light] .chart-tooltip{background:#23304a;border-color:#23304a}
 @media(max-width:760px){html[data-theme=light] :is(.monthly-panel,.tc-controls,.loan-card,.person-card,.pending-full,.calc-card,.pf-settings section){padding:14px}html[data-theme=light] .monthly-distribution{grid-template-columns:minmax(0,1fr)}html[data-theme=light] .monthly-period button{min-height:44px}html[data-theme=light] .pf-settings{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style id="prism-composition">
+@media(min-width:1150px){
+html[data-theme=light][data-page=tc] #page-content,html[data-theme=light][data-page=creditos] #page-content{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+html[data-theme=light][data-page=tc] #page-content>*,html[data-theme=light][data-page=creditos] #page-content>*{grid-column:1/-1;min-width:0;margin-block:0}
+html[data-theme=light][data-page=tc] #page-content>.tc-controls{grid-column:1}
+html[data-theme=light][data-page=tc] #page-content>.tc-explorer-modern{grid-column:2}
+html[data-theme=light][data-page=creditos] #page-content>.loan-projection{grid-column:1}
+html[data-theme=light][data-page=creditos] #page-content>.loan-goal{grid-column:2}
+}
+html[data-theme=light] .monthly-wallet .mw-metric strong[style*="--green"]{color:var(--green)!important}
+html[data-theme=light] .monthly-wallet .mw-metric strong[style*="--red"]{color:var(--red)!important}
+html[data-theme=light] .credit-wallet .mw-metric:first-child strong,html[data-theme=light] .tc-wallet-modern .mw-metric:first-child strong{color:#6952bd!important}
+html[data-theme=light] .pending-wallet .mw-metric:first-child strong{color:#946200!important}
+html[data-theme=light] .savings-wallet .v2-value{color:#23304a!important}
+html[data-theme=light] .loan-goal .v2-track i{background:#3989f9}
+html[data-theme=light] .pending-person-list .v2-track i{background:#c58b25}
+html[data-theme=light] .ti-chart-scroll{scrollbar-width:thin;scrollbar-color:#cbd2df transparent}
+html[data-theme=light] .sec-label{font-size:13px;letter-spacing:0;text-transform:none;font-weight:650;color:var(--text)}
+html[data-theme=light] .sec-label::after{display:none}
+</style>
 </head>
 <body><div id="pf-login"><div class="pf-login-card"><div class="pf-login-mark">◉</div><h1>Personal Finance</h1><p>Tu centro de control financiero</p><button id="pf-google" disabled onclick="pfLogin()">Continuar con Google</button><p id="pf-auth-status" role="status">Verificando sesión…</p><p>Acceso privado · Personal Finance</p></div></div>
 <div class="chart-tooltip" id="chartTooltip">
@@ -1596,7 +1616,7 @@ function renderAhorroMama(){
   }).join('');
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">FAMILIA / CUENTAS INDEPENDIENTES</div><h1>Ahorro Mamá</h1></div></div>
-<div class="tc-wallet monthly-wallet savings-wallet"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value" style="color:${saldoActual<0?'#FF6574':'#00D2BE'}">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div><div class="loan-hero-metrics mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'var(--green)'],['Gastos',fmtM(latest.gastos),'var(--red)'],['Resultado',signed(latest.neto),latest.neto<0?'#FF6574':latest.neto>0?'#82D9A0':'#F5F5F7'],['Último Período',fmtMesLabel(latest.mes),'#F5F5F7']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></div>
+<div class="tc-wallet monthly-wallet savings-wallet"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value" style="color:${saldoActual<0?'#FF6574':'#00D2BE'}">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div><div class="loan-hero-metrics mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'var(--green)'],['Gastos',fmtM(latest.gastos),'var(--red)'],['Resultado',signed(latest.neto),latest.neto<0?'var(--red)':latest.neto>0?'var(--green)':'var(--text)'],['Último Período',fmtMesLabel(latest.mes),'#F5F5F7']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></div>
 ${UI.sectionLabel('Evolución del Ahorro')}
 ${UI.card('Ingresos · Gastos · Saldo Acumulado',UI.periodToggle(mamaEvoRange,[{val:6,label:'6 Meses',fn:'setAhorroMamaRange(6,this)'},{val:0,label:'Todo',fn:'setAhorroMamaRange(0,this)'}],'ahorroMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="mama-chart"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--saldo-silver)',label:'Saldo Acumulado'}])}`)}
 ${UI.sectionLabel('Movimientos por Mes')}
@@ -1676,7 +1696,7 @@ function renderMama(){
   }).join('');
   document.getElementById('page-content').innerHTML=`
 <div class="v2-head"><div><div class="v2-muted">FAMILIA / CUENTAS INDEPENDIENTES</div><h1>Mamá</h1></div></div>
-<div class="tc-wallet monthly-wallet savings-wallet"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value" style="color:${saldoActual<0?'#FF6574':'#00D2BE'}">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div><div class="loan-hero-metrics mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'var(--green)'],['Gastos',fmtM(latest.gastos),'var(--red)'],['Resultado',signed(latest.neto),latest.neto<0?'#FF6574':latest.neto>0?'#82D9A0':'#F5F5F7'],['Último Período',fmtMesLabel(latest.mes),'#F5F5F7']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></div>
+<div class="tc-wallet monthly-wallet savings-wallet"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value" style="color:${saldoActual<0?'#FF6574':'#00D2BE'}">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div><div class="loan-hero-metrics mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'var(--green)'],['Gastos',fmtM(latest.gastos),'var(--red)'],['Resultado',signed(latest.neto),latest.neto<0?'var(--red)':latest.neto>0?'var(--green)':'var(--text)'],['Último Período',fmtMesLabel(latest.mes),'#F5F5F7']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></div>
 ${UI.sectionLabel('Evolución del Saldo')}
 ${UI.card('Ingresos · Gastos · Saldo Acumulado',UI.periodToggle(newMamaEvoRange,[{val:6,label:'6 Meses',fn:'setNewMamaRange(6,this)'},{val:0,label:'Todo',fn:'setNewMamaRange(0,this)'}],'newMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="new-mama-chart"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--saldo-silver)',label:'Saldo Acumulado'}])}`)}
 ${UI.sectionLabel('Movimientos por Mes')}
