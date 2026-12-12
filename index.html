@@ -1078,8 +1078,8 @@ try{silverSet(localStorage.getItem('personal-sidebar-collapsed')==='1')}catch(e)
 function oceanAccent(){return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#1b0088'}
 function oceanAlpha(a){const h=oceanAccent().replace('#','');return 'rgba('+parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)+','+a+')'}
 if(window.Chart){Chart.defaults.datasets.bar.maxBarThickness=32;Chart.defaults.datasets.bar.borderSkipped=false;Chart.defaults.font.family='Fira Sans,-apple-system,BlinkMacSystemFont,Segoe UI,system-ui,sans-serif';Chart.defaults.font.size=11;Chart.defaults.elements.bar.borderRadius=8;Chart.defaults.elements.line.tension=.32;Chart.defaults.elements.point.radius=0;Chart.defaults.elements.point.hoverRadius=5;Chart.defaults.animation.duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:450;}
-const SID  = '1nkQ4lsPoGXXzic_GLgkXR9qHlfcEe4j4q6XxheR2U3I';
-const BASE = `https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:json`;
+
+
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const ESTADO_PENDIENTE = new Set(['pendiente','por pagar','pending','activo','no pagado','debe','p']);
 const COLOR_MAP = {ahorro:'--green',ingreso:'--green',casa:'--chart-silver',deuda:'--accent',mamá:'--chart-muted',mama:'--chart-muted',transporte:'--chart-silver',servicios:'--chart-muted',otros:'--chart-muted'};
@@ -1398,28 +1398,30 @@ function btnClear(onSelect){
 }
 
 // ── DATA FETCH ──
-async function fetchSheet(sheet){
-  const r=await fetch(`${BASE}&sheet=${encodeURIComponent(sheet)}`,{signal:AbortSignal.timeout(20000)});
-  if(!r.ok) throw new Error(`HTTP ${r.status} al cargar "${sheet}"`);
-  const txt=await r.text();
-  const payload=JSON.parse(txt.replace(/^[^{]+/,'').replace(/[^}]+$/,''));
-  if(payload.status==='error'||!payload.table)throw new Error('No se pudo leer la hoja '+sheet);
-  return (payload.table.rows||[]).filter(row=>Array.isArray(row.c));
+async function pfLoadModules(){
+ if(!pfUser)throw Error('Sesión requerida');
+ const {data,error}=await pfClient.from('legacy_module_snapshot').select('module,movements').eq('user_id',pfUser.id);
+ if(error)throw error;
+ const modules=new Map(data.map(row=>[row.module,row.movements]));
+ // Las fechas numéricas importadas cuentan días desde el 30 de diciembre de 1899.
+ function dateValue(value){
+   if(typeof value!=='number')return value;
+   const date=new Date(Date.UTC(1899,11,30)+Math.floor(value)*86400000);
+   return 'Date('+[date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()].join(',')+')';
+ }
+ function rows(name,dates){
+   const values=modules.get(name);
+   if(!Array.isArray(values)||values.some(row=>!Array.isArray(row)))throw Error('Datos ausentes o inválidos en Supabase para '+name);
+   return values.map(row=>({c:row.map((v,i)=>({v:dates.includes(i)?dateValue(v):v}))}));
+ }
+ return [rows('creditos',[1,3]),rows('ahorro_mama',[0]),rows('mama',[0]),rows('pendientes',[2,6])];
 }
 let pfMonthlyVersion=null,pfMonthlyBusy=false;
 async function pfMonthlyLoad(){
  if(!pfUser)throw Error('Sesión requerida');
  const read=async()=>{const {data,error}=await pfClient.from('monthly_snapshot').select('movements,updated_at').eq('user_id',pfUser.id).maybeSingle();if(error)throw error;pfMonthlyVersion=data?.updated_at;return data?.movements;};
- let saved=await read();if(Array.isArray(saved))return saved;
- const rowsMensual=await fetchSheet('mensual');
- const movements=rowsMensual.map(r=>({
-      detalle:String(r.c[0]?.v||''),tipo:String(r.c[1]?.v||'').toLowerCase().trim(),
-      mes:parseMesCell(r.c[2]),monto:parseMonto(r.c[3]?.v),sinMonto:r.c[3]?.v==null||['','null'].includes(String(r.c[3].v).trim().toLowerCase())
-    })).filter(r=>r.mes&&r.detalle.trim());
- if(!movements.length||movements.some(r=>!Number.isFinite(r.monto)))throw Error('Mensual: fuente vacía o inválida; migración cancelada');
- const {error}=await pfClient.from('monthly_snapshot').upsert({user_id:pfUser.id,movements},{onConflict:'user_id',ignoreDuplicates:true});if(error)throw error;
- saved=await read();
- if(!Array.isArray(saved)||saved.length!==movements.length||saved.some((r,i)=>['detalle','tipo','mes','monto','sinMonto'].some(k=>r[k]!==movements[i][k])))throw Error('Mensual: copia no coincide con la fuente');
+ const saved=await read();
+ if(!Array.isArray(saved))throw Error('Faltan los movimientos mensuales en Supabase');
  return saved;
 }
 const tcPurchaseFields='id,description,purchase_date,total_clp,installments,first_due_month';
@@ -1683,9 +1685,8 @@ async function pfCreditCardHistory(){
 async function loadData(){
   try{
     Object.keys(TIPO_COLOR_POOL).forEach(k=>delete TIPO_COLOR_POOL[k]);
-    const[monthlyMovements,rowsTC,rowsCred,rowsMama,rowsNewMama,rowsPend]=await Promise.all([
-      pfMonthlyLoad(),pfCreditCardLoad(),fetchSheet('Creditos'),
-      fetchSheet('Ahorro Mama'),fetchSheet('Mama'),fetchSheet('Pendientes')
+    const[monthlyMovements,rowsTC,[rowsCred,rowsMama,rowsNewMama,rowsPend]]=await Promise.all([
+      pfMonthlyLoad(),pfCreditCardLoad(),pfLoadModules()
     ]);
     rawData=monthlyMovements;
 
@@ -2804,7 +2805,7 @@ const pfStatus=t=>document.getElementById('pf-auth-status').textContent=t;
 async function pfLogin(){if(!pfClient)return;document.getElementById('pf-google').disabled=true;try{const {error}=await pfClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(e){pfStatus(e.message);document.getElementById('pf-google').disabled=false;}}
 async function pfLogout(){await pfFlush();await pfCalcFlush();if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy){pfToast('Cambios pendientes de sincronización','error','Reintenta antes de cerrar sesión.');return;}const {error}=await pfClient.auth.signOut({scope:'local'});if(error){pfToast('No se pudo cerrar sesión','error','Intenta nuevamente.');return;}location.replace(location.origin+location.pathname);}
 async function pfBoot(){try{if(!pfClient)throw Error('No se pudo conectar con Supabase');const {data,error}=await pfClient.auth.getSession();if(error)throw error;if(!data.session){pfStatus('Ingresa con tu cuenta autorizada');return;}const u=await pfClient.auth.getUser();if(u.error)throw u.error;if(u.data.user?.email?.toLowerCase()!=='cespedesluis.gonzalez@gmail.com'||u.data.user?.app_metadata?.provider!=='google'){await pfClient.auth.signOut({scope:'local'});pfStatus('Cuenta no autorizada');return;}pfUser=u.data.user;await pfCalcLoad();document.documentElement.classList.add('pf-authenticated');pfStarted=true;pfClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){document.documentElement.classList.remove('pf-authenticated');location.replace(location.origin+location.pathname);}});await loadData();}catch(e){pfStatus(e.message);}finally{document.getElementById('pf-google').disabled=!pfClient;}}
-async function pfMergeSettings(){if(!pfUser)throw Error('Sesión requerida');const read=async()=>{const {data,error}=await pfClient.from('settings').select('category,metric,value').eq('user_id',pfUser.id);if(error)throw error;return Object.fromEntries((data||[]).map(r=>[r.category+'|'+r.metric,r.value]));};let cloud=await read();const marker='system|otros migrated';const required=['ipc|base old','ipc|porcentaje','ipc|valor ipc','santander|monto','santander|fecha fin','latam|millas','latam|gold','latam|silver','credito|ahorro','tc|copec','tc|total'];if(cloud[marker]!==true||!required.every(k=>Object.hasOwn(cloud,k))){const rows=await fetchSheet('Otros');const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const source={};for(const row of rows){const cells=row.c||[];const c=norm(String(cells[0]?.v??'').trim()),m=norm(String(cells[1]?.v??'').trim());if(c&&m)source[c+'|'+m]=cells[2]?.v??'';}if(!Object.hasOwn(source,'tc|total'))source['tc|total']='';if(!required.every(k=>Object.hasOwn(cloud,k)||(Object.hasOwn(source,k)&&(k==='tc|total'||source[k]!==''))))throw Error('Migración Otros incompleta: faltan parámetros en la fuente');const payload=Object.entries(source).filter(([k])=>!Object.hasOwn(cloud,k)).map(([k,value])=>{const [category,metric]=k.split('|');return {user_id:pfUser.id,category,metric,value};});if(payload.length){const {error}=await pfClient.from('settings').upsert(payload,{onConflict:'user_id,category,metric',ignoreDuplicates:true});if(error)throw error;}cloud=await read();if(!required.every(k=>Object.hasOwn(cloud,k)))throw Error('Migración Otros no verificada');const {error}=await pfClient.from('settings').upsert({user_id:pfUser.id,category:'system',metric:'otros migrated',value:true},{onConflict:'user_id,category,metric'});if(error)throw error;cloud=await read();if(cloud[marker]!==true)throw Error('Migración no confirmada');}pfCloud=cloud;otrosData=Object.fromEntries(Object.entries(cloud).filter(([k])=>!k.startsWith('system|')));otrosData._get=(t,m)=>otrosData[(t+'|'+m).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')]??null;}
+async function pfMergeSettings(){if(!pfUser)throw Error('Sesión requerida');const read=async()=>{const {data,error}=await pfClient.from('settings').select('category,metric,value').eq('user_id',pfUser.id);if(error)throw error;return Object.fromEntries((data||[]).map(r=>[r.category+'|'+r.metric,r.value]));};const cloud=await read();pfCloud=cloud;otrosData=Object.fromEntries(Object.entries(cloud).filter(([k])=>!k.startsWith('system|')));otrosData._get=(t,m)=>otrosData[(t+'|'+m).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')]??null;}
 const pfPending=new Map();let pfTimer=null,pfSaving=false,pfFailed=false;
 function pfSyncStatus(){const n=document.getElementById('pf-settings-status');if(!n)return;n.textContent=pfFailed?'Sin sincronizar · Reintentar':pfSaving?'Sincronizando…':pfPending.size?'Cambios pendientes…':'✓ Guardado automático activo';n.dataset.state=pfFailed?'error':pfSaving||pfPending.size?'pending':'ok';n.disabled=!pfFailed;}
 async function pfFlush(){clearTimeout(pfTimer);if(pfSaving||!pfPending.size||!pfUser)return;pfSaving=true;pfFailed=false;pfSyncStatus();const batch=[...pfPending.entries()];try{const {error}=await pfClient.from('settings').upsert(batch.map(([k,v])=>v),{onConflict:'user_id,category,metric'});if(error)throw error;for(const [k,v] of batch){pfCloud[k]=v.value;if(pfPending.get(k)===v){pfPending.delete(k);otrosData[k]=v.value;}}pfToast('Configuración guardada','success','Tus cambios se sincronizaron.');}catch(e){pfToast('No se pudo guardar la configuración','error','Puedes reintentar desde Configuración.');pfFailed=true;console.warn('Autosave:',e.message);}finally{pfSaving=false;pfSyncStatus();if(pfPending.size&&!pfFailed)pfTimer=setTimeout(pfFlush,100);}}
