@@ -1186,20 +1186,10 @@ async function pfCreditCardLoad(){
 }
 async function pfCreditCardHistory(){
  if(!pfUser)throw Error('Sesión requerida');
- const read=async()=>{const {data,error}=await pfClient.from('credit_card_snapshot').select('movements').eq('user_id',pfUser.id).maybeSingle();if(error)throw error;return data;};
- const existing=await read();if(existing)return existing.movements;
- const rowsTC=await fetchSheet('Tarjeta Credito');
-     const parsed=rowsTC.map(r=>{
-      const total=parseMonto(r.c[2]?.v),cuotas=Number(r.c[3]?.v)||0;
-      const rawValor=parseMonto(r.c[6]?.v);
-      return{movimiento:String(r.c[0]?.v||''),fecha:String(r.c[1]?.v||''),total,cuotas,
-        mes:parseMesCell(r.c[5]),valorCuota:rawValor>0?rawValor:(total>0&&cuotas>0?total/cuotas:0),
-        estado:String(r.c[7]?.v||'').toLowerCase().trim()};
-    }).filter(r=>r.movimiento&&r.mes);
- if(!parsed.length||parsed.some(r=>![r.total,r.cuotas,r.valorCuota].every(Number.isFinite)))throw Error('Migración Tarjeta de Crédito: datos inválidos o vacíos');
- const {error}=await pfClient.from('credit_card_snapshot').upsert({user_id:pfUser.id,movements:parsed},{onConflict:'user_id',ignoreDuplicates:true});if(error)throw error;
- const saved=await read();if(!saved||saved.movements.length!==parsed.length||parsed.some((r,i)=>Object.keys(r).some(k=>saved.movements[i][k]!==r[k])))throw Error('Migración Tarjeta de Crédito no verificada');
- return saved.movements;
+ const {data,error}=await pfClient.from('credit_card_snapshot').select('movements').eq('user_id',pfUser.id).maybeSingle();
+ if(error)throw error;
+ if(!Array.isArray(data?.movements))throw Error('No se encontró el historial de Tarjeta de Crédito en Supabase.');
+ return data.movements;
 }
 async function loadData(){
   try{
@@ -1538,7 +1528,7 @@ function renderTC(){
   const movNombres=[...new Set(Object.values(movsMap).map(m=>m.movimiento))].sort((a,b)=>a.localeCompare(b,'es'));
 
   // Filtrar
-  const allMoves=Object.values(movsMap); const finished=allMoves.filter(m=>m.pendientesCount===0&&tcData.filter(r=>tcMovementKey(r)===tcMovementKey(m)).every(r=>r.estado==='pagado')); const paidSet=new Set(finished); for(const m of finished)m.mesFin=tcData.filter(r=>tcMovementKey(r)===tcMovementKey(m)).map(r=>r.mes).sort((a,b)=>monthKey(a)-monthKey(b)).at(-1)||''; let movsFiltrados=tcQuick==='paid'?finished:tcQuick==='all'?allMoves:todosMovsPend;
+  const allMoves=Object.values(movsMap); const finished=allMoves.filter(m=>m.pendientesCount===0&&m.installments.every(r=>r.estado==='pagado')); const paidSet=new Set(finished); for(const m of finished)m.mesFin=m.installments.map(r=>r.mes).sort((a,b)=>monthKey(a)-monthKey(b)).at(-1)||''; let movsFiltrados=tcQuick==='paid'?finished:tcQuick==='all'?allMoves:todosMovsPend;
   if(tcFiltroMes) movsFiltrados=movsFiltrados.filter(m=>m.mesCompra===tcFiltroMes);
   if(tcFiltroMov) movsFiltrados=movsFiltrados.filter(m=>m.movimiento===tcFiltroMov);
   if(tcQuick==='last')movsFiltrados=movsFiltrados.filter(m=>m.pendientesCount===1);
@@ -2031,9 +2021,11 @@ function tcMovementList(items){
    // Older snapshots can contain only the remaining installments.
    const recordedPaid=rows.filter(row=>row.estado==='pagado').length;
    const priorPaid=move.purchaseId?0:Math.min(total-rows.length,Math.max(0,move.pagadas-recordedPaid));
+   const numbered=new Map(rows.filter(row=>Number.isInteger(row.cuotaNum)&&row.cuotaNum>=1&&row.cuotaNum<=total).map(row=>[row.cuotaNum,row]));
+   const useNumbers=rows.length>0&&numbered.size===rows.length;
    const tiles=Array.from({length:total},(_,index)=>{
-     const row=rows[index-priorPaid];
-     const paid=index<priorPaid||row?.estado==='pagado';
+     const row=useNumbers?numbered.get(index+1):rows[index-priorPaid];
+     const paid=(!useNumbers&&index<priorPaid)||row?.estado==='pagado';
      const isCurrent=row?.mes===current;
      const state=paid?(row?'Pagada':'Pagada según historial'):row&&ESTADO_PENDIENTE.has(row.estado)?'Pendiente':'Sin estado registrado';
      const label=['Cuota '+(index+1),row?fmtMesLabel(row.mes):'',state,row?fmtM(row.valorCuota):'',isCurrent?'Mes actual':''].filter(Boolean).join(' · ');
