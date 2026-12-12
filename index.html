@@ -524,6 +524,18 @@ html[data-theme=dark] .tc-movement-detail {
 .tc-projection-number { display:grid; place-items:center; background:var(--card); color:var(--accent); border-radius:6px; font-size:11px; min-height:23px; }
 @media(max-width:420px) { .tc-purchase-fields { grid-template-columns:minmax(0,1fr); gap:8px; } }
 
+
+.privacy-active .private-amount {
+ display:inline-block; filter:blur(7px); user-select:none; pointer-events:none;
+}
+.privacy-active :is(input[name="amount"],input[name="monto"],input[data-private-amount],#calc-income,.pf-quick-row input,input[aria-label="base old"]) {
+ color:transparent; text-shadow:0 0 8px var(--text); caret-color:var(--text); user-select:none;
+}
+.privacy-active #page-content canvas { filter:blur(9px); pointer-events:none; }
+.privacy-active .chart-tooltip { visibility:hidden; }
+#privacy-toggle[aria-pressed=true],.ti-eye[aria-pressed=true] { color:var(--accent); background:var(--surface-nested); }
+#privacy-toggle svg { width:17px; height:17px; }
+
 </style>
 </head>
 <body><div id="pf-login"><div class="pf-login-card"><div class="pf-login-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M6 14l4-4 4 2 4-6m-4 0h4v4"/></svg></div><h1>Personal Finance</h1><p>Inicia sesión para acceder a tu espacio financiero privado.</p><button id="pf-google" disabled onclick="pfLogin()">Continuar con Google</button><p id="pf-auth-status" role="status">Verificando sesión…</p></div></div>
@@ -561,7 +573,7 @@ html[data-theme=dark] .tc-movement-detail {
 <button class="nav-item" data-module="mama" onclick="setTab('mama',this)" aria-label="Mamá" title="Mamá">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="silver-nav-label">Mamá</span></button>
 <button class="nav-item" data-module="calculadoras" onclick="setTab('calculadoras',this)" aria-label="Calculadoras" title="Calculadoras"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 4h1m6 0h1"/></svg><span class="silver-nav-label">Calculadoras</span></button>
-      <div class="sidebar-nav-bottom"><button class="nav-item" data-module="configuracion" onclick="setTab('configuracion',this)" aria-label="Configuración" title="Configuración"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg><span class="silver-nav-label">Configuración</span></button><button class="sidebar-action" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia" title="Cambiar apariencia"><span class="sidebar-action-icon" id="theme-icon" aria-hidden="true">◐</span><span class="sidebar-action-label">Apariencia <span id="theme-label">Auto</span></span></button>
+      <div class="sidebar-nav-bottom"><button class="sidebar-action" id="privacy-toggle" type="button" onclick="v2Privacy()" aria-pressed="false"><span class="sidebar-action-icon" data-privacy-icon aria-hidden="true">◉</span><span class="sidebar-action-label">Difuminar montos</span></button><button class="nav-item" data-module="configuracion" onclick="setTab('configuracion',this)" aria-label="Configuración" title="Configuración"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg><span class="silver-nav-label">Configuración</span></button><button class="sidebar-action" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia" title="Cambiar apariencia"><span class="sidebar-action-icon" id="theme-icon" aria-hidden="true">◐</span><span class="sidebar-action-label">Apariencia <span id="theme-label">Auto</span></span></button>
 <button class="sidebar-action" id="pf-logout" type="button" onclick="pfLogout()" aria-label="Cerrar sesión" title="Cerrar sesión"><svg class="sidebar-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m12-8h6v16h-6"/></svg><span class="sidebar-action-label">Cerrar sesión</span></button><button type="button" class="silver-collapse" onclick="silverToggle()" aria-label="Contraer menú" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-4 4 4 4"/></svg><span>Contraer menú</span></button></div>
     </nav>
     <select id="month-select" style="display:none" onchange="onMonthChange()"></select>
@@ -1932,7 +1944,7 @@ function renderIpcCard(amount){
   const liquidoOld=Math.round(baseOld*pctDec);
   const liquidoNew=Math.round(baseOld*(1+ipcPct/100)*pctDec);
   const aumento=liquidoNew-liquidoOld;
-  const signed=v=>(!v2Private&&v>0?'+':'')+amount(v);
+  const signed=v=>(v>0?'+':'')+amount(v);
   const ipcMax=Math.max(1,liquidoOld,liquidoNew);
   return `<section class="ut-card ut-ipc">${utilityHeading('trend','Reajuste IPC','Estimación de Remuneración')}<div class="home-utility-summary"><div class="ut-big">${ipcLabel}</div><div class="ut-gain" style="color:${v2Private?'var(--text)':aumento<0?'var(--red)':'var(--green)'}">${signed(aumento)} <small>Incremento líquido estimado</small></div></div><div class="ut-compare"><div><small>Líquido Actual</small><strong>${baseOld?amount(liquidoOld):'—'}</strong></div><div class="ut-track"><i style="width:${v2Private?0:Math.max(0,liquidoOld/ipcMax*100)}%;background:var(--chart-silver)"></i></div><div><small>Nuevo Líquido Estimado</small><strong>${baseOld?amount(liquidoNew):'—'}</strong></div><div class="ut-track"><i style="width:${v2Private?0:Math.max(0,liquidoNew/ipcMax*100)}%;background:var(--green)"></i></div></div><div class="ut-footer"><small>Incremento anualizado</small><strong>${baseOld?signed(aumento*12):'—'}</strong></div></section>`;
 }
@@ -2094,7 +2106,64 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{
   if(active&&!['configuracion','calculadoras'].includes(active.dataset.tab))setTab(active.dataset.tab,active,false);
 });
 
-let v2Private=false;
+let v2Private=portalRead('privacy')==='1';
+const privacyCurrency=/[$]\s*\d+(?:[.,]\d+)*(?:[KM]\b)?/g;
+const privacyTitles=new Map();
+const privacyObserver=new MutationObserver(scanPrivateAmounts);
+function scanPrivateAmounts(){
+ privacyObserver.disconnect();
+ if(!v2Private)return;
+ const scopes=[document.getElementById('page-content'),...document.querySelectorAll('dialog[open]')].filter(Boolean);
+ for(const root of scopes){
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   const nodes=[];
+   while(walker.nextNode()){
+     const node=walker.currentNode;
+     if(node.data.includes('$')&&!node.parentElement?.closest('.private-amount,script,style,option,svg'))nodes.push(node);
+   }
+   for(const node of nodes){
+     const matches=[...node.data.matchAll(privacyCurrency)];
+     if(!matches.length)continue;
+     const fragment=document.createDocumentFragment();
+     let start=0;
+     for(const match of matches){
+       fragment.append(node.data.slice(start,match.index));
+       const span=document.createElement('span');
+       span.className='private-amount';
+       span.textContent=match[0];
+       fragment.append(span);
+       start=match.index+match[0].length;
+     }
+     fragment.append(node.data.slice(start));
+     node.replaceWith(fragment);
+   }
+   for(const el of root.querySelectorAll('[title*="$"]')){
+     privacyTitles.set(el,el.title);
+     el.removeAttribute('title');
+   }
+ }
+ for(const el of privacyTitles.keys())if(!el.isConnected)privacyTitles.delete(el);
+ privacyObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['open']});
+}
+function applyPrivacy(){
+ document.documentElement.classList.toggle('privacy-active',v2Private);
+ const label=v2Private?'Mostrar montos':'Difuminar montos';
+ for(const button of document.querySelectorAll('#privacy-toggle,.ti-eye')){
+   button.setAttribute('aria-label',label);
+   button.title=label;
+   button.setAttribute('aria-pressed',String(v2Private));
+   const icon=button.querySelector('[data-privacy-icon]');
+   if(icon){
+     icon.innerHTML=smartIcon(v2Private?'off':'eye');
+     button.querySelector('.sidebar-action-label').textContent=label;
+   }else button.innerHTML=smartIcon(v2Private?'off':'eye');
+ }
+ if(!v2Private){
+   for(const [el,title] of privacyTitles)if(el.isConnected)el.title=title;
+   privacyTitles.clear();
+ }
+ scanPrivateAmounts();
+}
 let v2ResponsibleLabels=[];
 function v2SelectResponsible(btn){const label=v2ResponsibleLabels[Number(btn.dataset.respIndex)];if(label!==undefined)setPendFiltro(label);}
 function v2Go(tab){const b=[...document.querySelectorAll('.nav-item')].find(el=>el.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"));if(b)setTab(tab,b);}
@@ -2105,7 +2174,8 @@ function smartOpen(b){const d=b.closest('.smart-period'),p=d.querySelector('.sma
 document.addEventListener('click',e=>{if(!e.target.closest('.smart-period'))document.querySelectorAll('.smart-pop:not([hidden])').forEach(p=>{p.hidden=true;p.closest('.smart-period').querySelector('.smart-trigger').setAttribute('aria-expanded','false')})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.smart-pop:not([hidden])').forEach(p=>{p.hidden=true;const b=p.closest('.smart-period').querySelector('.smart-trigger');b.setAttribute('aria-expanded','false');b.focus()})});
 function v2PeriodPicker(){const i=months.indexOf(selMonth),now=new Date(),current=months.find(m=>monthKey(m)===now.getFullYear()*12+now.getMonth());return '<div class="smart-period"><button type="button" class="smart-arrow" aria-label="Mes anterior" onclick="monthlyStep(-1)" '+(i<=0?'disabled':'')+'>'+smartIcon('left')+'</button><button type="button" class="smart-trigger" aria-label="Seleccionar período" aria-expanded="false" onclick="smartOpen(this)">'+smartIcon('calendar')+'<span>'+esc(fmtMesLabel(selMonth))+'</span>'+smartIcon('down')+'</button><button type="button" class="smart-arrow" aria-label="Mes siguiente" onclick="monthlyStep(1)" '+(i>=months.length-1?'disabled':'')+'>'+smartIcon('right')+'</button><div class="smart-pop" hidden><div class="smart-year"></div><div class="smart-months"></div><button type="button" class="smart-current" '+(!current?'disabled':'')+' data-month="'+esc(current||'')+'" onclick="v2ChangePeriod(this.dataset.month)">Ir al mes actual</button></div></div>'}
-function v2Privacy(){v2Private=!v2Private;hideTooltip();renderOverview()}
+function v2Privacy(){v2Private=!v2Private;portalSave('privacy',v2Private?'1':'');hideTooltip();applyPrivacy();}
+applyPrivacy();
 function v2Budget(){
  const g=(t,m,fb=null)=>otrosData['_get']?(otrosData['_get'](t,m)??fb):fb;
  const now=new Date(),totalDisp=parseMonto(g('santander','monto',0));
@@ -2167,18 +2237,18 @@ function renderOverview(){
  const hist=months.slice(0,Math.max(0,months.indexOf(selMonth)+1));
  const history=overviewMode==='history', periods=overviewRange===0?(history?hist:future):(history?hist.slice(-6):future.slice(0,6));
  const specs=history?[['Ingresos',silverColor('--green'),periods.map(m=>sumsFor(m).ing)],['Gastos',silverColor('--red'),periods.map(m=>sumsFor(m).gasto)],['Tarjeta de Crédito',silverColor('--brand-turquoise'),periods.map(m=>sumsFor(m).tc)]]:[['Tarjeta de Crédito',silverColor('--brand-turquoise'),periods.map(m=>sum(tc.filter(r=>r.mes===m),'valorCuota'))],['Créditos',silverColor('--accent'),periods.map(m=>sum(cr.filter(r=>r.mes===m),'valorCuota'))]];
- const amount=v=>v2Private?'••••••':(v<0?'−':'')+money(Math.abs(v));
+ const amount=v=>(v<0?'−':'')+money(Math.abs(v));
  const net=s.ing-s.gasto,first=future.find(m=>tc.some(r=>r.mes===m));
  const delta=available!=null&&budget.diasRest>1?budget.diario/(budget.diasRest-1):null;
  let selected=history?periods.length-1:0;
  const activity=j=>periods[j]?'<div class="v2-muted">'+esc(fmtMesLabel(periods[j]))+'</div><div class="ti-metrics">'+specs.map(([l,c,v])=>'<div><small><i style="background:'+c+'"></i>'+l+'</small><strong>'+amount(v[j])+'</strong></div>').join('')+'</div>':'<div class="v2-muted">Sin períodos registrados</div>';
  document.getElementById('page-content').innerHTML=`<div id="v2-overview" class="ti-home">
- ${appPageHeader('Inicio',selMonth?fmtMesLabel(selMonth):'Sin período registrado',v2PeriodPicker()+`<button type="button" class="ti-eye" aria-label="${v2Private?'Mostrar montos':'Ocultar montos'}" aria-pressed="${v2Private}" onclick="v2Privacy()">${smartIcon(v2Private?'off':'eye')}</button>`)}
+ ${appPageHeader('Inicio',selMonth?fmtMesLabel(selMonth):'Sin período registrado',v2PeriodPicker()+`<button type="button" class="ti-eye" aria-label="${v2Private?'Mostrar montos':'Difuminar montos'}" aria-pressed="${v2Private}" onclick="v2Privacy()">${smartIcon(v2Private?'off':'eye')}</button>`)}
  <section class="app-surface" aria-label="Resumen financiero">
    <div class="home-primary">
      <div class="home-balance"><div class="v2-muted">Disponible Registrado</div><div class="v2-value">${available==null?'Sin datos':amount(parseMonto(available))+' <span class="mw-currency">CLP</span>'}</div><div class="v2-muted">Santander</div></div>
      ${appFacts([
-       ['Presupuesto Diario',available!=null&&budget.diasRest!=null?amount(budget.diario):'—',delta!==null&&!v2Private?'+'+money(delta)+' mañana':''],
+       ['Presupuesto Diario',available!=null&&budget.diasRest!=null?amount(budget.diario):'—',delta!==null?'+'+money(delta)+' mañana':''],
        ['Días Restantes',budget.diasRest??'—'],
        ['Fin del Período',budget.finLabel||'—'],
        ['Presupuesto Mañana',available!=null&&budget.diasRest!=null?amount(budget.diarioManana):'—']
@@ -2189,13 +2259,13 @@ function renderOverview(){
      ${appQuickLink('Tarjeta de Crédito', first?'Próximas cuotas · '+amount(sum(tc.filter(row=>row.mes===first),'valorCuota')):'Sin cuotas registradas','tc')}
    </div>
  </section>
- <section class="app-surface home-activity" aria-labelledby="home-activity-title"><header class="app-section-header"><h2 id="home-activity-title">Actividad Financiera</h2></header><div class="ti-toolbar"><div class="tc-analysis-tabs"><button aria-pressed="${history}" onclick="overviewPref('mode','history')">Evolución</button><button aria-pressed="${!history}" onclick="overviewPref('mode','future')">Próximas Cuotas</button></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div id="ti-activity">${activity(selected)}</div>${v2Private?'<div class="ti-hidden">Gráfico oculto por privacidad visual</div>':'<div class="ti-chart-scroll"><div style="height:clamp(265px,30vw,350px);min-width:'+Math.max(320,periods.length*(history?112:90))+'px"><canvas id="ti-chart" role="img" aria-label="Actividad financiera por período"></canvas></div></div>'}<div class="ti-months">${periods.map((m,j)=>`<button data-month="${j}" aria-pressed="${j===selected}">${esc(fmtMesCorto(m))}</button>`).join('')}</div></section>
+ <section class="app-surface home-activity" aria-labelledby="home-activity-title"><header class="app-section-header"><h2 id="home-activity-title">Actividad Financiera</h2></header><div class="ti-toolbar"><div class="tc-analysis-tabs"><button aria-pressed="${history}" onclick="overviewPref('mode','history')">Evolución</button><button aria-pressed="${!history}" onclick="overviewPref('mode','future')">Próximas Cuotas</button></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div id="ti-activity">${activity(selected)}</div>${'<div class="ti-chart-scroll"><div style="height:clamp(265px,30vw,350px);min-width:'+Math.max(320,periods.length*(history?112:90))+'px"><canvas id="ti-chart" role="img" aria-label="Actividad financiera por período"></canvas></div></div>'}<div class="ti-months">${periods.map((m,j)=>`<button data-month="${j}" aria-pressed="${j===selected}">${esc(fmtMesCorto(m))}</button>`).join('')}</div></section>
  <div class="ut-grid app-surface home-utility-cards">${renderIpcCard(amount)}${renderLatamCard()}</div>
  </div>`;
  const select=j=>{if(!periods[j])return;selected=j;document.getElementById('ti-activity').innerHTML=activity(j);document.querySelectorAll('.ti-months button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.month)===j)))};
  document.querySelectorAll('.ti-months button').forEach(b=>b.addEventListener('click',()=>select(Number(b.dataset.month))));
  const canvas=document.getElementById('ti-chart');
- if(v2Private||!chartReady(canvas,periods.length>0))return;
+ if(!chartReady(canvas,periods.length>0))return;
  const tt=makeExternalTooltip(j=>fmtMesLabel(periods[j]),j=>specs.map(([l,c,v])=>({label:l,color:c,val:amount(v[j])})));
  const opts=stdBarOptions(tt);opts.layout={padding:{top:25}};opts.scales.y.ticks.callback=v=>(v<0?'−':'')+fmtM(Math.abs(v),true);opts.onClick=(ev,els,ch)=>{const hit=ch.getElementsAtEventForMode(ev,'index',{intersect:false},false)[0];if(hit)select(hit.index)};
  opts.plugins={...opts.plugins,legend:{display:false}};
@@ -2246,7 +2316,7 @@ if(r.m==='porcentaje'){input.value=pfPctText(pfPercent(r.v));input.onfocus=()=>{
 if(r.m==='valor ipc'){const partsKey='ipc|componentes ipc';const saved=pfPending.get(partsKey)?.value??otrosData[partsKey];let parts=Array.isArray(saved)&&saved.every(Number.isFinite)?saved.slice():[pfPercent(r.v)];const wrap=document.createElement('div');wrap.className='pf-ipc-parts';const total=document.createElement('strong');const list=document.createElement('div');list.className='pf-ipc-chips';const add=document.createElement('button');add.type='button';add.className='pf-ipc-add';add.textContent='+ Agregar';add.setAttribute('aria-label','Agregar porcentaje IPC');const sum=()=>parts.reduce((a,b)=>a+b,0);const save=()=>{total.textContent=pfPctText(sum());pfQueue(partsKey,c,'componentes ipc',parts.slice());pfQueue(k,c,r.m,pfPctText(sum()));};function draw(){list.replaceChildren();parts.forEach((p,i)=>{const row=document.createElement('div');row.className='pf-ipc-row';const n=document.createElement('input');n.inputMode='decimal';n.value=pfPctText(p);n.setAttribute('aria-label','Componente IPC '+(i+1));n.onfocus=()=>{n.value=n.value.replace('%','');};n.oninput=()=>{const v=n.value.trim().replace(',','.');if(/^-?\d+(\.\d+)?$/.test(v)){parts[i]=Number(v);save();}};n.onblur=()=>{n.value=pfPctText(parts[i]);pfFlush();};const del=document.createElement('button');del.type='button';del.textContent='×';del.setAttribute('aria-label','Eliminar componente '+(i+1));del.onclick=()=>{parts.splice(i,1);save();draw();};row.append(n,del);list.append(row);});list.append(add);}add.onclick=()=>{parts.push(0);save();draw();list.querySelector('.pf-ipc-row:last-of-type input')?.focus();};total.textContent=pfPctText(sum());label.append(total);section.append(label);wrap.append(list);section.append(wrap);draw();return true;}return false;}
 function pfDateISO(v){if(v==null||v==='')return '';let d;if(typeof v==='number'){d=new Date(Date.UTC(1899,11,30)+v*86400000);return Number.isFinite(d.getTime())?d.toISOString().slice(0,10):'';}const str=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(str))return str;const p=str.match(/^Date\((\d+),(\d+),(\d+)/);if(p)d=new Date(+p[1],+p[2],+p[3]);else d=new Date(str);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function pfTcEstimate(){const map={};tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado)).forEach(r=>map[r.mes]=(map[r.mes]||0)+r.valorCuota);return Object.entries(map).sort((a,b)=>monthKey(a[0])-monthKey(b[0]))[0]?.[1]??0;}
-function pfTypedField(r,c,label,section){const money=(c==='santander'&&r.m==='monto')||(c==='credito'&&r.m==='ahorro')||(c==='tc'&&['copec','total'].includes(r.m));const miles=c==='latam'&&['millas','gold','silver'].includes(r.m);const optional=c==='tc'&&r.m==='total';const input=document.createElement('input');input.setAttribute('aria-label',label.textContent);if(c==='santander'&&r.m==='fecha fin'){input.type='date';input.value=pfDateISO(r.v);input.className='pf-date';input.onchange=()=>{pfQueue(r.k,c,r.m,input.value);pfFlush();};label.append(input);section.append(label);const hint=document.createElement('small');hint.className='pf-field-hint';hint.textContent='Fecha de pago del sueldo';section.append(hint);return true;}if(!money&&!miles)return false;input.inputMode='numeric';const fmt=n=>(money?'$':'')+Math.round(n).toLocaleString('es-CL');input.value=optional&&(r.v==null||r.v==='')?'':fmt(parseMonto(r.v));if(optional){input.placeholder=fmt(pfTcEstimate());input.type='text';input.disabled=false;input.readOnly=false;input.classList.add('pf-billing-input');input.onfocus=()=>{if(input.value)input.select();};}input.oninput=()=>{const right=input.value.slice(input.selectionStart??input.value.length).replace(/\D/g,'').length;const digits=input.value.replace(/\D/g,'').slice(0,14);const value=optional&&!digits?'':Number(digits);input.value=value===''?'':fmt(value);let pos=input.value.length,left=right;while(pos>0&&left>0){pos--;if(/\d/.test(input.value[pos]))left--;}if(optional){pfQueue(r.k,c,r.m,value);}else{input.setSelectionRange(pos,pos);pfQueue(r.k,c,r.m,value);}if(optional)hint.textContent=value===''?'Automático · '+fmt(pfTcEstimate()):'Manual · facturación final';};input.onblur=()=>pfFlush();label.append(input);section.append(label);const hint=document.createElement('small');hint.className='pf-field-hint';if(optional){hint.textContent=input.value?'Manual · facturación final':'Automático · '+fmt(pfTcEstimate());section.append(hint);const actions=document.createElement('div');actions.className='pf-billing-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Editar monto';edit.onclick=()=>{input.focus();input.select();};const reset=document.createElement('button');reset.type='button';reset.textContent='Usar automático';reset.onclick=()=>{input.value='';input.placeholder=fmt(pfTcEstimate());pfQueue(r.k,c,r.m,'');hint.textContent='Automático · '+fmt(pfTcEstimate());pfFlush();};actions.append(edit,reset);section.append(actions);}else if(c==='santander'){hint.textContent='Saldo disponible en cuenta corriente';section.append(hint);}else if(c==='tc'){hint.textContent='Saldo reservado en otra cuenta corriente';section.append(hint);}return true;}
+function pfTypedField(r,c,label,section){const money=(c==='santander'&&r.m==='monto')||(c==='credito'&&r.m==='ahorro')||(c==='tc'&&['copec','total'].includes(r.m));const miles=c==='latam'&&['millas','gold','silver'].includes(r.m);const optional=c==='tc'&&r.m==='total';const input=document.createElement('input');if(money)input.dataset.privateAmount='';input.setAttribute('aria-label',label.textContent);if(c==='santander'&&r.m==='fecha fin'){input.type='date';input.value=pfDateISO(r.v);input.className='pf-date';input.onchange=()=>{pfQueue(r.k,c,r.m,input.value);pfFlush();};label.append(input);section.append(label);const hint=document.createElement('small');hint.className='pf-field-hint';hint.textContent='Fecha de pago del sueldo';section.append(hint);return true;}if(!money&&!miles)return false;input.inputMode='numeric';const fmt=n=>(money?'$':'')+Math.round(n).toLocaleString('es-CL');input.value=optional&&(r.v==null||r.v==='')?'':fmt(parseMonto(r.v));if(optional){input.placeholder=fmt(pfTcEstimate());input.type='text';input.disabled=false;input.readOnly=false;input.classList.add('pf-billing-input');input.onfocus=()=>{if(input.value)input.select();};}input.oninput=()=>{const right=input.value.slice(input.selectionStart??input.value.length).replace(/\D/g,'').length;const digits=input.value.replace(/\D/g,'').slice(0,14);const value=optional&&!digits?'':Number(digits);input.value=value===''?'':fmt(value);let pos=input.value.length,left=right;while(pos>0&&left>0){pos--;if(/\d/.test(input.value[pos]))left--;}if(optional){pfQueue(r.k,c,r.m,value);}else{input.setSelectionRange(pos,pos);pfQueue(r.k,c,r.m,value);}if(optional)hint.textContent=value===''?'Automático · '+fmt(pfTcEstimate()):'Manual · facturación final';};input.onblur=()=>pfFlush();label.append(input);section.append(label);const hint=document.createElement('small');hint.className='pf-field-hint';if(optional){hint.textContent=input.value?'Manual · facturación final':'Automático · '+fmt(pfTcEstimate());section.append(hint);const actions=document.createElement('div');actions.className='pf-billing-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Editar monto';edit.onclick=()=>{input.focus();input.select();};const reset=document.createElement('button');reset.type='button';reset.textContent='Usar automático';reset.onclick=()=>{input.value='';input.placeholder=fmt(pfTcEstimate());pfQueue(r.k,c,r.m,'');hint.textContent='Automático · '+fmt(pfTcEstimate());pfFlush();};actions.append(edit,reset);section.append(actions);}else if(c==='santander'){hint.textContent='Saldo disponible en cuenta corriente';section.append(hint);}else if(c==='tc'){hint.textContent='Saldo reservado en otra cuenta corriente';section.append(hint);}return true;}
 function pfRenderSettings(){const root=document.getElementById('page-content');const groups={};for(const [k,v] of Object.entries(otrosData)){if(!k.includes('|')||k==='ipc|componentes ipc')continue;const [c,m]=k.split('|');(groups[c]??=[]).push({k,m,v:pfPending.get(k)?.value??v});}if(!groups.tc)groups.tc=[];if(!groups.tc.some(r=>r.m==='total'))groups.tc.push({k:'tc|total',m:'total',v:pfPending.get('tc|total')?.value??''});root.innerHTML='<div class="pf-settings-head"><div><div class="pf-eyebrow">PREFERENCIAS</div><h1>Configuración</h1><p>Administra los parámetros de tu panel financiero.</p></div><button id="pf-settings-status" role="status" disabled></button></div><div class="pf-settings"></div>';root.querySelector('#pf-settings-status').onclick=pfFlush;const grid=root.querySelector('.pf-settings');const names={ipc:'Reajuste IPC',latam:'LATAM PASS',santander:'Santander',credito:'Créditos',tc:'Tarjeta de Crédito'};for(const [c,rows] of Object.entries(groups)){const section=document.createElement('section');const h=document.createElement('h2');h.textContent=names[c]||c;section.append(h);for(const r of rows){const label=document.createElement('label');const title=document.createElement('span');title.textContent=c==='ipc'?({'base old':'Base Old','porcentaje':'Porcentaje','valor ipc':'Valor IPC'}[r.m]||r.m):r.m.charAt(0).toUpperCase()+r.m.slice(1);if(c==='santander'&&r.m==='fecha fin')title.textContent='Fecha Fin';if(c==='tc'&&r.m==='copec')title.textContent='Ahorro para facturación';if(c==='tc'&&r.m==='total')title.textContent='Facturación final';label.append(title);if(c==='ipc'&&pfIpcField(r,c,label,section))continue;if(pfTypedField(r,c,label,section))continue;const input=document.createElement('input');input.value=String(r.v??'');input.setAttribute('aria-label',(names[c]||c)+' · '+r.m);if(typeof r.v==='number')input.inputMode='decimal';input.oninput=()=>{const raw=input.value;const value=typeof r.v==='number'&&raw.trim()!==''&&Number.isFinite(Number(raw))?Number(raw):raw;pfQueue(r.k,c,r.m,value);};input.onblur=()=>{if(pfPending.has(r.k))pfFlush();};label.append(title,input);section.append(label);}grid.append(section);}if(!Object.keys(groups).length)grid.textContent='No hay parámetros disponibles para esta cuenta.';pfSyncStatus();}
 
 pfBoot();
