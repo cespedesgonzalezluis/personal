@@ -258,13 +258,13 @@ summary::-webkit-details-marker { display: none; }
   transition:opacity .18s ease,transform .18s ease,visibility .18s;
 }
 #pf-toast[popover]:not(:popover-open) { display:none; }
-#pf-toast[data-kind=error] { --toast-tone:#ff9ab1; }
+#pf-toast[data-kind=error] { --toast-tone:var(--brand-coral); }
 #pf-toast.visible { visibility:visible; opacity:1; transform:none; pointer-events:auto; }
 #pf-toast .pf-toast-icon {
-  display:grid; place-items:center; width:40px; height:40px; border-radius:12px;
-  color:var(--toast-tone); background:color-mix(in srgb,var(--toast-tone) 14%,var(--brand-indigo));
+  display:grid; place-items:center; width:40px; height:40px; border-radius:9px;
+  color:#fff; background:var(--toast-tone);
 }
-#pf-toast svg { width:20px; height:20px; }
+#pf-toast svg { width:21px; height:21px; filter:drop-shadow(0 1px 1px #123c50a0); }
 #pf-toast .pf-toast-copy { display:grid; gap:2px; overflow-wrap:anywhere; }
 #pf-toast .pf-toast-title { font-size:14px; font-weight:750; line-height:1.3; }
 #pf-toast .pf-toast-detail { font-size:12px; color:#eee8ff; line-height:1.4; }
@@ -1130,7 +1130,7 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
      dialog.close();
      renderTC();
      pfToast('Compra eliminada','success','La proyección de cuotas se actualizó.');
-   }catch(error){status.textContent='No se pudo eliminar la compra. Reintenta.';}
+   }catch(error){status.textContent='';pfToast('No se pudo eliminar la compra','error','Intenta nuevamente.');}
    finally{setBusy(false);}
  };
  form.onsubmit=async event=>{
@@ -1171,7 +1171,8 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
      renderTC();
      pfToast(original?'Compra actualizada':'Compra guardada','success','La proyección de cuotas se actualizó.');
    }catch(error){
-     status.textContent=error.code==='23514'?'No se pudo cambiar el calendario. Revisa si hay cuotas pagadas.':'No se pudo confirmar el guardado. Reintenta para verificar esta misma compra.';
+     status.textContent='';
+     pfToast('No se pudo guardar la compra','error',error.code==='23514'?'Revisa si hay cuotas pagadas antes de cambiar el calendario.':'Reintenta para verificar esta misma compra.');
      save.textContent='Reintentar';
    }finally{setBusy(false);}
  };
@@ -1301,7 +1302,7 @@ function pfPrepareMonth(){
  const f=d.querySelector('form'),source=f.elements.source,target=f.elements.target,status=d.querySelector('p');for(const m of months.slice().reverse()){const o=document.createElement('option');o.value=m;o.textContent=fmtMesLabel(m);source.append(o);}source.value=selMonth;
  function suggest(){const k=monthKey(source.value)+1;target.value=Math.floor(k/12)+'-'+String(k%12+1).padStart(2,'0');}suggest();source.onchange=suggest;
  let busy=false;d.querySelector('button[type=button]').onclick=()=>{if(!busy)d.close();};d.oncancel=e=>{if(busy)e.preventDefault();};d.onclose=()=>d.remove();
- f.onsubmit=async e=>{e.preventDefault();if(busy)return;const [y,m]=target.value.split('-'),key=MESES[Number(m)-1]+'-'+y;if(!target.value||!MESES[Number(m)-1]||months.includes(key)){status.textContent='Selecciona un período que todavía no exista.';return;}const copies=rawData.filter(r=>r.mes===source.value).map(r=>({...r,mes:key,monto:null,sinMonto:true}));if(!copies.length)return;busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Creando '+copies.length+' movimientos…';try{await pfMonthlyWrite([...rawData,...copies],version,key);d.close();renderPage();pfQuickOpen();pfToast('Nuevo mes preparado');}catch(err){status.textContent=err.message;busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}};
+ f.onsubmit=async e=>{e.preventDefault();if(busy)return;const [y,m]=target.value.split('-'),key=MESES[Number(m)-1]+'-'+y;if(!target.value||!MESES[Number(m)-1]||months.includes(key)){status.textContent='Selecciona un período que todavía no exista.';return;}const copies=rawData.filter(r=>r.mes===source.value).map(r=>({...r,mes:key,monto:null,sinMonto:true}));if(!copies.length)return;busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Creando '+copies.length+' movimientos…';try{await pfMonthlyWrite([...rawData,...copies],version,key);d.close();renderPage();pfQuickOpen();pfToast('Nuevo mes preparado');}catch(err){status.textContent='';pfToast('No se pudo preparar el mes','error',err.message);busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}};
  document.body.append(d);
  d.setAttribute('aria-labelledby','movement-dialog-title');
  d.querySelector('h2').id='movement-dialog-title';
@@ -1352,7 +1353,8 @@ function pfToast(message,kind='success',detail=''){
    host.append(card);
  }
  card.classList.add('visible');
- card.querySelector('.pf-toast-title').textContent=message;
+ const title=String(message).trim();
+ card.querySelector('.pf-toast-title').textContent=title.charAt(0).toLocaleUpperCase('es-CL')+title.slice(1);
  const secondary=card.querySelector('.pf-toast-detail');
  secondary.textContent=detail;
  secondary.hidden=!detail;
@@ -1369,7 +1371,7 @@ function pfMoveOpen(index=-1){
  d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
  async function save(action){if(busy)return;if(action!=='delete'&&!f.reportValidity())return;if(action==='delete'&&!confirm('¿Eliminar este movimiento?'))return;
  const next=JSON.parse(base);let target=selMonth;if(action==='delete')next.splice(index,1);else{const [y,m]=field('mes').value.split('-'),raw=field('monto').value.replace(/\./g,'');if(!field('detalle').value.trim()||!MESES[Number(m)-1]||(raw!==''&&!/^-?\d+$/.test(raw))){status.textContent='Revisa el detalle, mes y monto.';return;}const row={detalle:field('detalle').value.trim(),tipo:field('tipo').value,mes:MESES[Number(m)-1]+'-'+y,monto:raw===''?null:Number(raw),sinMonto:raw===''};target=row.mes;if(action==='duplicate'||!original)next.push(row);else next[index]=row;}
- busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Guardando…';try{await pfMonthlyWrite(next,version,target);d.close();renderPage();pfToast(action==='delete'?'Movimiento eliminado':action==='duplicate'?'Movimiento duplicado':original?'Cambios guardados':'Movimiento creado');}catch(e){status.textContent=e.message;busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}}
+ busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Guardando…';try{await pfMonthlyWrite(next,version,target);d.close();renderPage();pfToast(action==='delete'?'Movimiento eliminado':action==='duplicate'?'Movimiento duplicado':original?'Cambios guardados':'Movimiento creado');}catch(e){status.textContent='';pfToast('No se pudo guardar el movimiento','error',e.message);busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}}
  f.onsubmit=e=>{e.preventDefault();save('save');};btn('delete').onclick=()=>save('delete');btn('duplicate').onclick=()=>save('duplicate');document.body.append(d);
  d.setAttribute('aria-labelledby','movement-dialog-title');
  d.querySelector('h2').id='movement-dialog-title';
@@ -2228,7 +2230,7 @@ async function pfCalcFlush(){clearTimeout(pfCalcTimer);if(pfCalcBusy||!pfCalcDra
 
 const pfStatus=t=>document.getElementById('pf-auth-status').textContent=t;
 async function pfLogin(){if(!pfClient)return;document.getElementById('pf-google').disabled=true;try{const {error}=await pfClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(e){pfStatus(e.message);document.getElementById('pf-google').disabled=false;}}
-async function pfLogout(){await pfFlush();await pfCalcFlush();if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy){alert('Hay cambios pendientes de sincronización. Reintenta antes de cerrar sesión.');return;}document.documentElement.classList.remove('pf-authenticated');const {error}=await pfClient.auth.signOut({scope:'local'});if(error){pfStatus('No se pudo cerrar sesión. Intenta nuevamente.');return;}location.replace(location.origin+location.pathname);}
+async function pfLogout(){await pfFlush();await pfCalcFlush();if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy){pfToast('Cambios pendientes de sincronización','error','Reintenta antes de cerrar sesión.');return;}const {error}=await pfClient.auth.signOut({scope:'local'});if(error){pfToast('No se pudo cerrar sesión','error','Intenta nuevamente.');return;}location.replace(location.origin+location.pathname);}
 async function pfBoot(){try{if(!pfClient)throw Error('No se pudo conectar con Supabase');const {data,error}=await pfClient.auth.getSession();if(error)throw error;if(!data.session){pfStatus('Ingresa con tu cuenta autorizada');return;}const u=await pfClient.auth.getUser();if(u.error)throw u.error;if(u.data.user?.email?.toLowerCase()!=='cespedesluis.gonzalez@gmail.com'||u.data.user?.app_metadata?.provider!=='google'){await pfClient.auth.signOut({scope:'local'});pfStatus('Cuenta no autorizada');return;}pfUser=u.data.user;await pfCalcLoad();document.documentElement.classList.add('pf-authenticated');pfStarted=true;pfClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){document.documentElement.classList.remove('pf-authenticated');location.replace(location.origin+location.pathname);}});await loadData();}catch(e){pfStatus(e.message);}finally{document.getElementById('pf-google').disabled=!pfClient;}}
 async function pfMergeSettings(){if(!pfUser)throw Error('Sesión requerida');const read=async()=>{const {data,error}=await pfClient.from('settings').select('category,metric,value').eq('user_id',pfUser.id);if(error)throw error;return Object.fromEntries((data||[]).map(r=>[r.category+'|'+r.metric,r.value]));};let cloud=await read();const marker='system|otros migrated';const required=['ipc|base old','ipc|porcentaje','ipc|valor ipc','santander|monto','santander|fecha fin','latam|millas','latam|gold','latam|silver','credito|ahorro','tc|copec','tc|total'];if(cloud[marker]!==true||!required.every(k=>Object.hasOwn(cloud,k))){const rows=await fetchSheet('Otros');const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const source={};for(const row of rows){const cells=row.c||[];const c=norm(String(cells[0]?.v??'').trim()),m=norm(String(cells[1]?.v??'').trim());if(c&&m)source[c+'|'+m]=cells[2]?.v??'';}if(!Object.hasOwn(source,'tc|total'))source['tc|total']='';if(!required.every(k=>Object.hasOwn(cloud,k)||(Object.hasOwn(source,k)&&(k==='tc|total'||source[k]!==''))))throw Error('Migración Otros incompleta: faltan parámetros en la fuente');const payload=Object.entries(source).filter(([k])=>!Object.hasOwn(cloud,k)).map(([k,value])=>{const [category,metric]=k.split('|');return {user_id:pfUser.id,category,metric,value};});if(payload.length){const {error}=await pfClient.from('settings').upsert(payload,{onConflict:'user_id,category,metric',ignoreDuplicates:true});if(error)throw error;}cloud=await read();if(!required.every(k=>Object.hasOwn(cloud,k)))throw Error('Migración Otros no verificada');const {error}=await pfClient.from('settings').upsert({user_id:pfUser.id,category:'system',metric:'otros migrated',value:true},{onConflict:'user_id,category,metric'});if(error)throw error;cloud=await read();if(cloud[marker]!==true)throw Error('Migración no confirmada');}pfCloud=cloud;otrosData=Object.fromEntries(Object.entries(cloud).filter(([k])=>!k.startsWith('system|')));otrosData._get=(t,m)=>otrosData[(t+'|'+m).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')]??null;}
 const pfPending=new Map();let pfTimer=null,pfSaving=false,pfFailed=false;
