@@ -248,32 +248,31 @@ summary::-webkit-details-marker { display: none; }
 .pf-quick-list label small { display: block; color: var(--muted); }
 .pf-move-primary, #pf-google, .pf-move-actions button[type=submit] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 #pf-toast {
-  --toast-tone:var(--green);
+  --toast-tone:var(--brand-turquoise);
   position:fixed; inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;
   z-index:60; margin:0 auto; width:min(360px,calc(100vw - 32px)); max-width:none;
   display:grid; grid-template-columns:40px minmax(0,1fr) 32px; align-items:center; gap:11px;
-  padding:14px; background:var(--card); color:var(--text); border:1px solid var(--border);
-  border-inline-start:4px solid var(--toast-tone); border-radius:16px;
+  padding:14px; background:var(--brand-indigo); color:#fff; border:1px solid #ffffff24; border-radius:16px;
   box-shadow:0 16px 44px #17122136,0 2px 8px #17122118;
   visibility:hidden; opacity:0; transform:translateY(8px); pointer-events:none;
   transition:opacity .18s ease,transform .18s ease,visibility .18s;
 }
 #pf-toast[popover]:not(:popover-open) { display:none; }
-#pf-toast[data-kind=error] { --toast-tone:var(--red); }
+#pf-toast[data-kind=error] { --toast-tone:#ff9ab1; }
 #pf-toast.visible { visibility:visible; opacity:1; transform:none; pointer-events:auto; }
 #pf-toast .pf-toast-icon {
   display:grid; place-items:center; width:40px; height:40px; border-radius:12px;
-  color:var(--toast-tone); background:color-mix(in srgb,var(--toast-tone) 14%,var(--card));
+  color:var(--toast-tone); background:color-mix(in srgb,var(--toast-tone) 14%,var(--brand-indigo));
 }
 #pf-toast svg { width:20px; height:20px; }
 #pf-toast .pf-toast-copy { display:grid; gap:2px; overflow-wrap:anywhere; }
 #pf-toast .pf-toast-title { font-size:14px; font-weight:750; line-height:1.3; }
-#pf-toast .pf-toast-detail { font-size:12px; color:var(--muted); line-height:1.4; }
+#pf-toast .pf-toast-detail { font-size:12px; color:#eee8ff; line-height:1.4; }
 #pf-toast button {
   display:grid; place-items:center; width:32px; height:32px; padding:0; min-height:0;
-  border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:20px;
+  border:0; border-radius:8px; background:transparent; color:#eee8ff; font-size:20px;
 }
-#pf-toast button:hover { background:var(--surface-nested); color:var(--text); }
+#pf-toast button:hover { background:#ffffff20; color:#fff; }
 html:not(.pf-authenticated) body > :not(#pf-login):not(script) { display: none !important; }
 html.pf-authenticated #pf-login { display: none; }
 #pf-login { min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at top right,var(--surface-nested),var(--bg) 60%); }
@@ -523,10 +522,6 @@ html[data-theme=dark] .tc-movement-detail {
 .tc-purchase-projection li { display:grid; grid-template-columns:25px minmax(0,1fr) auto; gap:8px; align-items:center; padding:5px 2px; }
 .tc-purchase-projection li+li { border-top:1px solid var(--border); }
 .tc-projection-number { display:grid; place-items:center; background:var(--card); color:var(--accent); border-radius:6px; font-size:11px; min-height:23px; }
-#pf-toast[data-kind=purchase] { --toast-tone:#fc4a78; background:#1b0088; color:#fff; border-color:#fc4a78; }
-#pf-toast[data-kind=purchase] .pf-toast-detail,#pf-toast[data-kind=purchase] button { color:#eee8ff; }
-#pf-toast[data-kind=purchase] .pf-toast-icon { color:#fff; background:#5e278d; }
-#pf-toast[data-kind=purchase] button:hover { background:#492696; color:#fff; }
 @media(max-width:420px) { .tc-purchase-fields { grid-template-columns:minmax(0,1fr); gap:8px; } }
 
 </style>
@@ -1134,7 +1129,7 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
      tcData=tcData.filter(row=>row.purchaseId!==id);
      dialog.close();
      renderTC();
-     pfToast('Compra eliminada','purchase','La proyección de cuotas se actualizó.');
+     pfToast('Compra eliminada','success','La proyección de cuotas se actualizó.');
    }catch(error){status.textContent='No se pudo eliminar la compra. Reintenta.';}
    finally{setBusy(false);}
  };
@@ -1174,7 +1169,7 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
      }
      dialog.close();
      renderTC();
-     pfToast(original?'Compra actualizada':'Compra guardada','purchase','La proyección de cuotas se actualizó.');
+     pfToast(original?'Compra actualizada':'Compra guardada','success','La proyección de cuotas se actualizó.');
    }catch(error){
      status.textContent=error.code==='23514'?'No se pudo cambiar el calendario. Revisa si hay cuotas pagadas.':'No se pudo confirmar el guardado. Reintenta para verificar esta misma compra.';
      save.textContent='Reintentar';
