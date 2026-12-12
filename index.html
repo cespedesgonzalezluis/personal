@@ -219,7 +219,7 @@ summary::-webkit-details-marker { display: none; }
 .tc-matrix th { color: var(--muted); background: var(--surface-nested); }
 .loan-heading > :nth-child(2) { flex: 1; min-width: 0; }
 .loan-main { margin-block: 12px; }
-.loan-ring { width: 74px; }
+.loan-ring { width: 86px; }
 .loan-monthly { margin-block: 8px; }
 .loan-timeline { gap: 4px; }
 .person-section h3 { margin-block: 8px; }
@@ -326,7 +326,10 @@ html.pf-authenticated #pf-login { display: none; }
 }
 .loan-ring { position: relative; padding: 0; background: transparent; color: var(--accent); }
 .loan-ring svg { width: 100%; }
-.loan-ring > div { position: absolute; inset: 12px; }
+.loan-ring > div { position: absolute; inset: 14px; background: transparent; }
+.loan-ring strong { font-size:16px; line-height:1.15; }
+.loan-ring small { font-size:9px; line-height:1.3; }
+.loan-main > :last-child { flex:1 1 135px; min-width:0; }
 .ledger-panel { display: grid; gap: 9px; }
 .ledger-panel > * { margin: 0; }
 .calc-rate { display: flex; align-items: center; gap: 8px; }
@@ -1524,9 +1527,8 @@ function renderAhorroMama(){
   document.getElementById('page-content').innerHTML=`
 <header class="v2-head"><div><h1>Ahorro Mamá</h1></div></header>
 <section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div></div><div class="mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'var(--green)'],['Gastos',fmtM(latest.gastos),'var(--red)'],['Resultado',signed(latest.neto),latest.neto<0?'var(--red)':latest.neto>0?'var(--green)':'var(--text)'],['Último Período',fmtMesLabel(latest.mes),'#f5f6fa']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></section>
-<div class="workspace">
-${UI.card('Evolución del ahorro',UI.periodToggle(mamaEvoRange,[{val:6,label:'6 Meses',fn:'setAhorroMamaRange(6,this)'},{val:0,label:'Todo',fn:'setAhorroMamaRange(0,this)'}],'ahorroMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="mama-chart" role="img" aria-label="Evolución de ahorro mamá"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--saldo-silver)',label:'Saldo Acumulado'}])}`)}
-<section class="v2-panel ledger-panel"><h2>Movimientos por mes</h2><div class="person-list savings-history">${history}</div></section></div>`;
+${UI.card('Evolución del Ahorro',UI.periodToggle(mamaEvoRange,[{val:6,label:'6 Meses',fn:'setAhorroMamaRange(6,this)'},{val:0,label:'Todo',fn:'setAhorroMamaRange(0,this)'}],'ahorroMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="mama-chart" role="img" aria-label="Evolución de ahorro mamá"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--saldo-silver)',label:'Saldo Acumulado'}])}`)}
+<section class="v2-panel ledger-panel"><h2>Movimientos por Mes</h2><div class="person-list savings-history">${history}</div></section>`;
   renderAhorroMamaChart(saldoPorMes);
 }
 const SAVINGS_ZERO_LABELS={id:'savingsZeroLabels',afterDatasetsDraw(chart){const ctx=chart.ctx,css=getComputedStyle(document.documentElement);ctx.save();ctx.font='700 11px '+SF;ctx.fillStyle=css.getPropertyValue('--text').trim()||'#211b39';ctx.strokeStyle=css.getPropertyValue('--card').trim()||'#fff';ctx.lineWidth=3;ctx.lineJoin='round';ctx.textAlign='center';const occupied=[];const zero=chart.scales.y.getPixelForValue(0);const draw=(ds,j)=>{if(!chart.isDatasetVisible(j))return;ds.data.forEach((v,k)=>{const el=chart.getDatasetMeta(j).data[k];if(!v||!el)return;const line=ds.type==='line',label=(v<0?'−':'')+fmtM(Math.abs(v),true),w=ctx.measureText(label).width+6;let y=line?el.y-9:zero+(v<0?8:-8);let top=v<0&&!line?y:y-12; if(line){while(occupied.some(r=>Math.abs(r.x-el.x)<(r.w+w)/2&&Math.abs(r.top-top)<15)){y-=16;top-=16;}if(top<chart.chartArea.top-24){y=el.y+20;top=y-12;}}ctx.textBaseline=!line&&v<0?'top':'bottom';ctx.strokeText(label,el.x,y);ctx.fillText(label,el.x,y);occupied.push({x:el.x,w,top});});};chart.data.datasets.forEach((ds,j)=>{if(ds.type!=='line')draw(ds,j)});chart.data.datasets.forEach((ds,j)=>{if(ds.type==='line')draw(ds,j)});ctx.restore();}};
@@ -1606,9 +1608,8 @@ function renderMama(){
   document.getElementById('page-content').innerHTML=`
 <header class="v2-head"><div><h1>Mamá</h1></div></header>
 <section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div></div><div class="mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'var(--green)'],['Gastos',fmtM(latest.gastos),'var(--red)'],['Resultado',signed(latest.neto),latest.neto<0?'var(--red)':latest.neto>0?'var(--green)':'var(--text)'],['Último Período',fmtMesLabel(latest.mes),'#f5f6fa']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></section>
-<div class="workspace">
-${UI.card('Evolución del saldo',UI.periodToggle(newMamaEvoRange,[{val:6,label:'6 Meses',fn:'setNewMamaRange(6,this)'},{val:0,label:'Todo',fn:'setNewMamaRange(0,this)'}],'newMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="new-mama-chart" role="img" aria-label="Evolución de la cuenta mamá"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--saldo-silver)',label:'Saldo Acumulado'}])}`)}
-<section class="v2-panel ledger-panel"><h2>Movimientos por mes</h2><div class="person-list savings-history">${history}</div></section></div>`;
+${UI.card('Evolución del Saldo',UI.periodToggle(newMamaEvoRange,[{val:6,label:'6 Meses',fn:'setNewMamaRange(6,this)'},{val:0,label:'Todo',fn:'setNewMamaRange(0,this)'}],'newMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="new-mama-chart" role="img" aria-label="Evolución de la cuenta mamá"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--saldo-silver)',label:'Saldo Acumulado'}])}`)}
+<section class="v2-panel ledger-panel"><h2>Movimientos por Mes</h2><div class="person-list savings-history">${history}</div></section>`;
   renderNewMamaChart(saldoPorMes);
 }
 function renderNewMamaChart(saldoPorMes){
@@ -1691,10 +1692,10 @@ function renderPendientes(){
   document.getElementById('page-content').innerHTML=`
 <header class="v2-head"><div><h1>Pendientes</h1></div></header>
 <section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Total Pendiente</div><div class="v2-value">${fmtM(totalPend)} <span class="mw-currency">CLP</span></div></div><div class="mw-metrics">${[['Cuota Mensual Total',fmtM(activos.reduce((a,i)=>a+i.valorCuota,0))],['Responsables',distSegs.length],['Compromisos Activos',activos.length],['Cuotas Restantes',activos.reduce((a,i)=>a+i.pendientesCount,0)]].map(([l,v])=>`<div class="mw-metric"><div class="mw-label">${esc(l)}</div><strong>${esc(String(v))}</strong></div>`).join('')}</div></section>
-<div class="workspace"><section class="v2-panel ledger-panel"><h2>Por responsable</h2>
+${UI.card('Proyección de Pagos',`<div style="font-size:11px;color:var(--muted)">${proy.length} Meses</div>`,`<div class="ti-chart-scroll"><div id="pending-chart-size" style="position:relative;height:265px"><canvas id="pend-proy" role="img" aria-label="Proyección de Pagos pendientes"></canvas></div></div>`)}
+<section class="v2-panel ledger-panel"><h2>Por Responsable</h2>
 <div class="person-list pending-person-list">${distSegs.map(d=>{const items=activos.filter(it=>it.responsable===d.label),quota=items.reduce((a,it)=>a+it.valorCuota,0),pct=totalDist>0?Math.max(0,Math.min(100,d.amt/totalDist*100)):0;return `<details class="person-card"><summary><div class="person-avatar" aria-hidden="true">${esc(d.label.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(d.label)}</strong><div class="v2-muted">${items.length} Compromisos Activos</div></div><div class="person-amount person-dual"><div><div class="v2-muted">Pendiente</div><strong>${fmtM(d.amt)}</strong></div><div><div class="v2-muted">Cuota Mensual</div><strong>${fmtM(quota)}</strong></div></div><span class="commit-chevron" aria-hidden="true">⌄</span><div class="person-share"><div class="v2-track"><i style="width:${pct}%"></i></div><div class="person-share-label"><span>${Math.round(pct)}% del Total</span><span class="person-open-label"></span></div></div></summary><div class="person-body"><div class="person-section">COMPROMISOS ACTIVOS</div>${pendingFullCards(items)}</div></details>`}).join('')||'<div class="v2-muted">Sin Compromisos Activos.</div>'}</div>
-</section>
-${UI.card('Proyección de pagos',`<div style="font-size:11px;color:var(--muted)">${proy.length} Meses</div>`,`<div class="ti-chart-scroll"><div id="pending-chart-size" style="position:relative;height:265px"><canvas id="pend-proy" role="img" aria-label="Proyección de pagos pendientes"></canvas></div></div>`)}</div>`;
+</section>`;
 
   requestAnimationFrame(()=>{
     const canvas=document.getElementById('pend-proy');
