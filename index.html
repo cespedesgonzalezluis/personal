@@ -1174,6 +1174,11 @@ dialog.pf-confirm::backdrop{background:rgba(21,26,60,.5);backdrop-filter:blur(4p
 #v2-overview .ut-cmp-head strong,#v2-overview .ut-footer strong{font-size:15px}
 #v2-overview .ut-mile-track{height:6px}
 #v2-overview .home-utility-summary{gap:3px}
+</style><style>
+.tc-purchase-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
+.tc-purchase-dialog form input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--accent);margin:0;cursor:pointer}
+.tc-link-person[hidden],.tc-link-person .pf-suggest[hidden]{display:none!important}
+.tc-link-person .pf-suggest{position:static;max-height:160px;overflow:auto}
 </style></head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
@@ -1601,14 +1606,14 @@ async function pfMonthlyLoad(){
  if(!Array.isArray(saved))throw Error('Faltan los movimientos mensuales en Supabase');
  return saved;
 }
-const tcPurchaseFields='id,description,purchase_date,total_clp,installments,first_due_month';
+const tcPurchaseFields='id,description,purchase_date,total_clp,installments,first_due_month,pending_responsible';
 function tcPurchaseRows(purchase){
  const [year,month]=purchase.first_due_month.split('-').map(Number);
  const base=Math.floor(purchase.total_clp/purchase.installments);
  const extra=purchase.total_clp%purchase.installments;
  return Array.from({length:purchase.installments},(_,i)=>{
    const offset=month-1+i;
-   return {purchaseId:purchase.id,installmentKey:'purchase:'+purchase.id+':'+i,movimiento:purchase.description,fecha:purchase.purchase_date+'T12:00:00',
+   return {pendingResponsible:purchase.pending_responsible,quotaNumber:i+1,purchaseId:purchase.id,installmentKey:'purchase:'+purchase.id+':'+i,movimiento:purchase.description,fecha:purchase.purchase_date+'T12:00:00',
      total:purchase.total_clp,cuotas:purchase.installments,mes:MESES[offset%12]+'-'+(year+Math.floor(offset/12)),
      valorCuota:base+Number(i<extra),estado:'pendiente'};
  });
@@ -1720,7 +1725,8 @@ async function tcPurchaseEdit(button){
 }
 function tcPurchaseOpen(original=null,statuses=new Map()){
  if(!pfUser||document.querySelector('.tc-purchase-dialog[open]'))return;
- const locked=Boolean(original&&[...statuses].some(([key,paid])=>paid&&key.startsWith('purchase:'+original.id+':')));
+ const pendingPaid=Boolean(original&&[...statuses].some(([k,v])=>v&&k.startsWith('pend:tc|'+original.id+'|link:')));
+ const locked=pendingPaid||Boolean(original&&[...statuses].some(([key,paid])=>paid&&key.startsWith('purchase:'+original.id+':')));
  const dialog=document.createElement('dialog');
  dialog.className='pf-move-dialog tc-purchase-dialog';
  dialog.setAttribute('aria-labelledby','tc-purchase-title');
@@ -1733,6 +1739,8 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
      <label>Número de Cuotas<input type="number" name="installments" min="1" max="120" step="1" value="1" required></label>
      <fieldset class="tc-due-picker"><legend>Mes Cuota</legend><div><select name="dueMonth" aria-label="Mes de la primera cuota">${MESES.map((month,i)=>`<option value="${i+1}">${capFirst(month)}</option>`).join('')}</select><input type="number" name="dueYear" aria-label="Año de la primera cuota" min="1900" max="9990" step="1" required></div></fieldset>
    </div>
+   <label class="tc-link-check"><input type="checkbox" name="toPending">Agregar también a Pendientes</label>
+   <div class="tc-link-person" hidden><label>Responsable<input name="resp" maxlength="80" autocomplete="off" placeholder="Escribe un nombre…"></label></div>
    ${locked?'<p class="v2-muted">Para cambiar el monto o el calendario, primero devuelve a pendiente las cuotas pagadas.</p>':''}
    <section class="tc-purchase-projection" data-projection hidden aria-label="Proyección de cuotas"></section>
    <p class="pf-move-status" role="status"></p>
@@ -1753,13 +1761,28 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
  installments.value=original?.installments||1;
  dueMonth.value=String(Number(month));
  dueYear.value=year;
+ const {toPending,resp}=form.elements;
+ toPending.checked=Boolean(original?.pending_responsible);
+ resp.value=original?.pending_responsible||'';
+ resp.readOnly=pendingPaid;
+ pfSuggest(resp,()=>pendientesData.map(r=>r.responsable));
+ function syncLink(){
+   form.querySelector('.tc-link-person').hidden=!toPending.checked;
+   resp.required=toPending.checked;
+   resp.disabled=!toPending.checked;
+   resp.setCustomValidity(toPending.checked&&!resp.value.trim()?'Ingresa un responsable.':'');
+ }
+ syncLink();
+ toPending.onchange=()=>{syncLink();if(toPending.checked)resp.focus()};
+ resp.addEventListener('input',syncLink);
+ const refresh=()=>{pendRebuild();if(document.documentElement.dataset.page==='pendientes')renderPendientes();else renderTC()};
  const scheduleFields=[date,amount,installments,dueMonth,dueYear];
  for(const field of scheduleFields)field.disabled=locked;
  let busy=false;
  const id=original?.id||crypto.randomUUID();
  let submitted=null;
  function values(){
-   return {description:description.value.trim(),purchase_date:date.value,total_clp:Number(amount.value.replace(/\D/g,'')),
+   return {pending_responsible:toPending.checked?resp.value.trim():null,description:description.value.trim(),purchase_date:date.value,total_clp:Number(amount.value.replace(/\D/g,'')),
      installments:Number(installments.value),first_due_month:`${dueYear.value}-${dueMonth.value.padStart(2,'0')}-01`};
  }
  function validate(){
@@ -1787,7 +1810,7 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
  dialog.oncancel=event=>{if(busy)event.preventDefault();};
  dialog.onclose=()=>dialog.remove();
  if(remove)remove.onclick=async()=>{
-   if(busy||!(await pfConfirm('¿Eliminar esta compra?','Se borrarán todas sus cuotas y la proyección se actualizará.')))return;
+   if(busy||!(await pfConfirm('¿Eliminar esta compra?',original.pending_responsible?'También se eliminará el cargo de '+original.pending_responsible+' en Pendientes y su historial de pagos.':'Se borrarán todas sus cuotas y la proyección se actualizará.')))return;
    setBusy(true);
    status.textContent='Eliminando…';
    try{
@@ -1795,7 +1818,7 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
      if(error)throw error;
      tcData=tcData.filter(row=>row.purchaseId!==id);
      dialog.close();
-     renderTC();
+     refresh();
      pfToast('Compra eliminada','success','La proyección de cuotas se actualizó.');
    }catch(error){status.textContent='';pfToast('No se pudo eliminar la compra','error','Intenta nuevamente.');}
    finally{setBusy(false);}
@@ -1806,7 +1829,9 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
    if(!submitted){
      validate();
      if(!form.reportValidity())return;
+     if(original?.pending_responsible&&!toPending.checked&&!(await pfConfirm('¿Quitar de Pendientes?','Se conservará la compra y se eliminará el cargo vinculado con sus pagos.','Quitar')))return;
      submitted=values();
+     toPending.disabled=resp.disabled=true;
      for(const field of [description,...scheduleFields])field.disabled=true;
    }
    setBusy(true);
@@ -1834,8 +1859,9 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
        portalSave('tc-mov','');
        portalSave('tc-quick',tcQuick);
      }
+     if(original)pfStatuses=latest;
      dialog.close();
-     renderTC();
+     refresh();
      pfToast(original?'Compra actualizada':'Compra guardada','success','La proyección de cuotas se actualizó.');
    }catch(error){
      status.textContent='';
@@ -2183,7 +2209,7 @@ function renderTC(){
   const movsMap={};
   tcData.forEach(r=>{
     const k=tcMovementKey(r);
-    if(!movsMap[k]) movsMap[k]={purchaseId:r.purchaseId,movimiento:r.movimiento,fecha:r.fecha,total:r.total,cuotas:r.cuotas,valorCuota:r.valorCuota,pendientesCount:0,pendientesMonto:0,mesFin:'',mesCompra:fechaToMesKey(r.fecha),installments:[]};
+    if(!movsMap[k]) movsMap[k]={pendingResponsible:r.pendingResponsible,purchaseId:r.purchaseId,movimiento:r.movimiento,fecha:r.fecha,total:r.total,cuotas:r.cuotas,valorCuota:r.valorCuota,pendientesCount:0,pendientesMonto:0,mesFin:'',mesCompra:fechaToMesKey(r.fecha),installments:[]};
     const m=movsMap[k];
     m.installments.push(r);
     if(ESTADO_PENDIENTE.has(r.estado)){m.pendientesCount++;m.pendientesMonto+=r.valorCuota;if(!m.mesFin||monthKey(r.mes)>monthKey(m.mesFin))m.mesFin=r.mes;}
@@ -2399,10 +2425,16 @@ function pendParse(rowsPend){
    estado:String(r.c[8]?.v||'').toLowerCase().trim()
  })).filter(r=>r.responsable&&r.mes);
 }
-function pendItemKey(r){return r.responsable+'|'+r.detalle+'|'+r.fecha}
+function pendItemKey(r){return r.purchaseId?'tc|'+r.purchaseId+'|link': r.responsable+'|'+r.detalle+'|'+r.fecha}
 function pendPayKey(itemKey,n){return 'pend:'+itemKey+':'+n}
 function pendRebuild(){
  pendientesData=pendParse(pfPendRaw.map(row=>({c:row.map((v,i)=>({v:[2,6].includes(i)?pfDateValue(v):v}))})));
+ for(const row of tcData){
+   if(!row.purchaseId||!row.pendingResponsible)continue;
+   pendientesData.push({purchaseId:row.purchaseId,responsable:row.pendingResponsible,detalle:row.movimiento,
+    fecha:pfDateValue(pfDateSerial(...row.fecha.slice(0,10).split('-').map(Number))),total:row.total,
+    cuotas:row.cuotas,cuotaNum:row.quotaNumber,mes:row.mes,monto:row.valorCuota,estado:'pendiente'});
+ }
  pendientesData.forEach(r=>{r.key=pendPayKey(pendItemKey(r),r.cuotaNum);if(pfStatuses.has(r.key))r.estado=pfStatuses.get(r.key)?'pagado':'pendiente';});
 }
 function pendRawKey(row){return String(row[0]||'').trim()+'|'+String(row[1]||'').trim()+'|'+String(pfDateValue(row[2])||'')}
@@ -2463,6 +2495,7 @@ async function pendDelete(btn){
 function pendDialog(k=null){
  if(!pfUser||document.querySelector('.pend-dialog[open]'))return;
  const rows=k?pendientesData.filter(r=>pendItemKey(r)===k):[],first=rows[0];
+ if(first?.purchaseId)return tcPurchaseEdit({dataset:{purchaseId:first.purchaseId}});
  const paidSet=new Set(rows.filter(r=>!ESTADO_PENDIENTE.has(r.estado)).map(r=>r.cuotaNum));
  const resps=[...new Set(pendientesData.map(r=>r.responsable))].sort((a,b)=>a.localeCompare(b,'es'));
  const mk=rows.length?rows.reduce((a,r)=>monthKey(r.mes)<monthKey(a.mes)?r:a):null;
@@ -2800,7 +2833,7 @@ function pendQuotaBlock(m){
  return `<details class="pend-pay"${pendOpen.has(m.key)?' open':''} data-k="${esc(m.key)}" ontoggle="this.open?pendOpen.add(this.dataset.k):pendOpen.delete(this.dataset.k)"><summary>Pagos y cuotas</summary><div class="cr-pay"><div class="cr-pay-head"><strong>Registro de cuotas</strong><span class="v2-muted">Toca una cuota para marcarla o deshacerla</span></div>${head}${bulk}<div class="cr-grid">${items}</div>${more}</div></details>`;
 }
 function pendingFullCards(items){
- return '<div class="commit-list">'+items.map(m=>{const count=Math.max(0,m.cuotas-m.pagadas),pct=m.cuotas>0?Math.max(0,Math.min(100,m.pagadas/m.cuotas*100)):0,paid=m.total>0?m.total-m.montoPendiente:m.pagadas*m.valorCuota;return '<article class="pending-full"><div class="pending-full-head"><div><strong>'+esc(m.detalle)+'</strong> '+(count===1?UI.pillUltima():'')+'<div class="v2-muted">'+esc(fmtFecha(m.fecha))+' · Finaliza '+esc(fmtMesCorto(m.mesFin))+'</div></div><div class="pending-full-amount"><small>Cuota Mensual</small><strong>'+fmtM(m.valorCuota)+'</strong><span class="pend-tools"><button type="button" class="pend-edit" data-k="'+esc(m.key)+'" onclick="pendDialog(this.dataset.k)" aria-label="Editar pendiente" title="Editar">✎</button></span></div></div><div class="pending-full-progress">'+(m.cuotas>0&&m.cuotas<=48?'<div class="quota-segments" aria-hidden="true">'+Array.from({length:m.cuotas},(_,k)=>'<i class="'+(k<m.pagadas?'done':'')+'"></i>').join('')+'</div>':'<div class="v2-track"><i style="width:'+pct+'%"></i></div>')+'<div class="v2-muted">'+m.pagadas+'/'+m.cuotas+' Cuotas Pagadas · '+count+' Restantes</div></div><div class="pending-full-metrics">'+[['Total',fmtM(m.total)],['Pagado',fmtM(paid)],['Pendiente',fmtM(m.montoPendiente)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div>'+pendQuotaBlock(m)+'</article>'}).join('')+'</div>';
+ return '<div class="commit-list">'+items.map(m=>{const count=Math.max(0,m.cuotas-m.pagadas),pct=m.cuotas>0?Math.max(0,Math.min(100,m.pagadas/m.cuotas*100)):0,paid=m.total>0?m.total-m.montoPendiente:m.pagadas*m.valorCuota;return '<article class="pending-full"><div class="pending-full-head"><div><strong>'+esc(m.detalle)+'</strong> '+(count===1?UI.pillUltima():'')+'<div class="v2-muted">'+(m.purchaseId?'Tarjeta de Crédito · ':'')+esc(fmtFecha(m.fecha))+' · Finaliza '+esc(fmtMesCorto(m.mesFin))+'</div></div><div class="pending-full-amount"><small>Cuota Mensual</small><strong>'+fmtM(m.valorCuota)+'</strong><span class="pend-tools"><button type="button" class="pend-edit" data-k="'+esc(m.key)+'" onclick="pendDialog(this.dataset.k)" aria-label="Editar pendiente" title="Editar">✎</button></span></div></div><div class="pending-full-progress">'+(m.cuotas>0&&m.cuotas<=48?'<div class="quota-segments" aria-hidden="true">'+Array.from({length:m.cuotas},(_,k)=>'<i class="'+(k<m.pagadas?'done':'')+'"></i>').join('')+'</div>':'<div class="v2-track"><i style="width:'+pct+'%"></i></div>')+'<div class="v2-muted">'+m.pagadas+'/'+m.cuotas+' Cuotas Pagadas · '+count+' Restantes</div></div><div class="pending-full-metrics">'+[['Total',fmtM(m.total)],['Pagado',fmtM(paid)],['Pendiente',fmtM(m.montoPendiente)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div>'+pendQuotaBlock(m)+'</article>'}).join('')+'</div>';
 }
 function renderPendientes(){
   hideTooltip();
@@ -2809,8 +2842,8 @@ function renderPendientes(){
   // Construir ítems agrupados
   const itemsMap={};
   pendientesData.forEach(r=>{
-    const k=r.responsable+'|'+r.detalle+'|'+r.fecha;
-    if(!itemsMap[k]) itemsMap[k]={key:k,responsable:r.responsable,detalle:r.detalle,fecha:r.fecha,total:r.total,cuotas:r.cuotas,valorCuota:r.monto,pendientesCount:0,montoPendiente:0,mesFin:''};
+    const k=pendItemKey(r);
+    if(!itemsMap[k]) itemsMap[k]={key:k,purchaseId:r.purchaseId,responsable:r.responsable,detalle:r.detalle,fecha:r.fecha,total:r.total,cuotas:r.cuotas,valorCuota:r.monto,pendientesCount:0,montoPendiente:0,mesFin:''};
     const it=itemsMap[k];
     if(ESTADO_PENDIENTE.has(r.estado)){it.pendientesCount++;it.montoPendiente+=r.monto;if(!it.mesFin||monthKey(r.mes)>monthKey(it.mesFin))it.mesFin=r.mes;}
     if(r.monto>0) it.valorCuota=r.monto;
@@ -2833,12 +2866,12 @@ function renderPendientes(){
 
   // Filtrar
   const filteredItems=activos;
-  const filteredKeys=new Set(filteredItems.map(i=>i.responsable+'|'+i.detalle+'|'+i.fecha));
+  const filteredKeys=new Set(filteredItems.map(i=>i.key));
   const totalPend=filteredItems.reduce((a,i)=>a+i.montoPendiente,0);
 
   // Proyección
   const proyMap={};
-  pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&filteredKeys.has(r.responsable+'|'+r.detalle+'|'+r.fecha))
+  pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&filteredKeys.has(pendItemKey(r)))
     .forEach(r=>{proyMap[r.mes]=(proyMap[r.mes]||0)+r.monto;});
   const proy=Object.entries(proyMap).sort((a,b)=>monthKey(a[0])-monthKey(b[0]));
 
@@ -2997,7 +3030,7 @@ function tcMovementList(items){
    const chip=done?'<span class="chip pos">Pagado</span>':total===1?'<span class="chip">Pago único</span>':remaining===1?'<span class="chip info">Última cuota</span>':'<span class="chip">'+remaining+' restantes</span>';
    const segs=total<=24?'<div class="tc-segs" aria-hidden="true">'+Array.from({length:total},(_,k)=>'<i class="'+(k<move.pagadas?'done':'')+'"></i>').join('')+'</div>':'<div class="x-pbar" aria-hidden="true"><i style="width:'+Math.round(move.pagadas/total*100)+'%"></i></div>';
    return `<details class="tc-movement"><summary><span class="tc-avatar" style="--c:${hue}" aria-hidden="true">${esc((move.movimiento||'?').trim().charAt(0).toUpperCase())}</span><div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))} · ${fmtM(move.valorCuota)} al mes</small></div><div class="tc-movement-count">${segs}<span class="tc-count-line"><span>${move.pagadas}/${total} pagadas</span>${chip}</span></div><div class="tc-movement-amount"><strong>${fmtM(move.pendientesMonto)}</strong><small>Pendiente</small></div><span class="tc-movement-chevron" aria-hidden="true">›</span></summary>
-   <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong><span>Total de la compra · ${fmtM(move.total)}</span>${move.purchaseId?`<button type="button" data-purchase-id="${esc(move.purchaseId)}" onclick="tcPurchaseEdit(this)">Editar compra</button>`:''}</div><ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>
+   <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong>${move.pendingResponsible?`<span>Pendientes · ${esc(move.pendingResponsible)}</span>`:''}<span>Total de la compra · ${fmtM(move.total)}</span>${move.purchaseId?`<button type="button" data-purchase-id="${esc(move.purchaseId)}" onclick="tcPurchaseEdit(this)">Editar compra</button>`:''}</div><ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>
    <div class="tc-quota-legend"><span><i class="tc-quota is-paid" aria-hidden="true">✓</i>Pagada</span><span><i class="tc-quota"></i>Pendiente</span><span><i class="tc-quota is-current"></i>Mes actual</span></div></div></details>`;
  }).join('')+'</div>';
 }
