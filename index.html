@@ -1433,6 +1433,22 @@ html[data-theme=dark]{--unreg-soft:rgba(238,255,65,.13);--unreg-line:rgba(238,25
 .monthly-group.is-unregistered>summary{background:var(--unreg-soft);box-shadow:inset 3px 0 0 var(--unreg-line);border-radius:12px}
 .monthly-unregistered.chip{background:var(--unreg);color:#3b4200;font-weight:700;border-color:transparent}
 html[data-theme=dark] .monthly-unregistered.chip{background:rgba(238,255,65,.2);color:#f4ff9a}
+/* ── Tarjetas de resumen más bajas (todas las páginas) ── */
+.account-summary .summary-balance{min-height:0;padding:14px 20px;justify-content:center}
+.account-summary .summary-balance .v2-value{font-size:clamp(24px,2.7vw,34px);line-height:1.15}
+.account-summary .mw-metric{padding:12px 16px}
+.account-summary .mw-metric strong{font-size:clamp(17px,1.8vw,22px);line-height:1.2}
+.tc-trio .mw-metric{gap:1px;align-content:center}
+.tc-trio .mw-metric .v2-link{font-size:clamp(17px,1.8vw,22px);line-height:1.2}
+html[data-page=mensual] .mw-metric:nth-child(-n+2){padding:16px 20px}
+html[data-page=mensual] .mw-metric:nth-child(-n+2) strong{font-size:clamp(22px,2.6vw,30px)}
+html[data-page=mensual] .mw-board .mw-combo{padding:14px 20px;gap:20px}
+html[data-page=mensual] .mw-combo .v2-value{font-size:clamp(22px,2.6vw,32px)}
+html[data-page=mensual] .mw-board .mw-tc{padding:14px 20px}
+html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
+.x-stat{padding:14px 18px;gap:12px}.x-stat .x-ico{flex-basis:42px;width:42px;height:42px}.x-stat .x-ico svg{width:20px;height:20px}
+.pend-summary .summary-balance,.mama-sum{padding:14px 20px}
+@media(max-width:860px){.account-summary .summary-balance{padding:12px 16px}}
 </style>
 <style>
 #v2-overview .salary-note{color:var(--muted);font-size:13px}
@@ -1647,7 +1663,7 @@ let rawData=[], tcData=[], credData=[], mamaData=[], mamaTransData=[], pendiente
 let months=[], selMonth='', evoRange=12, mamaEvoRange=12, newMamaEvoRange=12;
 let charts={}, tcFiltroMes='', tcFiltroMov='';
 let ahorroCredito=0, inicioAhorro='';
-let pendDistFiltro='',pendRange=18;
+let pendDistFiltro='',pendRange=6;
 
 // ── TOOLTIP ──
 const tip = document.getElementById('chartTooltip');
@@ -3017,7 +3033,7 @@ function pendDialog(k=null){
 }
 
 // ── PÁGINA: CRÉDITOS ──
-let creditProjectionRange=18,creditAdjusting='';
+let creditProjectionRange=6,creditAdjusting='';
 const creditVariable=d=>/hipotecario/i.test(d||'');
 const creditAdjKey=d=>'system|credito-ajustes:'+d;
 function creditAdjustList(d){const v=pfCloud[creditAdjKey(d)];return Array.isArray(v)?v.filter(a=>a&&a.desde>0&&a.valor>0).sort((a,b)=>a.desde-b.desde):[]}
@@ -3160,7 +3176,7 @@ function renderCreditos(){
 <section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Suma Estimada de Cuotas Pendientes</div><div class="v2-value">${fmtM(totalPendiente)} <span class="mw-currency">CLP</span></div><div class="v2-muted">No equivale al capital insoluto</div></div><div class="mw-metrics">${[['Cuota Mensual Total',fmtM(totalCuotaMes)],['Cuotas Restantes',activos.reduce((a,c)=>a+c.pendientes,0)],['Próxima Finalización',milestones.length?fmtMesLabel(milestones[0].mesFin):'—']].map(([l,v])=>`<div class="mw-metric"><div class="mw-label">${esc(l)}</div><strong>${esc(String(v))}</strong></div>`).join('')}${goalTile}</div></section>
 <section class="v2-panel ledger-panel"><h2>Créditos activos</h2>
 <div class="loan-grid credit-active-grid">${activos.map(cardHTML).join('')||emptyHTML('Sin créditos activos')}</div></section>
-<div class="workspace cr-workspace"><section class="v2-panel loan-projection"><div class="card-header"><h2>Proyección de Cuotas Mensuales</h2>${UI.periodToggle(creditProjectionRange,[{val:18,label:'18 Meses',fn:'setCreditProjectionRange(18)'},{val:0,label:'Todo',fn:'setCreditProjectionRange(0)'}],'creditos')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="ti-chart-scroll"><div id="credit-chart-size" class="tc-chart-box"><canvas id="v2-credit-chart" role="img" aria-label="Proyección mensual de créditos"></canvas></div></div></div></section>
+<div class="workspace cr-workspace"><section class="v2-panel loan-projection"><div class="card-header"><h2>Proyección de Cuotas Mensuales</h2>${UI.periodToggle(creditProjectionRange,[{val:6,label:'6 Meses',fn:'setCreditProjectionRange(6)'},{val:0,label:'Todo',fn:'setCreditProjectionRange(0)'}],'creditos')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="ti-chart-scroll"><div id="credit-chart-size" class="tc-chart-box"><canvas id="v2-credit-chart" role="img" aria-label="Proyección mensual de créditos"></canvas></div></div></div></section>
 
 </div><details class="loan-card loan-history"><summary><div class="loan-heading"><span class="loan-icon" style="color:var(--green)">✓</span><div><strong>Créditos Finalizados</strong><div class="v2-muted">${pagados.length} Créditos Completados</div></div><span class="commit-chevron">⌄</span></div></summary><div class="loan-grid loan-history-body">${pagados.map(cardHTML).join('')||emptyHTML('Sin créditos finalizados')}</div></details>`;
   destroyChart('v2credit');
@@ -3402,7 +3418,7 @@ function renderPendientes(){
   document.getElementById('page-content').innerHTML=`
 <header class="v2-head"><div><h1>Pendientes</h1></div><button type="button" class="pf-move-primary" onclick="pendDialog()">+ Nuevo Pendiente</button></header>
 <section class="account-summary pend-summary" aria-label="Resumen financiero"><div class="summary-balance"><div><div class="v2-muted">Total Pendiente</div><div class="v2-value">${fmtM(totalPend)} <span class="mw-currency">CLP</span></div></div><div class="pend-summary-quota"><div class="v2-muted">Cuota Mensual Total</div><strong>${fmtM(activos.reduce((a,i)=>a+i.valorCuota,0))}</strong></div></div></section>
-<section class="v2-panel"><div class="card-header"><h2>Proyección de Pagos</h2>${UI.periodToggle(pendRange,[{val:18,label:'18 Meses',fn:'setPendRange(18)'},{val:0,label:'Todo',fn:'setPendRange(0)'}],'pendientes')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="ti-chart-scroll"><div id="pending-chart-size" class="tc-chart-box"><canvas id="pend-proy" role="img" aria-label="Proyección de Pagos pendientes"></canvas></div></div></section>
+<section class="v2-panel"><div class="card-header"><h2>Proyección de Pagos</h2>${UI.periodToggle(pendRange,[{val:6,label:'6 Meses',fn:'setPendRange(6)'},{val:0,label:'Todo',fn:'setPendRange(0)'}],'pendientes')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="ti-chart-scroll"><div id="pending-chart-size" class="tc-chart-box"><canvas id="pend-proy" role="img" aria-label="Proyección de Pagos pendientes"></canvas></div></div></section>
 <section class="v2-panel ledger-panel"><h2>Por Responsable</h2>
 <div class="person-list pending-person-list">${distSegs.map(d=>{const items=activos.filter(it=>it.responsable===d.label),quota=items.reduce((a,it)=>a+it.valorCuota,0),pct=totalDist>0?Math.max(0,Math.min(100,d.amt/totalDist*100)):0;return `<details class="person-card"><summary><div class="person-avatar" aria-hidden="true">${esc(d.label.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(d.label)}<button type="button" class="pend-edit person-rename" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button></strong><div class="v2-muted">${items.length} Compromisos Activos</div></div><div class="person-amount person-dual"><div><div class="v2-muted">Pendiente</div><strong>${fmtM(d.amt)}</strong></div><div><div class="v2-muted">Cuota Mensual</div><strong>${fmtM(quota)}</strong></div></div><span class="commit-chevron" aria-hidden="true">⌄</span><div class="person-share"><div class="v2-track"><i style="width:${pct}%"></i></div><div class="person-share-label"><span>${Math.round(pct)}% del Total</span><span class="person-open-label"></span></div></div></summary><div class="person-body"><div class="person-section">COMPROMISOS ACTIVOS</div>${pendingFullCards(items)}</div></details>`}).join('')||'<div class="v2-muted">Sin Compromisos Activos.</div>'}</div>
 </section>
