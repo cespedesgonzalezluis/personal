@@ -1222,6 +1222,26 @@ html[data-theme="light"] .ct-dot{filter:none;box-shadow:0 0 0 1px #11182712}
 html[data-theme="light"] .ct-result{border-color:#d5d9e3}
 html[data-theme="light"] .ct-result .ct-val{color:#08794a}
 html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
+</style><style>
+#v2-overview{grid-template-columns:minmax(0,1fr);container-type:inline-size}
+.month-scroll{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+.home-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.1cqw,18px)}
+#v2-overview .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
+.home-four .x-head{gap:4px;margin-bottom:12px}
+.home-four .x-donut{grid-template-columns:1fr;justify-items:center;gap:10px}
+.home-four .x-pie{width:140px;padding:17px}
+.home-four .x-pie strong{font-size:15px}
+.home-four .x-cats{width:100%;padding:0;border:0}
+.home-four .x-cats li{padding:4px 0;font-size:13px}
+.home-four .daily-focus{display:grid;gap:12px}
+.home-four .daily-focus>div+div{text-align:left}
+.home-four .x-big2{display:grid;grid-template-columns:1fr auto;align-items:center}
+.home-four .x-big2 small{grid-row:2;grid-column:1/-1}
+.home-four .ut-cmp-head,.home-four .ut-footer{flex-wrap:wrap;gap:4px}
+.home-four .ut-mile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-four .ut-metric{min-width:0}
+@container (max-width:959px){.home-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:510px){.home-four{grid-template-columns:1fr}}
 </style></head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
@@ -3327,7 +3347,6 @@ function renderOverview(){
  hideTooltip();destroyChart('overview');destroyChart('overviewFuture');
  const s=sumsFor(selMonth), get=(t,m)=>otrosData['_get']?otrosData['_get'](t,m):null;
  const available=get('santander','monto'),budget=v2Budget();
- const cr=credData.filter(r=>r.estado!=='pagado');
  const amount=v=>(v<0?'−':'')+fmtM(Math.abs(v));
  const net=s.ing-s.gasto;
  const entries=rawData.filter(r=>r.mes===selMonth);
@@ -3348,33 +3367,27 @@ function renderOverview(){
  // Presupuesto del mes: gastos vs ingresos del período
  const usePct=s.ing>0?Math.min(100,Math.round(s.gasto/s.ing*100)):0;
  const daily=available!=null&&budget.diasRest!=null?amount(budget.diario):null;
- // Meta de ahorro (Itaú consumo), misma regla que Créditos
- const itau=cr.filter(r=>/itau/i.test(r.detalle)&&/consumo/i.test(r.detalle));
- const itauCuota=[...itau].reverse().find(r=>r.valorCuota>0)?.valorCuota||0;
- const metaAhorro=Math.round(itauCuota*itau.length*0.1);
- const ahorroRaw=get('credito','ahorro'), ahorro=ahorroRaw!=null?parseMonto(ahorroRaw):0;
- const metaPct=metaAhorro>0?Math.min(Math.round(ahorro/metaAhorro*100),100):0;
  document.getElementById('page-content').innerHTML=`<div id="v2-overview" class="ti-home">
  <header class="app-page-header"><div class="x-greet"><h1>¡Hola! 👋</h1><p>Aquí tienes un resumen de tus finanzas${selMonth?' · '+esc(fmtMesLabel(selMonth)):''}.</p></div><div class="v2-controls">${v2PeriodPicker()}<button type="button" class="ti-eye" aria-label="${v2Private?'Mostrar montos':'Difuminar montos'}" aria-pressed="${v2Private}" onclick="v2Privacy()">${smartIcon(v2Private?'off':'eye')}</button></div></header>
  <section class="x-kpis" aria-label="Resumen del mes">
    <div class="x-stat pos"><span class="x-ico">${ico('<path d="M12 5v14M6 13l6 6 6-6"/>')}</span><div><span class="x-name">Ingresos</span><strong>${amount(s.ing)}</strong></div></div>
    <div class="x-stat neg"><span class="x-ico">${ico('<path d="M12 19V5M6 11l6-6 6 6"/>')}</span><div><span class="x-name">Gastos</span><strong>${amount(s.gasto)}</strong></div></div>
-   <div class="x-stat bal"><span class="x-ico">${ico('<path d="M12 3v18M5 7h14M5 7l-2 6a3 3 0 0 0 4 0L5 7zm14 0l-2 6a3 3 0 0 0 4 0l-2-6zM8 21h8"/>')}</span><div><span class="x-name">Balance</span><strong style="color:${net<0?'var(--red)':'inherit'}">${amount(net)}</strong></div></div>
+   <div class="x-stat bal"><span class="x-ico">${ico('<path d="M12 3v18M5 7h14M5 7l-2 6a3 3 0 0 0 4 0L5 7zm14 0l-2 6a3 3 0 0 0 4 0l-2-6zM8 21h8"/>')}</span><div><span class="x-name">Balance</span><strong style="color:${net<0?'var(--red)':'inherit'}">${net>0?'+':''}${amount(net)}</strong></div></div>
    <div class="x-stat"><div><span class="x-name">Ahorro del mes</span><strong>${amount(saved)}</strong><small class="salary-note">${salary?share(saved)+' del sueldo':'Sin sueldo registrado'}</small></div></div>
  </section>
- <section class="x-row2">
-   <div class="x-card"><div class="x-head"><h2>Evolución mensual</h2><div class="x-legend"><span><i style="background:#1fa971"></i>Ingresos</span><span><i style="background:#7a4cf0"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 meses'}</button>`).join('')}</div></div><div class="x-chart"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div>
+ <section class="home-evolution">
+   <div class="x-card"><div class="x-head"><h2>Evolución mensual</h2><div class="x-legend"><span><i style="background:#1fa971"></i>Ingresos</span><span><i style="background:#7a4cf0"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
+ </section>
+ <section class="home-four">
    <div class="x-card"><div class="x-head"><h2>Gastos por categoría</h2><small class="salary-note">${salary?'% del sueldo':'Sin sueldo registrado'}</small></div>
    ${cats.length?`<div class="x-donut"><div class="x-pie" style="background:${showRing?'conic-gradient('+stops+')':'var(--border)'}"><div><strong>${amount(totalG)}</strong><small>${salary?share(totalG)+' del sueldo':'Total gastos'}</small></div></div>
    <ul class="x-cats">${cats.map(c=>`<li><i style="background:${c.color}"></i><span>${esc(c.label)}</span><b>${salary?share(c.amt):amount(c.amt)}</b></li>`).join('')}
    ${showRing&&totalG<salary?`<li><i style="background:var(--border)"></i><span>Sin asignar</span><b>${share(salary-totalG)}</b></li>`:''}</ul></div>`:'<div class="v2-muted">Sin gastos en este período</div>'}</div>
- </section>
- <section class="x-row3">
+
    <div class="x-card"><div class="x-head"><h2>Presupuesto del mes</h2></div>
    ${daily?`<div class="daily-focus"><div>Presupuesto diario<button type="button" class="graphite-info" aria-label="Cómo se calcula el presupuesto diario" data-hint="Saldo disponible dividido por los días restantes.">i</button><strong>${daily}</strong></div><div>${budget.diasRest===1?'1 día restante':budget.diasRest+' días restantes'}${budget.finLabel?'<br>Hasta el '+esc(budget.finLabel):''}</div></div>`:''}<div class="x-big2">${amount(s.gasto)} <small>de ${amount(s.ing)}</small> <b style="float:right;font-size:15px;color:var(--accent)">${usePct}%</b></div><div class="x-pbar" role="progressbar" aria-valuenow="${usePct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${usePct}%"></i></div><div class="x-tip">${net>=0?'Te quedan <b>'+amount(net)+'</b> por gastar este mes.':'Superaste tus ingresos por <b>'+amount(-net)+'</b>.'}</div></div>
-   <div class="x-card"><div class="x-head"><h2>Metas</h2><button class="x-more" onclick="v2Go('creditos')">Ver todas →</button></div>${metaAhorro>0?`<div class="x-goal"><span class="x-ico">◎</span><div><strong>Meta de ahorro</strong><div class="x-caption" style="margin:0">${amount(ahorro)} de ${amount(metaAhorro)}</div><div class="x-pbar" style="margin:8px 0 0"><i style="width:${metaPct}%"></i></div></div><b>${metaPct}%</b></div>`:'<div class="v2-muted">Sin metas registradas</div>'}</div>
+   ${renderIpcCard(amount)}${renderLatamCard()}
  </section>
- <div class="x-grid2">${renderIpcCard(amount)}${renderLatamCard()}</div>
  </div>`;
  const canvas=document.getElementById('ti-chart');
  if(!chartReady(canvas,periods.length>0))return;
@@ -3382,7 +3395,32 @@ function renderOverview(){
  const mk=(label,data,color)=>{const c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,color+'38');g.addColorStop(1,color+'00');return{...lineDataset(label,data,color),fill:true,backgroundColor:g}};
  const tt=makeExternalTooltip(j=>fmtMesLabel(periods[j]),j=>[{label:'Ingresos',color:'#1fa971',val:amount(ing[j])},{label:'Gastos',color:'#7a4cf0',val:amount(gas[j])},{label:'Balance',summary:true,val:(ing[j]>gas[j]?'+':'')+amount(ing[j]-gas[j])}]);
  const opts=stdLineOptions(tt,periods.length);opts.scales.y.beginAtZero=true;
- charts.overview=new Chart(canvas,{type:'line',data:{labels:periods.map(fmtMesCorto),datasets:[mk('Ingresos',ing,'#1fa971'),mk('Gastos',gas,'#7a4cf0')]},options:opts});
+ opts.scales.x.offset=true;opts.scales.x.ticks.padding=25;opts.scales.y.grace="12%";
+ opts.layout={padding:{top:28}};
+ opts.devicePixelRatio=Math.min(window.devicePixelRatio||1,Math.max(1,12000/(periods.length*112+70)));
+ const values={id:'homeValues',afterDatasetsDraw(chart){
+   const ctx=chart.ctx;
+   ctx.save();ctx.font='600 11px '+SF;ctx.textAlign='center';ctx.textBaseline='middle';
+   const bg=silverColor('--card');
+   periods.forEach((_,i)=>{
+     const points=[0,1].map(j=>chart.getDatasetMeta(j).data[i]);
+     if(points.some(p=>!p||p.skip))return;
+     const upper=points[0].y<=points[1].y?0:1;
+     points.forEach((p,j)=>{
+       const y=j===upper?p.y-15:p.y+15;
+       const text=amount(chart.data.datasets[j].data[i]);
+       const w=Math.min(92,ctx.measureText(text).width);
+       ctx.fillStyle=bg;ctx.fillRect(p.x-w/2-9,y-8,w+18,16);
+       ctx.fillStyle=chart.data.datasets[j].borderColor;
+       ctx.beginPath();ctx.arc(p.x-w/2-4,y,3,0,Math.PI*2);ctx.fill();
+       ctx.fillStyle=silverColor('--text');ctx.fillText(text,p.x+3,y,92);
+     });
+   });
+   ctx.restore();
+ }};
+ charts.overview=new Chart(canvas,{type:'line',plugins:[values],data:{labels:periods.map(fmtMesCorto),datasets:[mk('Ingresos',ing,'#1fa971'),mk('Gastos',gas,'#7a4cf0')]},options:opts});
+ const scroll=canvas.closest('.month-scroll');
+ scroll.scrollLeft=scroll.scrollWidth;
 }
 
 function calcDefaultIncome(){const rows=rawData.filter(r=>r.tipo==='ingreso'&&r.monto>0);const salary=rows.filter(r=>/sueldo|salario|remuneraci[oó]n/i.test(r.detalle));const source=salary.length?salary:rows;if(!source.length)return null;const latest=source.reduce((a,r)=>monthKey(r.mes)>monthKey(a)?r.mes:a,source[0].mes);return Math.max(...source.filter(r=>r.mes===latest).map(r=>r.monto));}
