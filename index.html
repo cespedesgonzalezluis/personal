@@ -1229,18 +1229,24 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 .x-cats-bars .xc-name{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .x-cats-bars .xc-name i{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
 .xc-bar{grid-column:1/-1;height:7px;border-radius:99px;background:var(--surface-nested);overflow:hidden}
-.xc-bar i{display:block;height:100%;border-radius:99px}
+.x-cats-bars .xc-bar i{display:block;width:auto;height:100%;flex:none;border-radius:99px}
 .graphite-info{box-sizing:border-box;flex:none;width:17px;height:17px;min-width:17px;min-height:17px;max-width:17px;max-height:17px;aspect-ratio:1;line-height:1;border-radius:50%}
 #v2-overview .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
 #v2-overview .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
 #v2-overview .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
 #v2-overview .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
-#v2-overview .daily-focus .df-up{font-size:12px;font-weight:500;color:var(--muted)}
-#v2-overview .daily-focus .df-up b{color:var(--green);font-weight:700}
+#v2-overview .daily-focus{flex:1;align-content:center;padding:18px 16px}
+#v2-overview .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
+#v2-overview .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+#v2-overview .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
+#v2-overview .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
+.home-four>.x-card:has(.daily-focus){display:flex;flex-direction:column}
 #v2-overview .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v2-overview .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
-.ut-ipc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding-top:12px;border-top:1px solid var(--border);margin-top:auto}
-.ut-ipc-grid .ut-metric strong{font-size:17px}
+.ut-ipc-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:10px;flex:1;margin-top:4px}
+#v2-overview .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
+#v2-overview .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
+#v2-overview .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
 #v2-overview .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #v2-overview .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
 #v2-overview .ut-mile-grid .ut-metric strong{font-size:13px}
@@ -1311,7 +1317,7 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 <button class="nav-item" data-module="mama" onclick="setTab('mama',this)" aria-label="Mamá" data-hint="Mamá">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="silver-nav-label">Mamá</span></button>
 <button class="nav-item" data-module="calculadoras" onclick="setTab('calculadoras',this)" aria-label="Calculadoras" data-hint="Calculadoras"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 4h1m6 0h1"/></svg><span class="silver-nav-label">Calculadoras</span></button>
-      <div class="sidebar-nav-bottom"><button class="sidebar-action" id="privacy-toggle" type="button" onclick="v2Privacy()" aria-pressed="false"><span class="sidebar-action-icon" data-privacy-icon aria-hidden="true">◉</span><span class="sidebar-action-label">Difuminar montos</span></button><button class="nav-item" data-module="configuracion" onclick="setTab('configuracion',this)" aria-label="Configuración" data-hint="Configuración"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg><span class="silver-nav-label">Configuración</span></button><button class="sidebar-action" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia" data-hint="Cambiar apariencia"><span class="sidebar-action-icon" id="theme-icon" aria-hidden="true">◐</span><span class="sidebar-action-label">Apariencia <span id="theme-label">Auto</span></span></button>
+      <div class="sidebar-nav-bottom"><button class="nav-item" data-module="configuracion" onclick="setTab('configuracion',this)" aria-label="Configuración" data-hint="Configuración"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg><span class="silver-nav-label">Configuración</span></button><button class="sidebar-action" id="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Cambiar apariencia" data-hint="Cambiar apariencia"><span class="sidebar-action-icon" id="theme-icon" aria-hidden="true">◐</span><span class="sidebar-action-label">Apariencia <span id="theme-label">Auto</span></span></button>
 <button class="sidebar-action" id="pf-logout" type="button" onclick="pfLogout()" aria-label="Cerrar sesión" data-hint="Cerrar sesión"><svg class="sidebar-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m12-8h6v16h-6"/></svg><span class="sidebar-action-label">Cerrar sesión</span></button><button type="button" class="silver-collapse" onclick="silverToggle()" aria-label="Contraer menú" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-4 4 4 4"/></svg><span>Contraer menú</span></button></div>
     </nav>
     <select id="month-select" style="display:none" onchange="onMonthChange()"></select>
@@ -3088,7 +3094,7 @@ function renderIpcCard(amount){
   const aumento=liquidoNew-liquidoOld;
   const signed=v=>(v>0?'+':'')+amount(v);
   const tone=aumento<0?'var(--red)':'var(--green)';
-  return `<section class="ut-card ut-ipc">${utilityHeading('trend','Reajuste IPC','Estimación de Remuneración')}<div class="home-utility-summary"><div class="ut-big ut-ipc-pct">${ipcLabel}</div></div><div class="ut-ipc-grid"><div class="ut-metric"><small>Incremento Mensual</small><strong style="color:${tone}">${baseOld?signed(aumento):'—'}</strong></div><div class="ut-metric"><small>Incremento Anual</small><strong style="color:${tone}">${baseOld?signed(aumento*12):'—'}</strong></div></div></section>`;
+  return `<section class="ut-card ut-ipc">${utilityHeading('trend','Reajuste IPC','Estimación de Remuneración')}<div class="home-utility-summary"><div class="ut-big ut-ipc-pct">${ipcLabel}</div></div><div class="ut-ipc-grid"><div class="ut-metric" style="--tone:${tone}"><small>Incremento Mensual</small><strong>${baseOld?signed(aumento):'—'}</strong></div><div class="ut-metric" style="--tone:${tone}"><small>Incremento Anual</small><strong>${baseOld?signed(aumento*12):'—'}</strong></div></div></section>`;
 }
 
 function renderLatamCard(){
@@ -3405,7 +3411,7 @@ function renderOverview(){
    ${showRing&&totalG<salary?`<li><span class="xc-name"><i style="background:var(--border)"></i>Sin asignar</span><b>${share(salary-totalG)}</b><div class="xc-bar"><i style="width:${(salary-totalG)/salary*100}%;background:var(--border)"></i></div></li>`:''}</ul>`:'<div class="v2-muted">Sin gastos en este período</div>'}</div>
 
    <div class="x-card"><div class="x-head"><h2>Presupuesto del Mes</h2></div>
-   ${daily?`<div class="daily-focus"><div class="df-label">Presupuesto Diario<button type="button" class="graphite-info" aria-label="Cómo se calcula el presupuesto diario" data-hint="Saldo disponible dividido por los días restantes.">i</button></div><div class="df-value"><strong>${daily}</strong>${budget.diasRest>1&&budget.diarioManana>budget.diario?`<span class="df-up" title="Presupuesto de mañana">Mañana ${amount(budget.diarioManana)} <b>+${amount(budget.diarioManana-budget.diario)}</b></span>`:''}</div><div class="df-meta">${budget.diasRest===1?'1 día restante':budget.diasRest+' días restantes'}${budget.finLabel?' · Hasta el '+esc(budget.finLabel):''}</div></div>`:'<div class="v2-muted">Sin presupuesto diario configurado</div>'}</div>
+   ${daily?`<div class="daily-focus"><div class="df-label">Presupuesto Diario<button type="button" class="graphite-info" aria-label="Cómo se calcula el presupuesto diario" data-hint="Saldo disponible dividido por los días restantes.">i</button></div><div class="df-value"><strong>${daily}</strong></div><div class="df-meta">${budget.diasRest===1?'1 día restante':budget.diasRest+' días restantes'}${budget.finLabel?' · Hasta el '+esc(budget.finLabel):''}</div></div>${budget.diasRest>1&&budget.diarioManana>budget.diario?`<div class="df-tomorrow"><div><small>Presupuesto de Mañana</small><strong>${amount(budget.diarioManana)}</strong></div><span class="df-up">+${amount(budget.diarioManana-budget.diario)} más por día</span></div>`:''}`:'<div class="v2-muted">Sin presupuesto diario configurado</div>'}</div>
    ${renderIpcCard(amount)}${renderLatamCard()}
  </section>
  </div>`;
