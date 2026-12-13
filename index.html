@@ -1417,6 +1417,8 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 .pp-status{font-size:12px;margin-top:8px;min-height:0}
 @media(max-width:860px){.pf-settings{grid-template-columns:minmax(0,1fr)!important}.pp-top{grid-template-columns:1fr}}
 @media(max-width:640px){.pp-colhead,.pp-cat{grid-template-columns:26px minmax(0,1fr) 74px 26px}.pp-bank,.pp-hbank,.pp-amt,.pp-hamt{display:none}}
+.person-name .person-rename{width:24px;min-height:24px!important;height:24px;margin-left:8px;padding:0!important;font-size:12px;vertical-align:middle}
+.pend-all span{display:flex;align-items:center;gap:8px;font-weight:500}.pend-all input{width:auto;min-height:0;margin:0}
 </style>
 <style>
 #v2-overview .salary-note{color:var(--muted);font-size:13px}
@@ -2885,6 +2887,52 @@ async function pendDelete(btn){
  }catch(e){pfToast('No se pudo eliminar el pendiente','error',e.message)}
  if(document.documentElement.dataset.page==='pendientes')renderPendientes();
 }
+async function pendRenameResp(oldName,newName){
+ const rawItems=new Set(pfPendRaw.filter(r=>String(r[0]||'').trim()===oldName).map(r=>pendRawKey(r)));
+ const others=new Set(pfPendRaw.filter(r=>String(r[0]||'').trim()!==oldName).map(pendRawKey));
+ for(const k of rawItems){const nk=newName+k.slice(k.indexOf('|'));if(others.has(nk))throw Error('Ya existe “'+k.split('|')[1]+'” con la misma fecha en '+newName+'.')}
+ const prefix='pend:'+oldName+'|',olds=[...pfStatuses.keys()].filter(k=>k.startsWith(prefix));
+ if(olds.length){
+   const rows=olds.map(k=>({user_id:pfUser.id,installment_key:'pend:'+newName+'|'+k.slice(prefix.length),paid:pfStatuses.get(k)}));
+   const {error}=await pfClient.from('credit_card_installment_status').upsert(rows,{onConflict:'user_id,installment_key'});if(error)throw error;
+ }
+ if(rawItems.size)await pendWrite(raw=>raw.map(r=>String(r[0]||'').trim()===oldName?[newName,...r.slice(1)]:r));
+ if(tcData.some(r=>r.pendingResponsible===oldName)){
+   const {error}=await pfClient.from('credit_card_purchases').update({pending_responsible:newName}).eq('user_id',pfUser.id).eq('pending_responsible',oldName);if(error)throw error;
+   tcData.forEach(r=>{if(r.pendingResponsible===oldName)r.pendingResponsible=newName});
+ }
+ if(olds.length){
+   for(let i=0;i<olds.length;i+=100){const {error}=await pfClient.from('credit_card_installment_status').delete().eq('user_id',pfUser.id).in('installment_key',olds.slice(i,i+100));if(error)console.warn('Estados antiguos no eliminados',error.message)}
+   olds.forEach(k=>{pfStatuses.set('pend:'+newName+'|'+k.slice(prefix.length),pfStatuses.get(k));pfStatuses.delete(k)});
+ }
+ pendRebuild();
+}
+function pendRenameDialog(oldName){
+ if(!pfUser||document.querySelector('.pend-dialog[open]'))return;
+ const resps=[...new Set(pendientesData.map(r=>r.responsable))].sort((a,b)=>a.localeCompare(b,'es'));
+ const count=new Set(pendientesData.filter(r=>r.responsable===oldName).map(pendItemKey)).size;
+ const d=document.createElement('dialog');d.className='pf-move-dialog pend-dialog';
+ d.innerHTML=`<form><h2>Renombrar Responsable</h2><label>Nombre<input name="resp" required maxlength="80" autocomplete="off"></label><p class="v2-muted">Se cambiará en ${count} ${count===1?'pendiente':'pendientes'} (activos y finalizados). Si escribes un nombre que ya existe, se unen en un solo grupo.</p><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><button type="button" data-a="cancel">Cancelar</button><button type="submit">Guardar nombre</button></div></form>`;
+ const f=d.querySelector('form'),el=f.elements,status=d.querySelector('[role=status]');
+ pfSuggest(el.resp,()=>resps.filter(r=>r!==oldName));el.resp.value=oldName;
+ let busy=false;const lock=v=>{busy=v;f.querySelectorAll('button').forEach(b=>b.disabled=v)};
+ d.oncancel=ev=>{if(busy)ev.preventDefault()};d.onclose=()=>d.remove();
+ f.querySelector('[data-a=cancel]').onclick=()=>d.close();
+ f.onsubmit=async ev=>{
+   ev.preventDefault();if(busy)return;
+   const nn=el.resp.value.trim();
+   if(!nn){status.textContent='Escribe un nombre.';return}
+   if(nn===oldName){d.close();return}
+   const existed=resps.includes(nn);
+   lock(true);status.textContent='Guardando…';
+   try{
+     await pendRenameResp(oldName,nn);d.close();
+     pfToast('Responsable renombrado','success',oldName+' → '+nn,existed?null:async()=>{try{await pendRenameResp(nn,oldName);pfToast('Cambio deshecho');if(document.documentElement.dataset.page==='pendientes')renderPendientes()}catch(e){pfToast('No se pudo deshacer','error',e.message)}});
+     if(document.documentElement.dataset.page==='pendientes')renderPendientes();
+   }catch(err){status.textContent='';pfToast('No se pudo renombrar','error',err.message);lock(false)}
+ };
+ document.body.append(d);d.showModal();el.resp.focus();el.resp.select();
+}
 function pendDialog(k=null){
  if(!pfUser||document.querySelector('.pend-dialog[open]'))return;
  const rows=k?pendientesData.filter(r=>pendItemKey(r)===k):[],first=rows[0];
@@ -2899,6 +2947,7 @@ function pendDialog(k=null){
  const d=document.createElement('dialog');d.className='pf-move-dialog pend-dialog';
  d.innerHTML=`<form><h2>${k?'Editar Pendiente':'Nuevo Pendiente'}</h2>
    <label>Responsable<input name="resp" required maxlength="80" autocomplete="off" placeholder="Escribe un nombre…"></label>
+   <label class="pend-all" hidden><span><input type="checkbox" name="all" checked> Cambiar el nombre en todos los pendientes de <b data-old></b></span></label>
    <label>Detalle<input name="detalle" required maxlength="160" autocomplete="off"></label>
    <div class="tc-purchase-fields">
      <label>Fecha<input type="date" name="fecha" required></label>
@@ -2922,7 +2971,10 @@ function pendDialog(k=null){
    const r=pendRows(e,paidSet);
    proj.innerHTML=`<div class="tc-projection-heading"><strong>Proyección de Cuotas</strong><span>${r.length} ${r.length===1?'cuota':'cuotas'} · ${fmtM(e.total)}</span></div><ol>${r.map((x,i)=>{const dt=new Date(Date.UTC(1899,11,30)+x[6]*86400000);const mes=MESES[dt.getUTCMonth()]+'-'+dt.getUTCFullYear();return `<li><span class="tc-projection-number">${i+1}</span><span>${esc(fmtMesLabel(mes))}</span><strong>${fmtM(x[7])}</strong></li>`}).join('')}</ol>`;
  }
- f.oninput=ev=>{if(ev.target===el.total)tcFormatAmountInput(el.total);validate();};
+ const oldResp=first?.responsable||'',othersCount=k?new Set(pendientesData.filter(r=>r.responsable===oldResp&&pendItemKey(r)!==k).map(pendItemKey)).size:0,allBox=d.querySelector('.pend-all');
+ d.querySelector('[data-old]').textContent=oldResp;
+ const syncAll=()=>{allBox.hidden=!(k&&othersCount>0&&el.resp.value.trim()&&el.resp.value.trim()!==oldResp)};
+ f.oninput=ev=>{if(ev.target===el.total)tcFormatAmountInput(el.total);syncAll();validate();};
  validate();
  let busy=false;
  const lock=v=>{busy=v;f.querySelectorAll('button').forEach(b=>b.disabled=v)};
@@ -2938,11 +2990,12 @@ function pendDialog(k=null){
    try{
      const newRows=pendRows(e,paidSet),newKey=e.responsable+'|'+e.detalle+'|'+String(pfDateValue(newRows[0][2]));
      if(newKey!==k&&pendientesData.some(r=>pendItemKey(r)===newKey)){throw Error('Ya existe un pendiente con ese responsable, detalle y fecha.')}
+     if(k&&!allBox.hidden&&el.all.checked&&e.responsable!==oldResp){await pendRenameResp(oldResp,e.responsable);k=e.responsable+k.slice(k.indexOf('|'));}
      await pendWrite(raw=>[...(k?raw.filter(r=>pendRawKey(r)!==k):raw),...newRows]);
      if(k)await pendClearStatuses(k,Math.max(...rows.map(r=>r.cuotaNum),0)).catch(()=>{});
      pendRebuild();
      d.close();
-     pfToast(k?'Pendiente actualizado':'Pendiente guardado','success','La proyección de pagos se actualizó.');
+     pfToast(k?'Pendiente actualizado':'Pendiente guardado','success',(k&&!allBox.hidden&&el.all.checked&&e.responsable!==oldResp)?'Nombre cambiado en todos los pendientes de '+oldResp+'.':'La proyección de pagos se actualizó.');
      if(document.documentElement.dataset.page==='pendientes')renderPendientes();
    }catch(err){status.textContent='';pfToast('No se pudo guardar el pendiente','error',err.message);lock(false);}
  };
@@ -3337,9 +3390,9 @@ function renderPendientes(){
 <section class="account-summary pend-summary" aria-label="Resumen financiero"><div class="summary-balance"><div><div class="v2-muted">Total Pendiente</div><div class="v2-value">${fmtM(totalPend)} <span class="mw-currency">CLP</span></div></div><div class="pend-summary-quota"><div class="v2-muted">Cuota Mensual Total</div><strong>${fmtM(activos.reduce((a,i)=>a+i.valorCuota,0))}</strong></div></div></section>
 <section class="v2-panel"><div class="card-header"><h2>Proyección de Pagos</h2>${UI.periodToggle(pendRange,[{val:18,label:'18 Meses',fn:'setPendRange(18)'},{val:0,label:'Todo',fn:'setPendRange(0)'}],'pendientes')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="ti-chart-scroll"><div id="pending-chart-size" class="tc-chart-box"><canvas id="pend-proy" role="img" aria-label="Proyección de Pagos pendientes"></canvas></div></div></section>
 <section class="v2-panel ledger-panel"><h2>Por Responsable</h2>
-<div class="person-list pending-person-list">${distSegs.map(d=>{const items=activos.filter(it=>it.responsable===d.label),quota=items.reduce((a,it)=>a+it.valorCuota,0),pct=totalDist>0?Math.max(0,Math.min(100,d.amt/totalDist*100)):0;return `<details class="person-card"><summary><div class="person-avatar" aria-hidden="true">${esc(d.label.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(d.label)}</strong><div class="v2-muted">${items.length} Compromisos Activos</div></div><div class="person-amount person-dual"><div><div class="v2-muted">Pendiente</div><strong>${fmtM(d.amt)}</strong></div><div><div class="v2-muted">Cuota Mensual</div><strong>${fmtM(quota)}</strong></div></div><span class="commit-chevron" aria-hidden="true">⌄</span><div class="person-share"><div class="v2-track"><i style="width:${pct}%"></i></div><div class="person-share-label"><span>${Math.round(pct)}% del Total</span><span class="person-open-label"></span></div></div></summary><div class="person-body"><div class="person-section">COMPROMISOS ACTIVOS</div>${pendingFullCards(items)}</div></details>`}).join('')||'<div class="v2-muted">Sin Compromisos Activos.</div>'}</div>
+<div class="person-list pending-person-list">${distSegs.map(d=>{const items=activos.filter(it=>it.responsable===d.label),quota=items.reduce((a,it)=>a+it.valorCuota,0),pct=totalDist>0?Math.max(0,Math.min(100,d.amt/totalDist*100)):0;return `<details class="person-card"><summary><div class="person-avatar" aria-hidden="true">${esc(d.label.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(d.label)}<button type="button" class="pend-edit person-rename" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button></strong><div class="v2-muted">${items.length} Compromisos Activos</div></div><div class="person-amount person-dual"><div><div class="v2-muted">Pendiente</div><strong>${fmtM(d.amt)}</strong></div><div><div class="v2-muted">Cuota Mensual</div><strong>${fmtM(quota)}</strong></div></div><span class="commit-chevron" aria-hidden="true">⌄</span><div class="person-share"><div class="v2-track"><i style="width:${pct}%"></i></div><div class="person-share-label"><span>${Math.round(pct)}% del Total</span><span class="person-open-label"></span></div></div></summary><div class="person-body"><div class="person-section">COMPROMISOS ACTIVOS</div>${pendingFullCards(items)}</div></details>`}).join('')||'<div class="v2-muted">Sin Compromisos Activos.</div>'}</div>
 </section>
-${finished.length?`<details class="loan-card loan-history"><summary><div class="loan-heading"><span class="loan-icon" style="color:var(--green)">✓</span><div><strong>Pendientes Finalizados</strong><div class="v2-muted">${finished.length} Completados</div></div><span class="commit-chevron">⌄</span></div></summary><div class="loan-history-body"><div class="person-list pending-person-list">${[...new Set(finished.map(i=>i.responsable))].sort((a,b)=>a.localeCompare(b,'es')).map(r=>{const items=finished.filter(i=>i.responsable===r),paid=items.reduce((a,i)=>a+(i.total>0?i.total:i.cuotas*i.valorCuota),0);return `<details class="person-card"><summary><div class="person-avatar" aria-hidden="true">${esc(r.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(r)}</strong><div class="v2-muted">${items.length} ${items.length===1?'Completado':'Completados'}</div></div><div class="person-amount"><div class="v2-muted">Total Pagado</div><strong>${fmtM(paid)}</strong></div><span class="commit-chevron" aria-hidden="true">⌄</span></summary><div class="person-body">${pendingFullCards(items)}</div></details>`}).join('')}</div></div></details>`:''}`;
+${finished.length?`<details class="loan-card loan-history"><summary><div class="loan-heading"><span class="loan-icon" style="color:var(--green)">✓</span><div><strong>Pendientes Finalizados</strong><div class="v2-muted">${finished.length} Completados</div></div><span class="commit-chevron">⌄</span></div></summary><div class="loan-history-body"><div class="person-list pending-person-list">${[...new Set(finished.map(i=>i.responsable))].sort((a,b)=>a.localeCompare(b,'es')).map(r=>{const items=finished.filter(i=>i.responsable===r),paid=items.reduce((a,i)=>a+(i.total>0?i.total:i.cuotas*i.valorCuota),0);return `<details class="person-card"><summary><div class="person-avatar" aria-hidden="true">${esc(r.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(r)}<button type="button" class="pend-edit person-rename" data-r="${esc(r)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button></strong><div class="v2-muted">${items.length} ${items.length===1?'Completado':'Completados'}</div></div><div class="person-amount"><div class="v2-muted">Total Pagado</div><strong>${fmtM(paid)}</strong></div><span class="commit-chevron" aria-hidden="true">⌄</span></summary><div class="person-body">${pendingFullCards(items)}</div></details>`}).join('')}</div></div></details>`:''}`;
 
   requestAnimationFrame(()=>{
     const canvas=document.getElementById('pend-proy');
