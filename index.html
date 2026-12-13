@@ -1379,6 +1379,7 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 @media (max-width:560px) { .tc-trio { grid-template-columns:minmax(0,1fr); } }
 @media (prefers-reduced-motion:reduce) { .tc-sw-track, .tc-sw-track::after { transition:none; } }
 .pend-summary{grid-template-columns:minmax(0,1fr)!important}.pend-summary .summary-balance{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;text-align:left}.pend-summary-quota{text-align:right;padding-left:24px;border-left:1px solid var(--border)}.pend-summary-quota strong{font-size:24px;letter-spacing:-.03em}@media(max-width:640px){.pend-summary .summary-balance{grid-template-columns:1fr}.pend-summary-quota{text-align:left;padding:12px 0 0;border-left:0;border-top:1px solid var(--border)}}
+#mama-detail .card-header .mama-add{margin:0 0 0 auto}.mama-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin:12px 0 6px}.mama-kpis small{display:block;color:var(--muted);font-size:12px}.mama-kpis strong{font-size:18px;letter-spacing:-.02em}.mama-summary{grid-template-columns:minmax(0,1fr)!important}.mama-sum{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;text-align:left}.mama-sum-m{display:grid;grid-template-columns:repeat(3,auto);gap:0 28px;padding-left:24px;border-left:1px solid var(--border);text-align:right}.mama-sum-m small{display:block;color:var(--muted);font-size:12px}.mama-sum-m strong{font-size:20px;letter-spacing:-.03em}.savings-row .sr-d{flex:1;text-align:left}.savings-rows .savings-row{justify-content:flex-start}.savings-rows .savings-row strong{margin-left:auto}@media(max-width:640px){.mama-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mama-sum{grid-template-columns:1fr}.mama-sum-m{padding:12px 0 0;border-left:0;border-top:1px solid var(--border);text-align:left;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}.mama-sum-m strong{font-size:16px}}
 </style>
 <style>
 #v2-overview .salary-note{color:var(--muted);font-size:13px}
@@ -2726,7 +2727,10 @@ async function mamaDelete(mod,rawKey){
  if(!(await pfConfirm('¿Eliminar este movimiento?','Esta acción no se puede deshacer.')))return false;
  try{
    const next=await modWrite(mod,raw=>{const i=raw.findIndex(r=>JSON.stringify(r)===rawKey);if(i<0)throw Error('El registro cambió. Recarga la página.');raw.splice(i,1);return raw;});
-   pfModRaw[mod]=next;mamaRebuild();pfToast('Movimiento eliminado');return true;
+   pfModRaw[mod]=next;mamaRebuild();
+   const orig=JSON.parse(rawKey),name=String(orig[2]||'');
+   pfToast('Movimiento eliminado','success',name,async()=>{try{pfModRaw[mod]=await modWrite(mod,raw=>[...raw,orig]);mamaRebuild();pfToast('Cambio deshecho');const p=document.documentElement.dataset.page;if(p==='mama'||p==='ahorroMama')renderMamaHub()}catch(e){pfToast('No se pudo deshacer','error',e.message)}});
+   return true;
  }catch(e){pfToast('No se pudo eliminar el movimiento','error',e.message);return false}
 }
 function mamaDialog(mod,rawKey=null,defDate=''){
@@ -3098,74 +3102,93 @@ function setAhorroMamaRange(n,btn){
   btn.classList.add('active');
   renderAhorroMamaChart(calcAhorroMamaSaldos());
 }
-function renderAhorroMamaBody(){
-  hideTooltip();
-  if(!mamaData.length){document.getElementById('page-content').innerHTML=`<div class="v2-panel"><div class="v2-muted">Aún no hay movimientos. Agrega el primero con “+ Nuevo Movimiento”.</div></div>`;return;}
-  const saldoPorMes=calcAhorroMamaSaldos();
-  const saldoActual=saldoPorMes[saldoPorMes.length-1]?.saldo||0;
-  const prevSaldo=saldoPorMes.length>1?saldoPorMes[saldoPorMes.length-2]:null;
-  const diff=prevSaldo!=null?saldoActual-prevSaldo.saldo:null;
-  const mamaMeses=saldoPorMes.map(s=>s.mes);
-
-  const latest=saldoPorMes.at(-1);
-  const signed=v=>(v<0?'−':v>0?'+':'')+fmtM(Math.abs(v));
-  const tone=v=>v<0?'var(--red)':v>0?'var(--green)':'var(--text)';
-  if(mamaEvoRange!==0)mamaEvoRange=6;
-  const history=[...saldoPorMes].reverse().map((sp,i)=>{
-    const groups=new Map();
-    mamaData.filter(r=>r.mes===sp.mes).forEach(r=>{const key=JSON.stringify([r.tipo,r.detalle.trim()]);const k2=key+r.rawKey;if(!groups.has(k2))groups.set(k2,{detalle:r.detalle.trim(),tipo:r.tipo,monto:0,rec:r});groups.get(k2).monto+=r.monto;});
-    const rows=[...groups.values()].sort((a,b)=>(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1)||a.detalle.localeCompare(b.detalle,'es'));
-    return `<details class="person-card savings-month savings-compact" ${i===0?'open':''}><summary><div class="person-avatar" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></div><div class="person-name"><strong>${esc(fmtMesLabel(sp.mes))}</strong><div class="v2-muted">${rows.length} Movimientos</div></div><div class="savings-metrics">${[['Ingresos',fmtM(sp.ingresos),'var(--green)'],['Gastos',fmtM(sp.gastos),'var(--red)'],['Resultado',signed(sp.neto),tone(sp.neto)],['Saldo Acumulado',signed(sp.saldo),'var(--accent)']].map(([l,v,c])=>`<div><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('')}</div><span class="commit-chevron">⌄</span></summary><div class="person-body"><div class="savings-rows">${rows.map(g=>`<div class="savings-row"><span class="savings-direction" style="color:${g.tipo==='ingreso'?'var(--green)':'var(--red)'}">${g.tipo==='ingreso'?'↙':'↗'}</span><span>${esc(g.detalle)}</span><strong style="color:${g.tipo==='ingreso'?'var(--green)':'var(--red)'}">${g.tipo==='ingreso'?'+':'−'}${fmtM(g.monto)}</strong><button type="button" class="pend-edit mama-edit" data-m="${g.rec.mod}" data-k="${esc(g.rec.rawKey)}" onclick="mamaDialog(this.dataset.m,this.dataset.k)" aria-label="Editar movimiento" data-hint="Editar">✎</button></div>`).join('')}</div><button type="button" class="cr-more mama-add" data-m="${rows[0]?rows[0].rec.mod:mamaCurrentModule()}" data-d="${mamaMonthDefault(sp.mes)||''}" onclick="mamaDialog(this.dataset.m,null,this.dataset.d)">+ Agregar movimiento a ${esc(fmtMesLabel(sp.mes))}</button></div></details>`;
-  }).join('');
-  document.getElementById('page-content').innerHTML=`
-<header class="v2-head"><div><h1>Ahorro Mamá</h1></div></header>
-<section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div></div><div class="mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'var(--green)'],['Gastos',fmtM(latest.gastos),'var(--red)'],['Resultado',signed(latest.neto),latest.neto<0?'var(--red)':latest.neto>0?'var(--green)':'var(--text)'],['Último Período',fmtMesLabel(latest.mes),'var(--text)']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></section>
-${UI.card('Evolución del Ahorro',UI.periodToggle(mamaEvoRange,[{val:6,label:'6 Meses',fn:'setAhorroMamaRange(6,this)'},{val:0,label:'Todo',fn:'setAhorroMamaRange(0,this)'}],'ahorroMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="mama-chart" role="img" aria-label="Evolución de ahorro mamá"></canvas></div></div>${UI.chartLegend([{color:'#1fa971',label:'Ingresos'},{color:'#f0647a',label:'Gastos'},{color:'#7a4cf0',label:'Saldo acumulado (escala derecha)'}])}`)}
-<section class="v2-panel ledger-panel"><h2>Movimientos por Mes</h2><div class="person-list savings-history">${history}</div></section>`;
-  renderAhorroMamaChart(saldoPorMes);
-}
+function renderAhorroMamaBody(){mamaRender('ahorro')}
 const SAVINGS_ZERO_LABELS={id:'savingsZeroLabels',afterDatasetsDraw(chart){const ctx=chart.ctx,css=getComputedStyle(document.documentElement);ctx.save();ctx.font='700 11px '+SF;ctx.fillStyle=css.getPropertyValue('--text').trim()||'#211b39';ctx.strokeStyle=css.getPropertyValue('--card').trim()||'#fff';ctx.lineWidth=3;ctx.lineJoin='round';ctx.textAlign='center';const occupied=[];const zero=chart.scales.y.getPixelForValue(0);const draw=(ds,j)=>{if(!chart.isDatasetVisible(j))return;ds.data.forEach((v,k)=>{const el=chart.getDatasetMeta(j).data[k];if(!v||!el)return;const line=ds.type==='line',label=(v<0?'−':'')+fmtM(Math.abs(v),true),w=ctx.measureText(label).width+6;let y=line?el.y-9:zero+(v<0?8:-8);let top=v<0&&!line?y:y-12; if(line){while(occupied.some(r=>Math.abs(r.x-el.x)<(r.w+w)/2&&Math.abs(r.top-top)<15)){y-=16;top-=16;}if(top<chart.chartArea.top-24){y=el.y+20;top=y-12;}}ctx.textBaseline=!line&&v<0?'top':'bottom';ctx.strokeText(label,el.x,y);ctx.fillText(label,el.x,y);occupied.push({x:el.x,w,top});});};chart.data.datasets.forEach((ds,j)=>{if(ds.type!=='line')draw(ds,j)});chart.data.datasets.forEach((ds,j)=>{if(ds.type==='line')draw(ds,j)});ctx.restore();}};
-function renderAhorroMamaChart(saldoPorMes){mamaDrawChart('mama','mama-chart',mamaEvoRange,saldoPorMes)}
-function mamaDrawChart(key,canvasId,range,saldoPorMes){
+function renderAhorroMamaChart(saldoPorMes){mamaDrawChart('mama','mama-chart',mamaEvoRange,saldoPorMes,'ahorro')}
+function mamaColorA(c,a){c=String(c).trim();let m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m){let h=m[1];if(h.length===3)h=h.replace(/./g,x=>x+x);return 'rgba('+parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)+','+a+')'}m=c.match(/^rgba?\(([^)]+)\)/);if(m){const p=m[1].split(',').slice(0,3).map(x=>x.trim());return 'rgba('+p.join(',')+','+a+')'}return c}
+function mamaDrawChart(key,canvasId,range,saldoPorMes,view){
   const slice=range===0?saldoPorMes:saldoPorMes.slice(-range);
   const canvas=document.getElementById(canvasId);
   if(!chartReady(canvas,slice.length>0))return;
   destroyChart(key);
-  const GREEN='#1fa971',ROSE='#f0647a',VIOLET='#7a4cf0',narrow=window.innerWidth<600;
-  document.getElementById('savings-chart-size').style.minWidth=Math.max(300,slice.length*(narrow?80:96))+'px';
+  const GREEN=silverColor('--green'),ROSE=silverColor('--red'),VIOLET=getComputedStyle(document.documentElement).getPropertyValue('--btn-primary').trim()||'#7a4cf0',TEXT=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#211b39',CARD=getComputedStyle(document.documentElement).getPropertyValue('--card').trim()||'#fff';
+  const sel=mamaSel[view],narrow=window.innerWidth<600;
+  document.getElementById('savings-chart-size').style.minWidth=Math.max(300,slice.length*(narrow?96:110))+'px';
   const labels=slice.map(s=>{const[m,y]=s.mes.split('-');return[m.slice(0,3).toUpperCase(),y];});
-  const labelsFmt=slice.map(s=>fmtMesLabel(s.mes));
-  const fmtS=v=>v<0?'−'+fmtM(Math.abs(v)):fmtM(v);
-  const tooltipFn=makeExternalTooltip(i=>labelsFmt[i],i=>{
+  const fmtS=v=>v<0?'−'+fmtM(Math.abs(v),true):fmtM(v,true),fmtF=v=>v<0?'−'+fmtM(Math.abs(v)):fmtM(v);
+  const tooltipFn=makeExternalTooltip(i=>fmtMesLabel(slice[i].mes),i=>{
     const s=slice[i];
-    return[{color:VIOLET,label:'Saldo acumulado',val:fmtS(s.saldo)},{color:GREEN,label:'Ingresos',val:fmtM(s.ingresos)},{color:ROSE,label:'Gastos',val:fmtM(s.gastos)},{color:s.neto<0?ROSE:s.neto>0?GREEN:'var(--muted)',label:'Resultado del mes',val:fmtS(s.neto)}];
+    return[{color:VIOLET,label:'Saldo acumulado',val:fmtF(s.saldo)},{color:GREEN,label:'Ingresos',val:fmtM(s.ingresos)},{color:ROSE,label:'Gastos',val:fmtM(s.gastos)},{color:s.neto<0?ROSE:s.neto>0?GREEN:'var(--muted)',label:'Resultado del mes',val:fmtF(s.neto)}];
   });
-  const bar=c=>ctx=>{const a=ctx.chart.chartArea;if(!a)return c;const g=ctx.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,c);g.addColorStop(1,c+'88');return g;};
-  const area=ctx=>{const a=ctx.chart.chartArea;if(!a)return 'transparent';const g=ctx.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,VIOLET+'33');g.addColorStop(1,VIOLET+'00');return g;};
-  // Etiquetas solo para el saldo (lo demás sale al tocar/pasar el cursor)
-  const SALDO_LABELS={id:'mamaSaldoLabels',afterDatasetsDraw(chart){
-    const ctx=chart.ctx,css=getComputedStyle(document.documentElement),meta=chart.getDatasetMeta(2),n=slice.length;
-    ctx.save();ctx.font='600 11px '+SF;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=4;ctx.lineJoin='round';
-    ctx.strokeStyle=css.getPropertyValue('--card').trim()||'#fff';ctx.fillStyle=VIOLET;
-    const step=n>8?Math.ceil(n/6):1;
-    slice.forEach((s,i)=>{const el=meta.data[i];if(!el||(i%step!==0&&i!==n-1))return;const t=fmtS(s.saldo);ctx.strokeText(t,el.x,el.y-10);ctx.fillText(t,el.x,el.y-10);});
+  const tone=(c,i)=>slice[i].mes===sel?c:mamaColorA(c,.4);
+  // Valores sobre cada barra (formato corto) y sobre el saldo
+  const VALUES={id:'mamaValues',afterDatasetsDraw(chart){
+    const ctx=chart.ctx,used=[];ctx.save();ctx.textAlign='center';ctx.lineJoin='round';
+    ctx.font='700 10px '+SF;ctx.textBaseline='bottom';ctx.fillStyle=TEXT;
+    [0,1].forEach(d=>chart.getDatasetMeta(d).data.forEach((el,i)=>{const v=slice[i][d?'gastos':'ingresos'];if(!v||!el)return;const t=fmtM(v,true),w=ctx.measureText(t).width+4;ctx.fillText(t,el.x,el.y-3);used.push({x:el.x,w,top:el.y-15,bot:el.y-3});}));
+    const meta=chart.getDatasetMeta(2),n=slice.length,step=n>8?Math.ceil(n/6):1;
+    ctx.font='700 11px '+SF;ctx.lineWidth=4;ctx.strokeStyle=CARD;ctx.fillStyle=VIOLET;
+    slice.forEach((s,i)=>{const el=meta.data[i];if(!el||(i%step!==0&&i!==n-1))return;const t=fmtS(s.saldo),w=ctx.measureText(t).width+4;let y=el.y-10;
+      for(let k=0;k<6&&used.some(r=>Math.abs(r.x-el.x)<(r.w+w)/2&&y-13<r.bot&&y>r.top);k++)y-=14;
+      if(y-13<chart.chartArea.top-26)y=el.y+22;
+      ctx.strokeText(t,el.x,y);ctx.fillText(t,el.x,y);used.push({x:el.x,w,top:y-13,bot:y});});
     ctx.restore();}};
-  charts[key]=new Chart(canvas,{type:'bar',plugins:[SALDO_LABELS],
+  const area=ctx=>{const a=ctx.chart.chartArea;if(!a)return 'transparent';const g=ctx.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,mamaColorA(VIOLET,.2));g.addColorStop(1,mamaColorA(VIOLET,0));return g;};
+  const base=stdBarOptions(tooltipFn);
+  charts[key]=new Chart(canvas,{type:'bar',plugins:[VALUES],
     data:{labels,datasets:[
-      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:bar(GREEN),borderRadius:8,borderSkipped:false,maxBarThickness:36,barPercentage:.9,categoryPercentage:.85,order:2},
-      {label:'Gastos',data:slice.map(s=>s.gastos),backgroundColor:bar(ROSE),borderRadius:8,borderSkipped:false,maxBarThickness:36,barPercentage:.9,categoryPercentage:.85,order:2},
-      {label:'Saldo acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:VIOLET,borderWidth:3,pointRadius:4,pointHoverRadius:7,pointBackgroundColor:'#fff',pointBorderColor:VIOLET,pointBorderWidth:2.5,fill:true,backgroundColor:area,tension:.38,order:1,yAxisID:'ySaldo'}
+      {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:slice.map((s,i)=>tone(GREEN,i)),...BAR_THICK,borderRadius:7,borderSkipped:false,order:2},
+      {label:'Gastos',data:slice.map(s=>s.gastos),backgroundColor:slice.map((s,i)=>tone(ROSE,i)),...BAR_THICK,borderRadius:7,borderSkipped:false,order:2},
+      {label:'Saldo acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:VIOLET,borderWidth:3,pointRadius:4,pointHoverRadius:7,pointBackgroundColor:CARD,pointBorderColor:VIOLET,pointBorderWidth:2.5,fill:true,backgroundColor:area,tension:.38,order:1,yAxisID:'ySaldo'}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:30,bottom:6}},events:['mousemove','mouseout','click','touchstart','touchmove'],interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},tooltip:{enabled:false,external:tooltipFn}},
-      scales:{
-        x:{grid:{display:false},border:{display:false},ticks:{font:{family:SF,size:10},color:silverColor('--muted'),autoSkip:false,maxRotation:0}},
-        y:{beginAtZero:true,border:{display:false},grid:{color:'rgba(128,128,128,.16)',borderDash:[4,4]},ticks:{font:{family:SF,size:10},color:silverColor('--muted'),maxTicksLimit:5,callback:v=>fmtM(v,true)}},
-        ySaldo:{position:'right',beginAtZero:true,border:{display:false},grid:{display:false},ticks:{font:{family:SF,size:10},color:VIOLET,maxTicksLimit:5,callback:v=>fmtM(v,true)}}
-      }}});
+    options:{...base,layout:{padding:{top:30,bottom:6}},
+      onHover:(e,els)=>{canvas.style.cursor='pointer'},
+      onClick:(e,els,chart)=>{const pts=chart.getElementsAtEventForMode(e,'index',{intersect:false},true);if(pts.length)mamaPick(view,slice[pts[0].index].mes)},
+      scales:{x:base.scales.x,y:{...base.scales.y,beginAtZero:true,ticks:{...base.scales.y.ticks,maxTicksLimit:5}},
+        ySaldo:{position:'right',beginAtZero:true,border:{display:false},grid:{display:false},ticks:{font:{family:SF,size:11},color:VIOLET,maxTicksLimit:5,callback:v=>fmtM(v,true)}}}}});
 }
 
-// ── PÁGINA: MAMÁ ──
+// ── Cuerpo compartido de Mamá (vistas Ahorro y Cuenta) ──
+const mamaSel={ahorro:'',cuenta:''};let mamaHistAll=false;
+const MAMA_EMPTY='<div class="v2-panel"><div class="tc-empty-list"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><strong>Aún no hay movimientos</strong><span class="v2-muted">Agrega el primero con “+ Nuevo Movimiento”.</span></div></div>';
+function mamaRowsOf(view,sp){return view==='ahorro'?mamaData.filter(r=>r.mes===sp.mes):sp.rows}
+function mamaSigned(v){return (v<0?'−':v>0?'+':'')+fmtM(Math.abs(v))}
+function mamaTone(v){return v<0?'var(--red)':v>0?'var(--green)':'var(--text)'}
+function mamaRowsHTML(view,sp){
+  const groups=mamaRowsOf(view,sp).map(r=>({detalle:r.detalle.trim(),tipo:r.tipo==='ingreso'?'ingreso':'gasto',monto:r.monto,rec:r}));
+  groups.sort((a,b)=>(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1)||a.detalle.localeCompare(b.detalle,'es'));
+  return '<div class="savings-rows">'+groups.map(g=>`<div class="savings-row"><span class="chip ${g.tipo==='ingreso'?'pos':''}">${g.tipo==='ingreso'?'Ingreso':'Gasto'}</span><span class="sr-d">${esc(g.detalle)}</span><strong style="color:${g.tipo==='ingreso'?'var(--green)':'var(--red)'}">${g.tipo==='ingreso'?'+':'−'}${fmtM(g.monto)}</strong><button type="button" class="pend-edit mama-edit" data-m="${g.rec.mod}" data-k="${esc(g.rec.rawKey)}" onclick="mamaDialog(this.dataset.m,this.dataset.k)" aria-label="Editar movimiento" data-hint="Editar">✎</button></div>`).join('')+'</div>';
+}
+function mamaDetailHTML(view,sp){
+  const mod=view==='ahorro'?'ahorro_mama':'mama';
+  return `<div class="card-header"><h2>${esc(fmtMesLabel(sp.mes))}</h2><button type="button" class="btn-support mama-add" data-m="${mod}" data-d="${mamaMonthDefault(sp.mes)||''}" onclick="mamaDialog(this.dataset.m,null,this.dataset.d)">+ Agregar Movimiento</button></div><div class="mama-kpis">${[['Ingresos',fmtM(sp.ingresos),'var(--green)'],['Gastos',fmtM(sp.gastos),'var(--red)'],['Resultado',mamaSigned(sp.neto),mamaTone(sp.neto)],['Saldo Acumulado',mamaSigned(sp.saldo),'var(--accent)']].map(([l,v,c])=>`<div><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('')}</div>${mamaRowsHTML(view,sp)}`;
+}
+function mamaPick(view,mes){
+  mamaSel[view]=mes;
+  const saldos=view==='ahorro'?calcAhorroMamaSaldos():calcMamaTransSaldos(),sp=saldos.find(x=>x.mes===mes),box=document.getElementById('mama-detail');
+  if(sp&&box)box.innerHTML=mamaDetailHTML(view,sp);
+  if(view==='ahorro')renderAhorroMamaChart(saldos);else renderNewMamaChart(saldos);
+}
+function mamaShowAll(){mamaHistAll=true;renderMamaHub()}
+function mamaRender(view){
+  hideTooltip();
+  const data=view==='ahorro'?mamaData:mamaTransData;
+  if(!data.length){document.getElementById('page-content').innerHTML='<header class="v2-head"><div><h1>Mamá</h1></div></header>'+MAMA_EMPTY;return;}
+  const saldos=view==='ahorro'?calcAhorroMamaSaldos():calcMamaTransSaldos(),L=saldos.at(-1);
+  if(!saldos.some(x=>x.mes===mamaSel[view]))mamaSel[view]=L.mes;
+  const sp=saldos.find(x=>x.mes===mamaSel[view]);
+  if(view==='ahorro'){if(mamaEvoRange!==0)mamaEvoRange=6}else{if(newMamaEvoRange!==0)newMamaEvoRange=6}
+  const range=view==='ahorro'?mamaEvoRange:newMamaEvoRange,setter=view==='ahorro'?'setAhorroMamaRange':'setNewMamaRange',scope=view==='ahorro'?'ahorroMama':'newMama';
+  const prev=[...saldos].slice(0,-1).reverse(),shown=mamaHistAll?prev:prev.slice(0,6);
+  const hist=shown.map(h=>`<details class="person-card savings-month savings-compact"><summary><div class="person-avatar" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></div><div class="person-name"><strong>${esc(fmtMesLabel(h.mes))}</strong><div class="v2-muted">${mamaRowsOf(view,h).length} Movimientos</div></div><div class="savings-metrics">${[['Ingresos',fmtM(h.ingresos),'var(--green)'],['Gastos',fmtM(h.gastos),'var(--red)'],['Resultado',mamaSigned(h.neto),mamaTone(h.neto)],['Saldo Acumulado',mamaSigned(h.saldo),'var(--accent)']].map(([l,v,c])=>`<div><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('')}</div><span class="commit-chevron">⌄</span></summary><div class="person-body">${mamaRowsHTML(view,h)}<button type="button" class="cr-more mama-add" data-m="${view==='ahorro'?'ahorro_mama':'mama'}" data-d="${mamaMonthDefault(h.mes)||''}" onclick="mamaDialog(this.dataset.m,null,this.dataset.d)">+ Agregar movimiento a ${esc(fmtMesLabel(h.mes))}</button></div></details>`).join('');
+  document.getElementById('page-content').innerHTML=`
+<header class="v2-head"><div><h1>Mamá</h1></div></header>
+<section class="account-summary mama-summary" aria-label="Resumen financiero"><div class="summary-balance mama-sum"><div><div class="v2-muted">Saldo Acumulado</div><div class="v2-value">${L.saldo<0?'−':''}${fmtM(Math.abs(L.saldo))} <span class="mw-currency">CLP</span></div></div><div class="mama-sum-m">${[['Ingresos · '+fmtMesLabel(L.mes),fmtM(L.ingresos),'var(--green)'],['Gastos',fmtM(L.gastos),'var(--red)'],['Resultado',mamaSigned(L.neto),mamaTone(L.neto)]].map(([l,v,c])=>`<div><small>${esc(l)}</small><strong style="color:${c}">${v}</strong></div>`).join('')}</div></div></section>
+<section class="v2-panel"><div class="card-header"><h2>${view==='ahorro'?'Evolución del Ahorro':'Evolución del Saldo'}</h2>${UI.periodToggle(range,[{val:6,label:'6 Meses',fn:setter+'(6,this)'},{val:0,label:'Todo',fn:setter+'(0,this)'}],scope)}</div><div class="v2-muted">Toca un mes para ver sus movimientos</div><div class="ti-chart-scroll"><div id="savings-chart-size" class="tc-chart-box" style="height:300px"><canvas id="${view==='ahorro'?'mama-chart':'new-mama-chart'}" role="img" aria-label="${view==='ahorro'?'Evolución del ahorro de mamá':'Evolución de la cuenta de mamá'}"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--btn-primary)',label:'Saldo acumulado (escala derecha)'}])}</section>
+<section class="v2-panel" id="mama-detail" aria-live="polite">${mamaDetailHTML(view,sp)}</section>
+${prev.length?`<section class="v2-panel ledger-panel"><h2>Meses Anteriores</h2><div class="person-list savings-history">${hist}</div>${!mamaHistAll&&prev.length>6?`<button type="button" class="btn-support cr-toggle" onclick="mamaShowAll()">Ver los ${prev.length} meses</button>`:''}</section>`:''}`;
+  if(view==='ahorro')renderAhorroMamaChart(saldos);else renderNewMamaChart(saldos);
+}
 function calcMamaTransSaldos(){
   const mesMap={};
   mamaTransData.forEach(r=>{
@@ -3191,33 +3214,8 @@ function setNewMamaRange(n,btn){
   btn.classList.add('active');
   renderNewMamaChart(calcMamaTransSaldos());
 }
-function renderMamaBody(){
-  hideTooltip();
-  if(!mamaTransData.length){document.getElementById('page-content').innerHTML=`<div class="v2-panel"><div class="v2-muted">Aún no hay movimientos. Agrega el primero con “+ Nuevo Movimiento”.</div></div>`;return;}
-  const saldoPorMes=calcMamaTransSaldos();
-  const saldoActual=saldoPorMes[saldoPorMes.length-1]?.saldo||0;
-  const prevSaldo=saldoPorMes.length>1?saldoPorMes[saldoPorMes.length-2]:null;
-  const diff=prevSaldo!=null?saldoActual-prevSaldo.saldo:null;
-  const mamaMeses=saldoPorMes.map(s=>s.mes);
-
-  const latest=saldoPorMes.at(-1);
-  const signed=v=>(v<0?'−':v>0?'+':'')+fmtM(Math.abs(v));
-  const tone=v=>v<0?'var(--red)':v>0?'var(--green)':'var(--text)';
-  if(newMamaEvoRange!==0)newMamaEvoRange=6;
-  const history=[...saldoPorMes].reverse().map((sp,i)=>{
-    const groups=new Map();
-    sp.rows.forEach(r=>{const key=JSON.stringify([r.tipo,r.detalle.trim()]);const k2=key+r.rawKey;if(!groups.has(k2))groups.set(k2,{detalle:r.detalle.trim(),tipo:r.tipo,monto:0,rec:r});groups.get(k2).monto+=r.monto;});
-    const rows=[...groups.values()].sort((a,b)=>(a.tipo==='ingreso'?0:1)-(b.tipo==='ingreso'?0:1)||a.detalle.localeCompare(b.detalle,'es'));
-    return `<details class="person-card savings-month savings-compact" ${i===0?'open':''}><summary><div class="person-avatar" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></div><div class="person-name"><strong>${esc(fmtMesLabel(sp.mes))}</strong><div class="v2-muted">${rows.length} Movimientos</div></div><div class="savings-metrics">${[['Ingresos',fmtM(sp.ingresos),'var(--green)'],['Gastos',fmtM(sp.gastos),'var(--red)'],['Resultado',signed(sp.neto),tone(sp.neto)],['Saldo Acumulado',signed(sp.saldo),'var(--accent)']].map(([l,v,c])=>`<div><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('')}</div><span class="commit-chevron">⌄</span></summary><div class="person-body"><div class="savings-rows">${rows.map(g=>`<div class="savings-row"><span class="savings-direction" style="color:${g.tipo==='ingreso'?'var(--green)':'var(--red)'}">${g.tipo==='ingreso'?'↙':'↗'}</span><span>${esc(g.detalle)}</span><strong style="color:${g.tipo==='ingreso'?'var(--green)':'var(--red)'}">${g.tipo==='ingreso'?'+':'−'}${fmtM(g.monto)}</strong><button type="button" class="pend-edit mama-edit" data-m="${g.rec.mod}" data-k="${esc(g.rec.rawKey)}" onclick="mamaDialog(this.dataset.m,this.dataset.k)" aria-label="Editar movimiento" data-hint="Editar">✎</button></div>`).join('')}</div><button type="button" class="cr-more mama-add" data-m="${rows[0]?rows[0].rec.mod:mamaCurrentModule()}" data-d="${mamaMonthDefault(sp.mes)||''}" onclick="mamaDialog(this.dataset.m,null,this.dataset.d)">+ Agregar movimiento a ${esc(fmtMesLabel(sp.mes))}</button></div></details>`;
-  }).join('');
-  document.getElementById('page-content').innerHTML=`
-<header class="v2-head"><div><h1>Mamá</h1></div></header>
-<section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Saldo Acumulado</div><div class="v2-value">${saldoActual<0?'−':''}${fmtM(Math.abs(saldoActual))} <span class="mw-currency">CLP</span></div></div><div class="mw-metrics">${[['Ingresos',fmtM(latest.ingresos),'var(--green)'],['Gastos',fmtM(latest.gastos),'var(--red)'],['Resultado',signed(latest.neto),latest.neto<0?'var(--red)':latest.neto>0?'var(--green)':'var(--text)'],['Último Período',fmtMesLabel(latest.mes),'var(--text)']].map(([l,v,c])=>`<div class="mw-metric"><div class="mw-label">${l}</div><strong style="color:${c}">${esc(v)}</strong></div>`).join('')}</div></section>
-${UI.card('Evolución del Saldo',UI.periodToggle(newMamaEvoRange,[{val:6,label:'6 Meses',fn:'setNewMamaRange(6,this)'},{val:0,label:'Todo',fn:'setNewMamaRange(0,this)'}],'newMama'),`<div class="ti-chart-scroll"><div id="savings-chart-size" style="position:relative;height:300px"><canvas id="new-mama-chart" role="img" aria-label="Evolución de la cuenta mamá"></canvas></div></div>${UI.chartLegend([{color:'#1fa971',label:'Ingresos'},{color:'#f0647a',label:'Gastos'},{color:'#7a4cf0',label:'Saldo acumulado (escala derecha)'}])}`)}
-<section class="v2-panel ledger-panel"><h2>Movimientos por Mes</h2><div class="person-list savings-history">${history}</div></section>`;
-  renderNewMamaChart(saldoPorMes);
-}
-function renderNewMamaChart(saldoPorMes){mamaDrawChart('newMama','new-mama-chart',newMamaEvoRange,saldoPorMes)}
+function renderMamaBody(){mamaRender('cuenta')}
+function renderNewMamaChart(saldoPorMes){mamaDrawChart('newMama','new-mama-chart',newMamaEvoRange,saldoPorMes,'cuenta')}
 
 
 // ── PÁGINA: PENDIENTES ──
@@ -3710,7 +3708,7 @@ function renderOverview(){
      const upper=points[0].y<=points[1].y?0:1;
      points.forEach((p,j)=>{
        const y=j===upper?p.y-15:p.y+15;
-       const text=amount(chart.data.datasets[j].data[i]);
+       const v=chart.data.datasets[j].data[i],text=(v<0?'−':'')+fmtM(Math.abs(v),true);
        const w=Math.min(92,ctx.measureText(text).width);
        ctx.fillStyle=bg;ctx.fillRect(p.x-w/2-9,y-8,w+18,16);
        ctx.fillStyle=chart.data.datasets[j].borderColor;
