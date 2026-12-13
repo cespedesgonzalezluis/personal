@@ -530,7 +530,7 @@ html[data-theme=dark] .tc-movement-detail {
 
 
 .privacy-active .private-amount { user-select:none; pointer-events:none; }
-.privacy-active :is(input[name="amount"],input[name="monto"],input[data-private-amount],#calc-income,#pp-income,.pp-big,.pp-amt,.pf-quick-row input,input[aria-label="base old"]) {
+.privacy-active :is(input[name="amount"],input[name="monto"],input[data-private-amount],#calc-income,#pp-income,.pp-big,.pp-amt,.pp-tr-amt,.pf-quick-row input,input[aria-label="base old"]) {
  color:transparent; text-shadow:0 0 8px var(--text); caret-color:var(--text); user-select:none;
 }
 .privacy-active #page-content canvas { filter:blur(9px); pointer-events:none; }
@@ -1419,6 +1419,11 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 @media(max-width:640px){.pp-colhead,.pp-cat{grid-template-columns:26px minmax(0,1fr) 74px 26px}.pp-bank,.pp-hbank,.pp-amt,.pp-hamt{display:none}}
 .person-name .person-rename{width:24px;min-height:24px!important;height:24px;margin-left:8px;padding:0!important;font-size:12px;vertical-align:middle}
 .pend-all span{display:flex;align-items:center;gap:8px;font-weight:500}.pend-all input{width:auto;min-height:0;margin:0}
+.pp-tr{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}.pp-tr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+.pp-tr-card{padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card)}.pp-tr-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pp-tr-right{display:flex;align-items:center;gap:6px}.pp-tr-right strong{font-size:20px;letter-spacing:-.03em}
+.pp-copy{width:28px;min-height:28px!important;height:28px;padding:0!important;border:0;border-radius:8px;background:var(--surface-nested);color:var(--muted);cursor:pointer;font-size:14px}.pp-copy:hover{color:var(--text)}
+.pp-tr-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pp-tr-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 </style>
 <style>
 #v2-overview .salary-note{color:var(--muted);font-size:13px}
@@ -3839,7 +3844,8 @@ function pfRenderPlan(host){
    <div class="pp-colhead"><span></span><span>Categoría</span><span class="pp-hbank">Banco donde se guarda</span><span>%</span><span class="pp-hamt">Monto</span><span></span></div>
    <div id="pp-rows">${st.cats.map((c,i)=>`<div class="pp-cat"><span class="pp-dot" data-dot="${i}"></span><input value="${esc2(c.n)}" maxlength="40" data-f="n" data-i="${i}" aria-label="Nombre de la categoría ${i+1}" placeholder="Nombre de la categoría"><input class="pp-bank" list="pp-banks" value="${esc2(c.b)}" maxlength="40" data-f="b" data-i="${i}" aria-label="Banco de ${esc2(c.n||'la categoría')}" placeholder="Banco"><span class="pp-pcell"><input type="number" min="0" max="100" step="any" value="${c.p}" data-f="p" data-i="${i}" aria-label="Porcentaje de ${esc2(c.n||'la categoría')}"><em>%</em></span><strong class="pp-amt" data-amt="${i}"></strong><button type="button" class="pp-x" data-del="${i}" aria-label="Quitar ${esc2(c.n||'categoría')}"${st.cats.length<=1?' disabled':''}>×</button></div>`).join('')}</div>
    <datalist id="pp-banks">${PF_PLAN_BANKS.map(b=>`<option value="${esc2(b)}">`).join('')}</datalist>
-   <div class="pp-foot"><div class="pp-actions"><button type="button" class="btn-support pp-small" id="pp-add"${st.cats.length>=20?' disabled':''}>+ Agregar categoría</button><button type="button" class="btn-neutral pp-small" id="pp-eq">Repartir en partes iguales</button></div><div class="v2-muted" id="pp-total"></div></div><div class="pp-status" id="pp-status" role="status"></div></div>`;
+   <div class="pp-foot"><div class="pp-actions"><button type="button" class="btn-support pp-small" id="pp-add"${st.cats.length>=20?' disabled':''}>+ Agregar categoría</button><button type="button" class="btn-neutral pp-small" id="pp-eq">Repartir en partes iguales</button></div><div class="v2-muted" id="pp-total"></div></div><div class="pp-status" id="pp-status" role="status"></div></div>
+  <div class="pp-tr"><div class="pp-dist-head"><h3>Transferencias por banco</h3></div><div class="v2-muted">Cuánto transferir en total a cada banco este mes, sumando sus categorías.</div><div id="pp-tr" class="pp-tr-list"></div></div>`;
   bind();update();
  }
  function update(persist=false){
@@ -3857,6 +3863,10 @@ function pfRenderPlan(host){
   const chip=$('#pp-chip');chip.textContent=complete?'✓ 100% asignado':shown+'% asignado';chip.className='chip '+(complete?'pos':'info');
   $('#pp-total').innerHTML=st.cats.length+' categorías · <b>'+money(amounts.reduce((a,b)=>a+b,0))+'</b> distribuido';
   const status=$('#pp-status');status.textContent=complete?(named?'':'Ponle nombre a todas las categorías para guardar.'):(sum<100?'Falta distribuir ':'Exceso de ')+Number(Math.abs(100-sum).toFixed(2))+'%. No se guarda hasta que sume 100%.';status.style.color='var(--red)';
+  const groups=new Map();st.cats.forEach((c,i)=>{const b=c.b.trim()||'Sin banco',k=b.toLowerCase();if(!groups.has(k))groups.set(k,{b,sum:0,items:[]});const g=groups.get(k);g.sum+=amounts[i];g.items.push({n:c.n.trim()||'Sin nombre',a:amounts[i],i})});
+  const list=[...groups.values()].sort((a,b)=>b.sum-a.sum);
+  $('#pp-tr').innerHTML=list.map(g=>`<div class="pp-tr-card"><div class="pp-tr-top"><div><strong>${esc2(g.b)}</strong><div class="v2-muted">${g.items.length} ${g.items.length===1?'categoría':'categorías'}</div></div><div class="pp-tr-right"><strong class="pp-tr-amt">${money(g.sum)}</strong><button type="button" class="pp-copy" data-copy="${g.sum}" aria-label="Copiar monto a ${esc2(g.b)}" data-hint="Copiar monto">⧉</button></div></div><div class="pp-tr-items">${g.items.map(it=>`<span class="chip"><i class="pp-tr-dot" style="background:${PF_PLAN_COLORS[it.i%PF_PLAN_COLORS.length]}"></i>${esc2(it.n)} · <span class="pp-tr-amt">${money(it.a)}</span></span>`).join('')}</div></div>`).join('');
+  $('#pp-tr').querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);pfToast('Monto copiado',"success",money(Number(b.dataset.copy)))}catch(e){pfToast('No se pudo copiar','error','Cópialo manualmente.')}});
   if(persist&&complete&&named)pfCalcQueue({pct:st.pct,cats:st.cats.map(c=>({n:c.n.trim(),b:c.b.trim(),p:c.p}))});
   pfCalcStatus();
  }
