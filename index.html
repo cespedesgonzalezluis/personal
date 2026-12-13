@@ -1450,6 +1450,7 @@ html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
 .x-stat{padding:14px 18px;gap:12px}.x-stat .x-ico{flex-basis:42px;width:42px;height:42px}.x-stat .x-ico svg{width:20px;height:20px}
 .pend-summary .summary-balance,.mama-sum{padding:14px 20px}
 @media(max-width:860px){.account-summary .summary-balance{padding:12px 16px}}
+.monthly-legend-row{display:flex;align-items:center;justify-content:center;gap:8px 20px;flex-wrap:wrap}.monthly-legend-row .monthly-avg-note{margin-top:0}.monthly-legend-row .chart-legend{justify-content:center}
 </style>
 <style>
 #v2-overview .salary-note{color:var(--muted);font-size:13px}
@@ -2612,7 +2613,7 @@ function renderEvoChart(){
  const avgSpec=monthlyMode==='general'?specs[1]:specs[0],avg=slice.length>=3?avgSpec.data.reduce((a,v)=>a+v,0)/slice.length:null;
  const AVG_LINE={id:'avgLine',afterDatasetsDraw(chart){if(avg===null)return;const{ctx,chartArea,scales}=chart,y=scales.y.getPixelForValue(avg);if(y<chartArea.top||y>chartArea.bottom)return;ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=1.2;ctx.strokeStyle=silverColor('--muted');ctx.beginPath();ctx.moveTo(chartArea.left,y);ctx.lineTo(chartArea.right,y);ctx.stroke();ctx.restore()}};
  destroyChart('evo');charts.evo=new Chart(canvas,{type:'bar',plugins:[AVG_LINE,TI_LABELS],data:{labels:slice.map(m=>fmtMesCorto(m)),datasets:specs.map(d=>({label:d.label,data:d.data,backgroundColor:d.data.map((v,i)=>paint(monthlyMode==='result'?(v<0?red:green):d.color,i)),borderRadius:8,borderSkipped:false,...BAR_THICK,...(specs.length>1?{categoryPercentage:.9,barPercentage:.95}:{})}))},options:opts});
- const legend=document.getElementById('monthly-legend');if(legend)legend.innerHTML=UI.chartLegend(specs.map(d=>({color:d.color,label:d.label})))+(avg===null?'':'<div class="monthly-avg-note"><i></i>Promedio de '+esc(avgSpec.label.toLowerCase())+' · '+(avg<0?'−':'')+fmtM(Math.abs(avg),true)+' · mes activo resaltado</div>');
+ const legend=document.getElementById('monthly-legend');if(legend)legend.innerHTML='<div class="monthly-legend-row">'+UI.chartLegend(specs.map(d=>({color:d.color,label:d.label})))+(avg===null?'':'<div class="monthly-avg-note"><i></i>Promedio de '+esc(avgSpec.label.toLowerCase())+' · '+(avg<0?'−':'')+fmtM(Math.abs(avg),true)+' · mes activo resaltado</div>')+'</div>';
 }
 
 function setTcMes(v){tcFiltroMes=v;portalSave('tc-month',v);renderTC();}
