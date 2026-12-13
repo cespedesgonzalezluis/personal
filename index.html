@@ -1204,6 +1204,24 @@ dialog.pf-confirm::backdrop{background:rgba(21,26,60,.5);backdrop-filter:blur(4p
 @media(prefers-reduced-motion:no-preference){.chart-tooltip,#graphiteHelp{animation:graphiteIn .14s ease-out}}
 @keyframes graphiteIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(max-width:480px){.ct-row{gap:10px}.ct-val{max-width:45vw}}
+/* Cristal en modo claro */
+html[data-theme="light"] :is(.chart-tooltip,#graphiteHelp){
+ background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(245,247,251,.94));
+ -webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%);
+ color:#191c2b;border-color:#ccd1dd;
+ box-shadow:0 10px 26px #161c341a,0 2px 5px #161c340d,inset 0 1px 0 #fff
+}
+html[data-theme="light"] :is(.chart-tooltip,#graphiteHelp)::after{
+ border-top-color:#f6f8fc;filter:drop-shadow(0 1px 0 #ccd1dd)
+}
+html[data-theme="light"] :is(.chart-tooltip,#graphiteHelp)[data-side=below]::after{
+ border-bottom-color:#fff;filter:drop-shadow(0 -1px 0 #ccd1dd)
+}
+html[data-theme="light"] .chart-tooltip :is(.ct-header,.ct-label){color:#191c2b}
+html[data-theme="light"] .ct-dot{filter:none;box-shadow:0 0 0 1px #11182712}
+html[data-theme="light"] .ct-result{border-color:#d5d9e3}
+html[data-theme="light"] .ct-result .ct-val{color:#08794a}
+html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 </style></head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
