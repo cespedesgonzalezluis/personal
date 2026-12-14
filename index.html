@@ -1507,7 +1507,7 @@ html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
 #graphiteHelp{max-width:min(280px,calc(100vw - 20px));padding:10px 14px;border-radius:12px}
 .chart-tooltip:after,#graphiteHelp:after{content:"";position:absolute;left:var(--pin);bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-top:9px solid #232433;border-bottom:0}
 .chart-tooltip[data-side=below]:after,#graphiteHelp[data-side=below]:after{top:-8px;bottom:auto;border-top:0;border-bottom:9px solid #2e3041}
-.chart-tooltip.long-tip #ct-rows{pointer-events:auto;overscroll-behavior:contain}.ct-header{font-size:16px;line-height:1.3;margin-bottom:9px;color:white}
+.chart-tooltip.grouped-tip{pointer-events:auto}.chart-tooltip #ct-rows{pointer-events:auto;overscroll-behavior:contain}.ct-header{font-size:16px;line-height:1.3;margin-bottom:9px;color:white}
 #ct-rows{display:grid;gap:6px;max-height:55dvh;overflow:auto}
 .ct-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:18px;font-size:13px;align-items:baseline}
 .ct-label{display:flex;align-items:baseline;gap:8px;color:#eff0fb}
@@ -1685,6 +1685,12 @@ html #graphiteHelp[data-side=below]::after{border-top-color:transparent!importan
 .privacy-active .pf-add-history .private-amount,.privacy-active .pf-add-dialog :is([data-cur],[data-total],input[name="add"]){filter:blur(6px)}
 </style>
 <style>.pf-move-dialog .pf-suggest-host[hidden]{display:none}</style>
+<style>
+html .chart-tooltip.grouped-tip #ct-rows{max-height:min(52dvh,360px);gap:5px;padding:8px 12px 10px}
+html .chart-tooltip.grouped-tip .ct-kids{gap:2px;margin-left:12px;padding-left:9px;font-size:11px;line-height:1.2}
+html .chart-tooltip.grouped-tip .ct-kids .ct-row{gap:8px;padding-block:1px}
+html .chart-tooltip.grouped-tip .ct-kids .ct-label{overflow-wrap:anywhere}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
@@ -1794,7 +1800,7 @@ let pendDistFiltro='',pendRange=6;
 // ── TOOLTIP ──
 const tip = document.getElementById('chartTooltip');
 const helpTip=document.getElementById('graphiteHelp');
-let helpOwner=null,helpTimer,tipChart=null;
+let helpOwner=null,helpTimer,tipChart=null,tipIndex=-1,tipCloseTimer;
 function positionTip(el,x,top,bottom){
  const w=el.offsetWidth,h=el.offsetHeight;
  const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
@@ -1818,7 +1824,7 @@ function presentHelp(el,delay=0){
  helpOwner=el;
  const reveal=()=>{
    if(!el.isConnected||!el.getClientRects().length||el!==helpOwner)return;
-   tip.style.display='none';
+   hideChartTooltip();
    const host=el.closest('dialog')||document.body;
    if(helpTip.parentElement!==host)host.append(helpTip);
    helpTip.textContent=message;helpTip.classList.toggle('long',message.length>28);
@@ -1832,7 +1838,7 @@ function presentHelp(el,delay=0){
 const hintTarget=e=>e.target.closest?.('[data-hint],button[aria-label]:not([aria-haspopup])');
 document.addEventListener('pointerover',e=>{
  const el=hintTarget(e);
- if(e.pointerType==='mouse'&&el&&el!==helpOwner)presentHelp(el,300);
+ if(e.pointerType==='mouse'&&el&&el!==helpOwner)presentHelp(el,100);
 });
 document.addEventListener('pointerout',e=>{
  if(e.pointerType==='mouse'&&helpOwner&&helpOwner.contains(e.target)&&!helpOwner.contains(e.relatedTarget))dismissHelp();
@@ -1880,7 +1886,7 @@ document.addEventListener('click', e => { if(!e.target.closest('.filter-group'))
 
 function showTooltip(header,rows){
   dismissHelp();
-  tip.classList.toggle('long-tip',rows.length>7);
+  tip.classList.toggle('grouped-tip',rows.some(r=>r.child));
   document.getElementById('ct-header').textContent=header||'Detalle';
   const rowHTML=r=>`<div class="ct-row${r.summary||r.label==='Resultado del mes'?' ct-result':''}${/^[−-]/.test(r.val)?' loss':''}"><div class="ct-label">${r.child?'':`<span class="ct-dot" style="background:${esc(r.color||'var(--accent)')}"></span>`}${esc(r.label)}</div><div class="ct-val">${esc(r.val??'—')}</div></div>`;
   const list=rows.length?rows:[{label:'Sin datos para este período',val:'—',color:'var(--muted)'}];
@@ -1889,17 +1895,32 @@ function showTooltip(header,rows){
     if(list[k].child){let j=k;while(j<list.length&&list[j].child)j++;html+='<div class="ct-kids">'+list.slice(k,j).map(rowHTML).join('')+'</div>';k=j;}
     else{html+=rowHTML(list[k]);k++;}
   }
-  document.getElementById('ct-rows').innerHTML=html;
-  document.getElementById('ct-rows').classList.toggle('ct-grouped',list.some(r=>r.child));
+  const body=document.getElementById('ct-rows');
+  body.innerHTML=html;
+  body.classList.toggle('ct-grouped',list.some(r=>r.child));
+  body.scrollTop=0;
   tip.style.display='block';
 }
-function hideTooltip(){dismissHelp();tip.style.display='none';tipChart=null;}
+function hideChartTooltip(){
+ clearTimeout(tipCloseTimer);
+ tip.style.display='none';tipChart=null;tipIndex=-1;
+}
+function hideTooltip(){dismissHelp();hideChartTooltip();}
+function deferChartTooltipClose(){
+ clearTimeout(tipCloseTimer);
+ tipCloseTimer=setTimeout(()=>{if(!tip.matches(':hover'))hideChartTooltip();},220);
+}
+tip.addEventListener('pointerenter',()=>clearTimeout(tipCloseTimer));
+tip.addEventListener('pointerleave',deferChartTooltipClose);
 function makeExternalTooltip(getHeader,getRows){
   return ctx=>{
     const model=ctx.tooltip;
-    if(v2Private||!model||!model.opacity||!model.dataPoints?.length){if(tipChart===ctx.chart)hideTooltip();return;}
-    tipChart=ctx.chart;
+    if(v2Private){hideChartTooltip();return;}
+    if(!model||!model.opacity||!model.dataPoints?.length){if(tipChart===ctx.chart)deferChartTooltipClose();return;}
+    clearTimeout(tipCloseTimer);
     const i=model.dataPoints[0].dataIndex;
+    if(tipChart===ctx.chart&&tipIndex===i&&tip.style.display==='block')return;
+    tipChart=ctx.chart;tipIndex=i;
     const fallback=model.dataPoints.map(p=>{const v=p.parsed?.y??p.parsed;return {label:p.dataset.label||'Valor',color:typeof p.dataset.borderColor==='string'?p.dataset.borderColor:typeof p.dataset.backgroundColor==='string'?p.dataset.backgroundColor:'var(--accent)',val:typeof v==='number'&&Number.isFinite(v)?(v<0?'−':'')+fmtM(v):'—'}});
     let header=model.title?.[0]||'Detalle',rows=fallback;
     try{if(getHeader)header=getHeader(i)||header;if(getRows){const custom=getRows(i);if(Array.isArray(custom)&&custom.length)rows=custom;else if(Array.isArray(custom))rows=[{label:'Sin Movimientos',val:'—',color:'var(--muted)'}];}}catch(e){}
@@ -3888,7 +3909,7 @@ function tcMovementList(items){
    const single=total===1&&rows[0]&&rows[0].installmentKey;
    if(single){
      const r0=rows[0],on=r0.estado==='pagado';
-     return `<div class="tc-movement tc-single"><div class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))}${origin} · Pago único${move.pendingResponsible?' · Pendientes: '+esc(move.pendingResponsible):''}</small></div><div class="tc-movement-count"><span class="tc-count-line"><span>${on?'Pagada':'Vence '+esc(fmtMesCorto(r0.mes))}</span><span class="chip">Pago único</span></span></div>${amount}<div class="tc-movement-act"><button type="button" class="tc-sw" role="switch" aria-checked="${on}" data-installment="${esc(r0.installmentKey)}" aria-label="Pagada: ${esc(move.movimiento)}" onclick="tcSetPayment(this.dataset.installment,${!on})"><span class="tc-sw-track"></span><span>${on?'Pagada':'Pendiente'}</span></button></div>${editBtn}</div></div>`;
+     return `<div class="tc-movement tc-single"><div class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))} · Pago Único${origin}${move.pendingResponsible?' · Pendientes: '+esc(move.pendingResponsible):''}</small></div><div class="tc-movement-count"><span class="tc-count-line"><span>${on?'Pagada':'Vence '+esc(fmtMesCorto(r0.mes))}</span><span class="chip">Pago Único</span></span></div>${amount}<div class="tc-movement-act"><button type="button" class="tc-sw" role="switch" aria-checked="${on}" data-installment="${esc(r0.installmentKey)}" aria-label="Pagada: ${esc(move.movimiento)}" onclick="tcSetPayment(this.dataset.installment,${!on})"><span class="tc-sw-track"></span><span>${on?'Pagada':'Pendiente'}</span></button></div>${editBtn}</div></div>`;
    }
 
    /* Compra en cuotas */
