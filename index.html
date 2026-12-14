@@ -1704,6 +1704,15 @@ html .chart-tooltip.grouped-tip .ct-kids .ct-label{overflow-wrap:anywhere}
 .pp-tr-card .pp-copy{position:absolute;right:0;top:4px;width:24px;height:24px;min-height:24px!important;background:transparent}
 .pp-tr-items{margin:0 0 7px 12px;gap:4px}
 </style>
+<style>
+.sidebar .pf-sync-card{margin:8px 0 0;padding:7px 8px;display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:7px;border:1px solid #87e7db33;border-radius:11px;background:linear-gradient(135deg,#0b2027,#15575b);box-shadow:0 4px 14px #0b202733;overflow-wrap:normal}
+.pf-sync-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#87e7db21;color:#87e7db}
+.pf-sync-icon svg{width:17px;height:17px}
+.pf-sync-label{display:block;color:#b9dbd9;font-size:10px;font-weight:600;line-height:1.2}
+#sidebar-ts{display:flex;align-items:center;gap:5px;white-space:nowrap;color:#f2faf9;font-size:11px;font-weight:650}
+#sidebar-ts [data-sync-hour]{border-inline-start:1px solid #87e7db55;padding-inline-start:5px;color:#b7f5eb;font-weight:700}
+html.silver-collapsed .sidebar .pf-sync-card{display:none}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
@@ -1757,7 +1766,10 @@ html .chart-tooltip.grouped-tip .ct-kids .ct-label{overflow-wrap:anywhere}
 <button class="sidebar-action" id="pf-logout" type="button" onclick="pfLogout()" aria-label="Cerrar sesión" data-hint="Cerrar sesión"><svg class="sidebar-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m12-8h6v16h-6"/></svg><span class="sidebar-action-label">Cerrar sesión</span></button></div>
     </nav>
     <select id="month-select" style="display:none" onchange="onMonthChange()"></select>
-    <div class="sidebar-footer">Última actualización<br><span id="sidebar-ts">—</span></div>
+    <div class="sidebar-footer pf-sync-card">
+      <span class="pf-sync-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4l2.7 1.6"/></svg></span>
+      <div><span class="pf-sync-label">Última actualización</span><time id="sidebar-ts"><span data-sync-date>—</span><span data-sync-hour hidden></span></time></div>
+    </div>
   </aside>
   <button type="button" class="silver-collapse silver-edge" onclick="silverToggle()" aria-label="Contraer menú" data-hint="Contraer menú" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
   
@@ -2578,7 +2590,15 @@ async function loadData(){
     tcFiltroMes=portalRead('tc-month');tcFiltroMov=portalRead('tc-mov');pendDistFiltro=portalRead('pend-filter');
     document.getElementById('month-select').innerHTML=months.map(m=>`<option value="${m}"${m===selMonth?' selected':''}>${fmtMesLabel(m)}</option>`).join('');
     const now=new Date();
-    document.getElementById('sidebar-ts').textContent=capMes(now.toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'}))+' · '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+    const timestamp=document.getElementById('sidebar-ts');
+    const timeZone='America/Santiago';
+    const date=now.toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric',timeZone});
+    const hour=now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone});
+    timestamp.dateTime=now.toISOString();
+    timestamp.title=now.toLocaleDateString('es-CL',{dateStyle:'long',timeZone})+' · '+hour;
+    timestamp.querySelector('[data-sync-date]').textContent=date;
+    const hourLabel=timestamp.querySelector('[data-sync-hour]');
+    hourLabel.textContent=hour;hourLabel.hidden=false;
     if(document.querySelector('.nav-item.active')?.dataset.tab!=='configuracion')portalRestore();else pfPlanRefreshIncome();
   }catch(e){
     if(document.querySelector('.nav-item.active')?.dataset.tab==='configuracion')return;
