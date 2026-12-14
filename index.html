@@ -1596,6 +1596,28 @@ html[data-theme=dark] .budget-stat .bs-up { color:var(--green); }
 @container (max-width:510px){.home-four{grid-template-columns:1fr}}
 .pend-single .pend-tools { display:inline-flex; align-items:center; gap:14px; }
 .pend-single .pending-full-amount { justify-items:end; }
+
+/* ── Tooltips v5 · cabecera de acento + cuerpo editorial ── */
+html .chart-tooltip,html #graphiteHelp{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:16px!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 16px 36px -12px rgba(33,16,94,.32),0 2px 5px rgba(33,16,94,.1)!important;font-size:13px!important}
+html[data-theme=dark] .chart-tooltip,html[data-theme=dark] #graphiteHelp{background:#221d3a!important;box-shadow:0 16px 36px -10px #000b,0 2px 6px #0007!important}
+html .chart-tooltip .ct-header{margin:0!important;padding:9px 16px!important;border-radius:15px 15px 0 0;background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#8a6cff))!important;color:var(--on-accent,#fff)!important;font-size:12px!important;font-weight:700;letter-spacing:.04em;line-height:1.3}
+html .chart-tooltip .ct-divider{display:none}
+html .chart-tooltip #ct-rows{padding:12px 16px 14px;gap:7px}
+html .chart-tooltip .ct-row{align-items:center}
+html .chart-tooltip .ct-label{color:var(--muted)!important;align-items:center}
+html .chart-tooltip .ct-val{color:var(--text)!important}
+html .chart-tooltip .ct-dot{width:3px!important;height:14px!important;border-radius:2px!important;filter:none!important;box-shadow:none!important}
+html .chart-tooltip .ct-result{margin-top:5px;padding:7px 10px!important;border:0!important;border-radius:9px;background:color-mix(in srgb,var(--green) 14%,transparent);font-weight:600}
+html .chart-tooltip .ct-result .ct-label,html .chart-tooltip .ct-result .ct-val{color:#157a52!important}
+html[data-theme=dark] .chart-tooltip .ct-result .ct-label,html[data-theme=dark] .chart-tooltip .ct-result .ct-val{color:var(--green)!important}
+html .chart-tooltip .ct-result.loss{background:color-mix(in srgb,var(--red) 14%,transparent)}
+html .chart-tooltip .ct-result.loss .ct-label,html .chart-tooltip .ct-result.loss .ct-val{color:var(--red)!important}
+html #graphiteHelp{padding:10px 15px!important;max-width:min(260px,calc(100vw - 20px))!important;font-weight:450}
+html #graphiteHelp.long:before{content:"";display:block;width:22px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#8a6cff));margin-bottom:7px}
+html .chart-tooltip::after,html #graphiteHelp::after{border-top-color:var(--card)!important;filter:drop-shadow(0 1px 0 var(--border))!important}
+html[data-theme=dark] .chart-tooltip::after,html[data-theme=dark] #graphiteHelp::after{border-top-color:#221d3a!important}
+html .chart-tooltip[data-side=below]::after{border-top-color:transparent!important;border-bottom-color:var(--accent)!important;filter:none!important}
+html #graphiteHelp[data-side=below]::after{border-top-color:transparent!important;border-bottom-color:var(--card)!important;filter:drop-shadow(0 -1px 0 var(--border))!important}
 </style></head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
@@ -1732,7 +1754,7 @@ function presentHelp(el,delay=0){
    tip.style.display='none';
    const host=el.closest('dialog')||document.body;
    if(helpTip.parentElement!==host)host.append(helpTip);
-   helpTip.textContent=message;
+   helpTip.textContent=message;helpTip.classList.toggle('long',message.length>28);
    if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby','graphiteHelp');
    helpTip.style.display='block';
    const r=el.getBoundingClientRect();
