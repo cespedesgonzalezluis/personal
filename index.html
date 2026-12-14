@@ -518,7 +518,7 @@ html[data-theme=dark] .tc-movement-detail {
 .tc-purchase-fields label,.tc-due-picker { min-width:0; }
 .tc-due-picker { margin:0; border:0; padding:0; }
 .tc-due-picker legend { font-weight:600; padding:0; margin-bottom:5px; }
-.tc-due-picker > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(76px,.48fr); gap:6px; }
+.tc-due-picker > div { display:grid; grid-template-columns:minmax(0,1fr); }
 .tc-purchase-projection { border:1px solid var(--border); padding:12px; background:var(--surface-nested); border-radius:12px; min-width:0; }
 .tc-projection-heading { display:flex; align-items:baseline; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; }
 .tc-projection-heading span { color:var(--muted); font-size:12px; }
@@ -1627,7 +1627,8 @@ html[data-theme=dark] .budget-stat .bs-up { color:var(--green); }
 html .chart-tooltip,html #graphiteHelp{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:16px!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 16px 36px -12px rgba(33,16,94,.32),0 2px 5px rgba(33,16,94,.1)!important;font-size:13px!important}
 html[data-theme=dark] .chart-tooltip,html[data-theme=dark] #graphiteHelp{background:#221d3a!important;box-shadow:0 16px 36px -10px #000b,0 2px 6px #0007!important}
 html .chart-tooltip .ct-header{margin:0!important;padding:9px 16px!important;border-radius:15px 15px 0 0;background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#8a6cff))!important;color:var(--on-accent,#fff)!important;font-size:12px!important;font-weight:700;letter-spacing:.04em;line-height:1.3}
-.ct-kids{position:relative;display:grid;gap:7px;margin:0 0 0 21px;padding-left:16px}.ct-kids::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--muted) 38%,transparent)}.ct-kids .ct-row{font-weight:500}
+.ct-kids{position:relative;display:grid;gap:7px;margin:0 0 0 21px;padding-left:16px}.ct-kids::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--muted) 38%,transparent)}
+#ct-rows.ct-grouped>.ct-row,#ct-rows.ct-grouped>.ct-row .ct-val{font-weight:700}#ct-rows.ct-grouped .ct-kids .ct-row,#ct-rows.ct-grouped .ct-kids .ct-val{font-weight:500}
 html .chart-tooltip .ct-divider{display:none}
 html .chart-tooltip #ct-rows{padding:12px 16px 14px;gap:7px}
 html .chart-tooltip .ct-row{align-items:center}
@@ -1850,6 +1851,7 @@ function showTooltip(header,rows){
     else{html+=rowHTML(list[k]);k++;}
   }
   document.getElementById('ct-rows').innerHTML=html;
+  document.getElementById('ct-rows').classList.toggle('ct-grouped',list.some(r=>r.child));
   tip.style.display='block';
 }
 function hideTooltip(){dismissHelp();tip.style.display='none';tipChart=null;}
@@ -2204,6 +2206,12 @@ function tcToday(){
  const get=type=>parts.find(part=>part.type===type).value;
  return [get('year'),get('month'),get('day')].join('-');
 }
+function pfMonthOptions(selected){
+  const t=new Date(),base=t.getFullYear()*12+t.getMonth(),sel=selected?Number(selected.slice(0,4))*12+Number(selected.slice(5,7))-1:base;
+  const from=Math.min(base-36,sel),to=Math.max(base+144,sel);let o='';
+  for(let n=from;n<=to;n++){const y=Math.floor(n/12),m=n%12;o+=`<option value="${y}-${String(m+1).padStart(2,'0')}">${capFirst(MESES[m])} ${y}</option>`;}
+  return o;
+}
 function tcCurrentMonth(){
  const [year,month]=tcToday().split('-');
  return MESES[Number(month)-1]+'-'+year;
@@ -2289,7 +2297,7 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
      <label>Fecha de Compra<input type="date" name="date" min="1900-01-01" max="9990-12-31" required><span data-date-label class="v2-muted"></span></label>
      <label>Total en CLP<input name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required></label>
      <label>Número de Cuotas<input type="number" name="installments" min="1" max="120" step="1" value="1" required></label>
-     <fieldset class="tc-due-picker"><legend>Mes Cuota</legend><div><select name="dueMonth" aria-label="Mes de la primera cuota">${MESES.map((month,i)=>`<option value="${i+1}">${capFirst(month)}</option>`).join('')}</select><input type="number" name="dueYear" aria-label="Año de la primera cuota" min="1900" max="9990" step="1" required></div></fieldset>
+     <fieldset class="tc-due-picker"><legend>Mes Cuota</legend><div><select name="due" aria-label="Mes de la primera cuota">${pfMonthOptions(original?.first_due_month?.slice(0,7)||tcToday().slice(0,7))}</select></div></fieldset>
    </div>
    <div class="tc-paid-field" data-paid-field hidden><label>Cuotas Ya Pagadas<input type="number" name="paidCount" min="0" max="120" step="1" value="0"></label><span class="v2-muted">¿Compra antigua? Quedan marcadas las primeras. <button type="button" class="v2-link" data-auto-paid></button></span></div>
    <label class="tc-link-check"><input type="checkbox" name="toPending">Agregar también a Pendientes</label>
@@ -2300,7 +2308,7 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
    <div class="pf-move-actions">${original?'<button type="button" data-action="delete">Eliminar compra</button>':''}<button type="button" data-action="cancel">Cancelar</button><button type="submit">${original?'Guardar cambios':'Guardar compra'}</button></div>
  </form>`;
  const form=dialog.querySelector('form');
- const {description,date,amount,installments,dueMonth,dueYear,paidCount}=form.elements;
+ const {description,date,amount,installments,due,paidCount}=form.elements;
  const paidField=form.querySelector('[data-paid-field]'),autoPaid=form.querySelector('[data-auto-paid]');
  const status=dialog.querySelector('[role=status]');
  const projection=dialog.querySelector('[data-projection]');
@@ -2314,8 +2322,7 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
  date.value=original?.purchase_date||today;
  amount.value=original?tcClpInput.format(original.total_clp):'';
  installments.value=original?.installments||1;
- dueMonth.value=String(Number(month));
- dueYear.value=year;
+ due.value=year+'-'+month;
  const {toPending,resp}=form.elements;
  toPending.checked=Boolean(original?.pending_responsible);
  resp.value=original?.pending_responsible||'';
@@ -2331,24 +2338,24 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
  toPending.onchange=()=>{syncLink();if(toPending.checked)resp.focus()};
  resp.addEventListener('input',syncLink);
  const refresh=()=>{pendRebuild();if(document.documentElement.dataset.page==='pendientes')renderPendientes();else renderTC()};
- const scheduleFields=[date,amount,installments,dueMonth,dueYear];
+ const scheduleFields=[date,amount,installments,due];
  for(const field of scheduleFields)field.disabled=locked;
  let busy=false;
  const id=original?.id||crypto.randomUUID();
  let submitted=null,submittedPaid=0;
  function values(){
    return {pending_responsible:toPending.checked?resp.value.trim():null,description:description.value.trim(),purchase_date:date.value,total_clp:Number(amount.value.replace(/\D/g,'')),
-     installments:Number(installments.value),first_due_month:`${dueYear.value}-${dueMonth.value.padStart(2,'0')}-01`};
+     installments:Number(installments.value),first_due_month:`${due.value}-01`};
  }
  function validate(){
    const entry=values();
-   const validMonth=/^\d{4}-(0[1-9]|1[0-2])-01$/.test(entry.first_due_month)&&dueYear.validity.valid&&entry.first_due_month.slice(0,7)>=date.value.slice(0,7);
+   const validMonth=/^\d{4}-(0[1-9]|1[0-2])-01$/.test(entry.first_due_month)&&entry.first_due_month.slice(0,7)>=date.value.slice(0,7);
    if(date.value)dateLabel.textContent=tcLongDate(date.value);
    else dateLabel.textContent='';
    description.setCustomValidity(entry.description?'':'Ingresa un nombre.');
    amount.setCustomValidity(entry.total_clp>0?'':'Ingresa un monto mayor que cero.');
    installments.setCustomValidity(entry.total_clp>0&&entry.installments>entry.total_clp?'Cada cuota debe ser de al menos $1.':'');
-   dueMonth.setCustomValidity(validMonth?'':'Selecciona un mes igual o posterior al de la compra.');
+   due.setCustomValidity(validMonth?'':'Selecciona un mes igual o posterior al de la compra.');
    projection.hidden=!(date.value&&date.validity.valid&&validMonth&&entry.total_clp>0&&Number.isInteger(entry.installments)&&entry.installments>0&&entry.installments<=120&&entry.installments<=entry.total_clp);
    const validSchedule=validMonth&&Number.isInteger(entry.installments)&&entry.installments>1&&entry.installments<=120;
    paidField.hidden=Boolean(original)||!validSchedule;
@@ -3085,15 +3092,15 @@ function pendDialog(k=null){
      <label>Fecha<input type="date" name="fecha" required></label>
      <label>Total en CLP<input name="total" inputmode="numeric" autocomplete="off" placeholder="0" required></label>
      <label>Número de Cuotas<input type="number" name="cuotas" min="1" max="120" step="1" value="1" required></label>
-     <fieldset class="tc-due-picker"><legend>Mes primera cuota</legend><div><select name="month" aria-label="Mes de la primera cuota">${MESES.map((m,i)=>`<option value="${i+1}">${capFirst(m)}</option>`).join('')}</select><input type="number" name="year" aria-label="Año" min="2000" max="2100" step="1" required></div></fieldset>
+     <fieldset class="tc-due-picker"><legend>Mes primera cuota</legend><div><select name="due" aria-label="Mes de la primera cuota">${pfMonthOptions(y0+'-'+String(m0).padStart(2,'0'))}</select></div></fieldset>
    </div>
    <section class="tc-purchase-projection" data-proj hidden></section>
    <p class="pf-move-status" role="status"></p>
    <div class="pf-move-actions">${k?'<button type="button" data-a="del">Eliminar</button>':''}<button type="button" data-a="cancel">Cancelar</button><button type="submit">${k?'Guardar cambios':'Guardar pendiente'}</button></div></form>`;
  const f=d.querySelector('form'),el=f.elements,status=d.querySelector('[role=status]'),proj=d.querySelector('[data-proj]');
  pfSuggest(el.resp,()=>resps);pfSuggest(el.detalle,()=>pendientesData.map(r=>r.detalle));el.resp.value=first?.responsable||'';el.detalle.value=first?.detalle||'';el.fecha.value=f0;
- el.total.value=total0?tcClpInput.format(total0):'';el.cuotas.value=first?.cuotas||1;el.month.value=String(m0);el.year.value=y0;
- const vals=()=>({responsable:el.resp.value.trim(),detalle:el.detalle.value.trim(),fecha:el.fecha.value,total:Number(el.total.value.replace(/\D/g,'')),cuotas:Number(el.cuotas.value),month:Number(el.month.value),year:Number(el.year.value)});
+ el.total.value=total0?tcClpInput.format(total0):'';el.cuotas.value=first?.cuotas||1;el.due.value=y0+'-'+String(m0).padStart(2,'0');
+ const vals=()=>({responsable:el.resp.value.trim(),detalle:el.detalle.value.trim(),fecha:el.fecha.value,total:Number(el.total.value.replace(/\D/g,'')),cuotas:Number(el.cuotas.value),month:Number(el.due.value.slice(5,7)),year:Number(el.due.value.slice(0,4))});
  function validate(){
    const e=vals(),maxPaid=Math.max(0,...paidSet);
    el.total.setCustomValidity(e.total>0?'':'Ingresa un monto mayor que cero.');
