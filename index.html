@@ -3516,7 +3516,8 @@ function renderPendientes(){
     .forEach(r=>{proyMap[r.mes]=(proyMap[r.mes]||0)+r.monto;});
   const proyAll=Object.entries(proyMap).sort((a,b)=>monthKey(a[0])-monthKey(b[0]));
   const proyStart=monthKey(tcCurrentMonth());
-  const proy=proyAll.filter(([m])=>pendRange===0||(monthKey(m)>=proyStart&&monthKey(m)<proyStart+pendRange));
+  const proy=proyAll.filter(([m])=>pendRange===0||monthKey(m)<proyStart||(monthKey(m)<proyStart+pendRange));
+  const isOverdueM=m=>monthKey(m)<proyStart;
   const proxFin=activos.filter(i=>i.mesFin).map(i=>i.mesFin).sort((a,b)=>monthKey(a)-monthKey(b))[0];
 
   document.getElementById('page-content').innerHTML=`
@@ -3533,10 +3534,10 @@ ${finished.length?`<details class="loan-card loan-history"><summary><div class="
     if(!chartReady(canvas,proy.length>0))return;
     destroyChart('pendProy');
     document.getElementById('pending-chart-size').style.minWidth=(proy.length*84)+'px';
-    const ttProy=makeExternalTooltip(i=>fmtMesLabel(proy[i][0]),i=>{const rs=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&filteredKeys.has(pendItemKey(r))&&r.mes===proy[i][0]);if(!rs.length)return [];const by=new Map();rs.forEach(r=>{const k=r.responsable||'Sin responsable';const g=by.get(k)||{n:0,t:0,items:[]};g.n++;g.t+=r.monto;g.items.push(r);by.set(k,g)});return [...by].flatMap(([k,g])=>[{color:oceanAccent(),label:k,val:fmtM(g.t)},...g.items.map(r=>({child:true,label:r.detalle,val:fmtM(r.monto)}))]).concat([{summary:true,color:'var(--muted)',label:'Total',val:fmtM(rs.reduce((a,r)=>a+r.monto,0))}]);});
+    const ttProy=makeExternalTooltip(i=>fmtMesLabel(proy[i][0])+(isOverdueM(proy[i][0])?' · Vencida':''),i=>{const rs=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&filteredKeys.has(pendItemKey(r))&&r.mes===proy[i][0]);if(!rs.length)return [];const by=new Map();rs.forEach(r=>{const k=r.responsable||'Sin responsable';const g=by.get(k)||{n:0,t:0,items:[]};g.n++;g.t+=r.monto;g.items.push(r);by.set(k,g)});return [...by].flatMap(([k,g])=>[{color:oceanAccent(),label:k,val:fmtM(g.t)},...g.items.map(r=>({child:true,label:r.detalle,val:fmtM(r.monto)}))]).concat([{summary:true,color:'var(--muted)',label:'Total',val:fmtM(rs.reduce((a,r)=>a+r.monto,0))}]);});
     charts.pendProy=new Chart(canvas,{type:'bar',plugins:[TC_BAR_LABELS],
       data:{labels:proy.map(([mes])=>{const[m,y]=mes.split('-');return[m.slice(0,3).toUpperCase(),y];}),
-        datasets:[{data:proy.map(([,v])=>v),backgroundColor:oceanAccent(),...BAR_THICK,borderWidth:0,borderRadius:7,borderSkipped:false}]},
+        datasets:[{data:proy.map(([,v])=>v),backgroundColor:proy.map(([m])=>isOverdueM(m)?(getComputedStyle(document.documentElement).getPropertyValue('--btn-danger').trim()||'#d63b55'):oceanAccent()),...BAR_THICK,borderWidth:0,borderRadius:7,borderSkipped:false}]},
       options:{...stdBarOptions(ttProy),layout:{padding:{top:22}}}});
   });
 }
