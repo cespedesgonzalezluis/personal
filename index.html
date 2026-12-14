@@ -1589,16 +1589,8 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 }
 
 /* ===== Presupuesto Diario en la fila superior ===== */
-.budget-stat .bs-body { display:grid; gap:2px; min-width:0; }
-.budget-stat .bs-title { font-size:12px; font-weight:600; color:var(--muted); letter-spacing:.02em; }
-.budget-stat .bs-flow { display:flex; align-items:center; gap:8px; flex-wrap:nowrap; }
-.budget-stat { padding-inline:22px; }
-.budget-stat .bs-flow strong { font-size:clamp(17px,1.5vw,21px); color:var(--accent); }
-html:not([data-theme=dark]) .budget-stat .bs-flow strong { color:#5b3fd9; }
-.budget-stat .bs-flow svg { width:16px; height:16px; color:var(--muted); flex:0 0 16px; }
-.budget-stat .bs-up { font-size:11.5px; font-weight:700; color:#157a52; }
+.budget-stat .bs-up { font-weight:700; color:#157a52; }
 html[data-theme=dark] .budget-stat .bs-up { color:var(--green); }
-.budget-stat .bs-days { font-size:12px; color:var(--muted); }
 .home-four { grid-template-columns:repeat(3,minmax(0,1fr)); }
 @container (max-width:959px){.home-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:510px){.home-four{grid-template-columns:1fr}}
@@ -3488,13 +3480,11 @@ const utilityHeading=(k,label,sub)=>'<div class="ut-heading"><span class="ut-ico
 const utilityMetric=(label,value,sub='')=>'<div class="ut-metric"><small>'+label+'</small><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
 
 function renderBudgetStat(daily,budget,amount){
- if(!daily)return `<div class="x-stat bal budget-stat"><div class="bs-body"><span class="bs-title">PRESUPUESTO DIARIO</span><small class="bs-days">Sin presupuesto configurado</small></div></div>`;
+ const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v10a2 2 0 002 2h14a1 1 0 001-1v-8a1 1 0 00-1-1H5a2 2 0 01-2-2z"/><circle cx="16" cy="14" r="1.2"/></svg>';
+ if(!daily)return `<div class="x-stat bal budget-stat"><span class="x-ico">${ico}</span><div><span class="x-name">Presupuesto de Hoy</span><small class="salary-note">Sin presupuesto configurado</small></div></div>`;
  const up=budget.diasRest>1&&budget.diarioManana>budget.diario;
- const hint='Saldo disponible dividido por los días restantes.';
- const body=up
-  ?`<span class="bs-title">HOY → MAÑANA</span><div class="bs-flow"><strong>${daily}</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><strong>${amount(budget.diarioManana)}</strong></div><span class="bs-up">↑ ${amount(budget.diarioManana-budget.diario)} más por día</span>`
-  :`<span class="bs-title">PRESUPUESTO DIARIO</span><div class="bs-flow"><strong>${daily}</strong></div><span class="bs-days">${budget.diasRest===1?'Último día':budget.diasRest+' días restantes'}</span>`;
- return `<div class="x-stat bal budget-stat" data-hint="${hint}"><div class="bs-body">${body}</div></div>`;
+ const note=up?`Mañana ${amount(budget.diarioManana)} <span class="bs-up" title="+${amount(budget.diarioManana-budget.diario)} más por día">↑</span>`:(budget.diasRest===1?'Último día':budget.diasRest+' días restantes');
+ return `<div class="x-stat bal budget-stat" data-hint="Saldo disponible dividido por los días restantes."><span class="x-ico">${ico}</span><div><span class="x-name">Hoy</span><strong>${daily}</strong><small class="salary-note">${note}</small></div></div>`;
 }
 function renderIpcCard(amount){
   const ipcRaw=utilityValue('ipc','valor ipc',null);
