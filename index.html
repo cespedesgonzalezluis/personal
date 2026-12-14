@@ -716,36 +716,33 @@ html[data-theme=dark][data-page=mensual] .mw-metric:nth-child(2) { background:#3
 @media (max-width:560px) { .x-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 html.pf-standalone .content { padding-top:calc(18px + env(safe-area-inset-top)); }
 /* ===== v3 · Login ===== */
-#pf-login { --lg:#10383e; position:relative; min-height:100dvh; overflow:hidden; color:#fff; background:#0f1330; font-family:var(--font); }
-.pf-l-bg { position:absolute; inset:0; overflow:hidden; }
-.pf-l-bg i { position:absolute; border-radius:50%; filter:blur(80px); opacity:.55; animation:pfFloat 18s ease-in-out infinite alternate; }
-.pf-l-bg .o1 { width:520px; height:520px; left:-120px; top:-140px; background:#0d504d; }
-.pf-l-bg .o2 { width:460px; height:460px; right:-100px; top:30%; background:#2a56d8; animation-delay:-6s; opacity:.4; }
-.pf-l-bg .o3 { width:380px; height:380px; left:30%; bottom:-180px; background:#a23fd6; animation-delay:-11s; opacity:.35; }
+#pf-login {position:relative;min-height:100dvh;overflow:hidden;color:#f2faf9;background:#edf5f5;font-family:var(--font)}
+.pf-l-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,#a4e6df 0%,#d5efed 35%,transparent 72%);pointer-events:none}
+
+
+
+
 @keyframes pfFloat { to { transform:translate(40px,30px) scale(1.12); } }
 .pf-l-wrap { position:relative; z-index:1; min-height:100dvh; display:grid; grid-template-columns:minmax(0,1fr); place-items:center; max-width:1240px; margin:0 auto; padding:clamp(24px,5vw,64px); padding-top:max(clamp(24px,5vw,64px),env(safe-area-inset-top)); padding-bottom:max(24px,env(safe-area-inset-bottom)); }
 .pf-l-panel { display:grid; place-items:center; }
-#pf-login .pf-login-card { width:min(100%,440px); padding:clamp(28px,4vw,40px); display:grid; gap:14px; justify-items:stretch; background:#ffffff; color:#142f34; border:0; border-radius:28px; box-shadow:0 30px 80px #0007; }
-#pf-login .pf-l-mark2 { display:grid; margin-bottom:6px; width:48px; height:48px; flex-basis:48px; border-radius:14px; background:linear-gradient(135deg,#16736f,#0d504d); color:#fff; box-shadow:0 8px 24px #0d504d55; }
-#pf-login .pf-login-card h2 { font-size:28px; letter-spacing:-.035em; font-weight:600; color:#142f34; }
-#pf-login .pf-l-sub { color:#526c70; font-size:15px; margin-bottom:6px; }
+#pf-login .pf-login-card{width:min(100%,380px);padding:clamp(23px,5vw,36px);display:grid;gap:11px;justify-items:center;text-align:center;background:linear-gradient(145deg,#0b2027,#10383e 58%,#15575b);color:#f2faf9;border:1px solid #87e7db47;border-radius:26px;box-shadow:0 24px 65px #15575b38}
+#pf-login .pf-l-mark2{width:56px;height:56px;color:#87e7db;background:transparent;margin-bottom:2px} #pf-login .pf-l-mark2 svg{width:52px;height:52px}
+#pf-login .pf-login-card h2{font-size:clamp(24px,6vw,32px);letter-spacing:-.04em;font-weight:700;color:inherit}
+#pf-login .pf-l-sub{color:#d5eeec;font-size:14px;margin-bottom:6px}
 #pf-google { position:relative; display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:56px; padding:0 20px; background:#fff; color:#1f1f1f; border:1.5px solid #dadce0; border-radius:16px; font-size:16px; font-weight:600; box-shadow:0 2px 6px #142f3414; transition:transform .15s,box-shadow .15s,border-color .15s; }
 #pf-google:hover:not(:disabled) { transform:translateY(-1px); border-color:#16736f; box-shadow:0 10px 26px #0d504d33; }
 #pf-google:active:not(:disabled) { transform:none; }
-#pf-google:focus-visible { outline:3px solid #16736f; outline-offset:3px; }
+#pf-google:focus-visible{outline:3px solid #87e7db;outline-offset:3px}
 #pf-google:disabled { opacity:.75; cursor:progress; }
 .pf-l-g { width:22px; height:22px; flex:0 0 22px; }
 .pf-l-spin { display:none; width:20px; height:20px; border-radius:50%; border:3px solid #d0e7e4; border-top-color:#16736f; animation:pfSpin .8s linear infinite; }
 #pf-google:disabled .pf-l-spin { display:block; } #pf-google:disabled .pf-l-g { display:none; }
 @keyframes pfSpin { to { transform:rotate(360deg); } }
 #pf-auth-status { min-height:20px; text-align:center; font-size:13.5px; color:#526c70; }
-.pf-l-lock { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:#eef7f6; color:#3e5e64; font-size:13px; }
-.pf-l-lock svg { width:18px; height:18px; flex:0 0 18px; color:#11605d; }
 @media (max-width:900px) {
   .pf-l-wrap { padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom)); }
   #pf-login .pf-login-card { border-radius:24px; }
 }
-@media (prefers-reduced-motion:reduce) { .pf-l-bg i { animation:none !important; } }
 /* ===== v3 · Mensual ===== */
 .v2-head h1 { font-size:clamp(24px,2.8vw,32px); font-weight:600; letter-spacing:-.03em; }
 .v2-value { letter-spacing:-.04em; font-weight:600; }
@@ -1713,18 +1710,18 @@ html .chart-tooltip.grouped-tip .ct-kids .ct-label{overflow-wrap:anywhere}
 #sidebar-ts [data-sync-hour]{border-inline-start:1px solid #87e7db55;padding-inline-start:5px;color:#b7f5eb;font-weight:700}
 html.silver-collapsed .sidebar .pf-sync-card{display:none}
 </style>
+<style>#pf-login #pf-auth-status{color:#f2faf9}#pf-login #pf-auth-status:empty{display:none}.pf-l-panel{width:100%;min-width:0}</style>
 </head>
 <body><div id="pf-login">
-<div class="pf-l-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
+<div class="pf-l-bg" aria-hidden="true"></div>
 <main class="pf-l-wrap">
  <section class="pf-l-panel" aria-labelledby="pf-l-title">
   <div class="pf-login-card">
-   <span class="pf-login-mark pf-l-mark2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M6 14l4-4 4 2 4-6m-4 0h4v4"/></svg></span>
-   <h2 id="pf-l-title">Bienvenido de vuelta</h2>
-   <p class="pf-l-sub">Inicia sesión para ver tu espacio financiero privado.</p>
+   <span class="pf-login-mark pf-l-mark2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" opacity=".35"/><path d="M4.6 15.4a8.5 8.5 0 0 1 12.1-10.5M8.3 19.6A8.5 8.5 0 0 0 20 9.1"/></svg></span>
+   <h2 id="pf-l-title">Personal Finance</h2>
+   <p class="pf-l-sub">Inicia sesión para acceder a tus finanzas.</p>
    <button id="pf-google" type="button" disabled onclick="pfLogin()"><svg class="pf-l-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.7-9.9 6.7-17.4z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.6 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span class="pf-l-spin" aria-hidden="true"></span><span class="pf-l-btn-label">Continuar con Google</span></button>
    <p id="pf-auth-status" role="status" aria-live="polite">Verificando sesión…</p>
-   <div class="pf-l-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Acceso privado: solo la cuenta autorizada puede entrar.</span></div>
   </div>
  </section>
 </main>
