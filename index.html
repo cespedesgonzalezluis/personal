@@ -1363,6 +1363,32 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 .tc-next-cta { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; padding:12px 14px; border-radius:12px; background:var(--card); border:2px solid var(--btn-tc); }
 .tc-next-cta small { display:block; color:var(--muted); font-size:12px; }
 .tc-next-cta.is-done { border-color:#1fa971; background:color-mix(in srgb,#1fa971 12%,var(--card)); color:#1fa971; font-weight:600; }
+/* Cuotas: línea de tiempo (pagada · próxima · pendiente) */
+.qsum { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:4px 0 6px; }
+.qsum > div { min-width:0; background:var(--surface-nested); border-radius:12px; padding:10px 14px; }
+.qsum small { display:block; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+.qsum strong { display:block; font-size:17px; letter-spacing:-.02em; overflow-wrap:anywhere; }
+.qsum .q-paid strong { color:var(--btn-positive); }
+.qsum .q-now strong { color:var(--btn-tc); }
+ol.tc-quota-list { display:flex; gap:0; overflow-x:auto; padding:10px 4px 8px; margin:8px 0; scroll-snap-type:x proximity; }
+ol.tc-quota-list > li { flex:1 0 78px; min-width:78px; position:relative; scroll-snap-align:center; }
+ol.tc-quota-list > li::before { content:''; position:absolute; top:19px; left:-50%; width:100%; height:4px; background:var(--border); }
+ol.tc-quota-list > li:first-child::before { display:none; }
+ol.tc-quota-list > li:has(.is-paid)::before, ol.tc-quota-list > li:has(.is-now)::before { background:var(--btn-positive); }
+ol.tc-quota-list > li > .tc-quota { width:100%; height:auto; display:grid; justify-items:center; align-content:start; gap:2px; padding:4px 2px 0; border:0; border-radius:10px; background:none; box-shadow:none; opacity:1; text-align:center; color:var(--muted); position:relative; z-index:1; }
+ol.tc-quota-list > li > .tc-quota.is-paid, ol.tc-quota-list > li > .tc-quota.is-now, ol.tc-quota-list > li > .tc-quota.is-pend { background:none; border:0; box-shadow:none; opacity:1; color:var(--muted); }
+ol.tc-quota-list > li > .tc-quota .tq-n { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+ol.tc-quota-list > li > .tc-quota .tq-dot { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:700; background:var(--card); border:3px solid var(--border); color:var(--muted); transition:transform .12s; }
+ol.tc-quota-list > li > .tc-quota b { font-size:13px; font-weight:600; margin-top:4px; color:var(--text); }
+ol.tc-quota-list > li > .tc-quota small { font-size:12px; color:var(--muted); }
+ol.tc-quota-list > li > .tc-quota .tq-st { margin:0; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+ol.tc-quota-list > li > .tc-quota.is-paid .tq-dot { background:var(--btn-positive); border-color:var(--btn-positive); color:var(--btn-on); }
+ol.tc-quota-list > li > .tc-quota.is-paid small, ol.tc-quota-list > li > .tc-quota.is-paid .tq-st { color:var(--btn-positive); }
+ol.tc-quota-list > li > .tc-quota.is-now .tq-dot { width:42px; height:42px; margin-top:-4px; font-size:15px; background:var(--btn-tc); border-color:var(--btn-tc); color:var(--btn-on); box-shadow:0 0 0 6px color-mix(in srgb,var(--btn-tc) 25%,transparent); }
+ol.tc-quota-list > li > .tc-quota.is-now b, ol.tc-quota-list > li > .tc-quota.is-now small, ol.tc-quota-list > li > .tc-quota.is-now .tq-st { color:var(--btn-tc); font-weight:700; }
+ol.tc-quota-list > li > button.tc-quota:hover .tq-dot { transform:scale(1.08); border-color:var(--btn-primary); }
+ol.tc-quota-list > li > button.tc-quota:focus-visible { outline:2px solid var(--btn-primary); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) { ol.tc-quota-list > li > .tc-quota .tq-dot { transition:none; } }
 .tc-paid-field { display:grid; gap:6px; }
 .tc-paid-field[hidden] { display:none; }
 .tc-paid-field .v2-link { padding:0; min-height:0; text-decoration:underline; }
@@ -1870,6 +1896,14 @@ function parseFechaNum(str){
   const d=parseDateRaw(str); return d?d.getTime():0;
 }
 // fmtM: short=true → 200K / 2,05M | short=false → CLP completo $1.234.567
+function quotaSummaryHTML(paidN,total,paidAmt,next,pendN,pendAmt){
+  const nx=next?`<div class="q-now"><small>${next.early?'Próxima':'Ahora'} · ${esc(fmtMesCorto(next.mes))}</small><strong>${fmtM(next.amount)}</strong></div>`:'';
+  return `<div class="qsum"><div class="q-paid"><small>Pagadas</small><strong>${paidN} de ${total} · ${fmtM(paidAmt)}</strong></div>${nx}<div><small>Pendientes</small><strong>${pendN} · ${fmtM(pendAmt)}</strong></div></div>`;
+}
+function quotaScrollNow(){
+  requestAnimationFrame(()=>document.querySelectorAll('ol.tc-quota-list').forEach(l=>{const n=l.querySelector('.is-now');if(n&&!l.dataset.centered){l.dataset.centered='1';const li=n.closest('li');l.scrollLeft=li.offsetLeft-(l.clientWidth-li.offsetWidth)/2;}}));
+}
+new MutationObserver(quotaScrollNow).observe(document.documentElement,{childList:true,subtree:true});
 function fmtM(n, short=false){
   const abs=Math.abs(n);
   if(short){
@@ -3223,9 +3257,9 @@ function renderCreditos(){
       const state=paid?'Pagada':isNow?(nowEarly?'Próxima':'Ahora'):'Pendiente';
       const icon=paid?'✓ ':isNow?'● ':'○ ';
       const label=['Cuota '+r.cuotaNum,fmtMesLabel(r.mes),state,fmtM(r.valorCuota),paid?'Toca para volver a pendiente':'Toca para marcar como pagada'].join(' · ');
-      return `<li><button type="button" class="tc-quota${cls}" data-key="${esc(r.key)}" data-paid="${String(!paid)}" data-hint="${esc(label)}" aria-label="${esc(label)}" onclick="creditSetPayment(this)"${creditBusy.has(r.key)?' disabled':''}>${isNow?'<span class="tq-tag">'+(nowEarly?'Próxima':'Ahora')+'</span>':''}<span class="tq-n">Cuota ${r.cuotaNum}</span><b>${esc(fmtMesCorto(r.mes))}</b><small>${fmtM(r.valorCuota)}</small><span class="tq-st">${icon}${state}</span></button></li>`;
+      return `<li><button type="button" class="tc-quota${cls}" data-key="${esc(r.key)}" data-paid="${String(!paid)}" data-hint="${esc(label)}" aria-label="${esc(label)}" onclick="creditSetPayment(this)"${creditBusy.has(r.key)?' disabled':''}><span class="tq-dot" aria-hidden="true">${paid?'✓':r.cuotaNum}</span><span class="tq-n">Cuota ${r.cuotaNum}</span><b>${esc(fmtMesCorto(r.mes))}</b><small>${fmtM(r.valorCuota)}</small><span class="tq-st">${icon}${state}</span></button></li>`;
     }).join('');
-    return `<div class="cr-pay cr-theme"><div class="cr-pay-head"><strong>Registro de cuotas</strong><span class="v2-muted">Toca una cuota para marcarla o deshacerla</span></div><ol class="tc-quota-list" aria-label="Cuotas del crédito">${tiles}</ol>${more}${cta}</div>`;
+    return `<div class="cr-pay cr-theme"><div class="cr-pay-head"><strong>Registro de cuotas</strong><span class="v2-muted">Toca una cuota para marcarla o deshacerla</span></div>${quotaSummaryHTML(rows.length-pend.length,rows.length,rows.filter(r=>r.estado==='pagado').reduce((a,r)=>a+r.valorCuota,0),next?{mes:next.mes,amount:next.valorCuota,early:nowEarly}:null,pend.length,pend.reduce((a,r)=>a+r.valorCuota,0))}<ol class="tc-quota-list" aria-label="Cuotas del crédito">${tiles}</ol>${more}${cta}</div>`;
   }
   function cardHTML(c){
     const active=c.pendientes>0,pct=Math.max(0,Math.min(100,Math.round(c.pagadas/c.cuotas*100))),total=c.totalMonto,pending=c.pendMonto;
@@ -3416,9 +3450,9 @@ function pendQuotaBlock(m){
    const state=paid?'Pagada':isNow?(nowEarly?'Próxima':'Ahora'):'Pendiente';
    const icon=paid?'✓ ':isNow?'● ':'○ ';
    const label=['Cuota '+r.cuotaNum,fmtMesLabel(r.mes),state,fmtM(r.monto),paid?'Toca para volver a pendiente':'Toca para marcar como pagada'].join(' · ');
-   return `<li><button type="button" class="tc-quota${cls}" data-key="${esc(r.key)}" data-paid="${String(!paid)}" data-hint="${esc(label)}" aria-label="${esc(label)}" onclick="pendSetPayment(this)"${pendBusy.has(r.key)?' disabled':''}>${isNow?'<span class="tq-tag">'+(nowEarly?'Próxima':'Ahora')+'</span>':''}<span class="tq-n">Cuota ${r.cuotaNum}</span><b>${esc(fmtMesCorto(r.mes))}</b><small>${fmtM(r.monto)}</small><span class="tq-st">${icon}${state}</span></button></li>`;
+   return `<li><button type="button" class="tc-quota${cls}" data-key="${esc(r.key)}" data-paid="${String(!paid)}" data-hint="${esc(label)}" aria-label="${esc(label)}" onclick="pendSetPayment(this)"${pendBusy.has(r.key)?' disabled':''}><span class="tq-dot" aria-hidden="true">${paid?'✓':r.cuotaNum}</span><span class="tq-n">Cuota ${r.cuotaNum}</span><b>${esc(fmtMesCorto(r.mes))}</b><small>${fmtM(r.monto)}</small><span class="tq-st">${icon}${state}</span></button></li>`;
  }).join('');
- return `<details class="pend-pay"${pendOpen.has(m.key)?' open':''} data-k="${esc(m.key)}" ontoggle="this.open?pendOpen.add(this.dataset.k):pendOpen.delete(this.dataset.k)"><summary>Pagos y cuotas</summary><div class="cr-pay cr-theme"><div class="cr-pay-head"><strong>Registro de cuotas</strong><span class="v2-muted">Toca una cuota para marcarla o deshacerla</span></div><ol class="tc-quota-list" aria-label="Cuotas del pendiente">${tiles}</ol>${more}${cta}</div></details>`;
+ return `<details class="pend-pay"${pendOpen.has(m.key)?' open':''} data-k="${esc(m.key)}" ontoggle="this.open?pendOpen.add(this.dataset.k):pendOpen.delete(this.dataset.k)"><summary>Pagos y cuotas</summary><div class="cr-pay cr-theme"><div class="cr-pay-head"><strong>Registro de cuotas</strong><span class="v2-muted">Toca una cuota para marcarla o deshacerla</span></div>${quotaSummaryHTML(rows.length-pend.length,rows.length,rows.filter(r=>!ESTADO_PENDIENTE.has(r.estado)).reduce((a,r)=>a+r.monto,0),next?{mes:next.mes,amount:next.monto,early:nowEarly}:null,pend.length,pend.reduce((a,r)=>a+r.monto,0))}<ol class="tc-quota-list" aria-label="Cuotas del pendiente">${tiles}</ol>${more}${cta}</div></details>`;
 }
 function pendingFullCards(items){
  return '<div class="commit-list">'+items.map(m=>{
@@ -3648,7 +3682,7 @@ function tcMovementList(items){
      const icon=paid?'✓ ':isNow?'● ':'○ ';
      const hint=!row||!row.installmentKey?'':paid?'Toca para volver a pendiente':'Toca para marcar como pagada';
      const label=['Cuota '+(index+1),row?fmtMesLabel(row.mes):'',state,row?fmtM(row.valorCuota):'',hint].filter(Boolean).join(' · ');
-     const inner=(isNow?'<span class="tq-tag">'+(nowEarly?'Próxima':'Ahora')+'</span>':'')+'<span class="tq-n">Cuota '+(index+1)+'</span><b>'+(row?esc(fmtMesCorto(row.mes)):'—')+'</b><small>'+(row?fmtM(row.valorCuota):'')+'</small><span class="tq-st">'+icon+state+'</span>';
+     const inner='<span class="tq-dot" aria-hidden="true">'+(paid?'✓':(index+1))+'</span><span class="tq-n">Cuota '+(index+1)+'</span><b>'+(row?esc(fmtMesCorto(row.mes)):'—')+'</b><small>'+(row?fmtM(row.valorCuota):'')+'</small><span class="tq-st">'+icon+state+'</span>';
      if(row&&row.installmentKey)return `<li><button type="button" class="tc-quota${cls}" data-installment="${esc(row.installmentKey)}" data-hint="${esc(label)}" aria-label="${esc(label)}" onclick="tcSetPayment(this.dataset.installment,${!paid})">${inner}</button></li>`;
      return `<li><span class="tc-quota${cls}" tabindex="0" data-hint="${esc(label)}" aria-label="${esc(label)}">${inner}</span></li>`;
    }).join('');
@@ -3671,7 +3705,7 @@ function tcMovementList(items){
    const act=nowTile?`<button type="button" class="tc-pay-next" data-installment="${esc(nowTile.row.installmentKey)}" onclick="event.preventDefault();event.stopPropagation();tcSetPayment(this.dataset.installment,true)">${nowEarly?'Adelantar':'Pagar'} cuota ${nowTile.index+1}</button>`:'';
    const cta=nowTile?`<div class="tc-next-cta"><div><strong>Cuota ${nowTile.index+1} de ${total} · ${esc(fmtMesLabel(nowTile.row.mes))}</strong><small>${nowEarly?'Aún no vence, puedes adelantarla':'Es la que toca pagar'} · ${fmtM(nowTile.row.valorCuota)}</small></div><button type="button" class="tc-pay-next" data-installment="${esc(nowTile.row.installmentKey)}" onclick="tcSetPayment(this.dataset.installment,true)">Marcar cuota ${nowTile.index+1} como pagada</button></div>`:done?'<div class="tc-next-cta is-done">✓ Todas las cuotas están pagadas</div>':'';
    return `<details class="tc-movement"><summary class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))} · ${fmtM(move.valorCuota)} al mes</small></div><div class="tc-movement-count">${segs}<span class="tc-count-line"><span>${move.pagadas}/${total} pagadas</span>${chip}</span></div>${amount}<div class="tc-movement-act">${act}</div><span class="tc-movement-chevron" aria-hidden="true">›</span></summary>
-   <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong>${move.pendingResponsible?`<span>Pendientes · ${esc(move.pendingResponsible)}</span>`:''}<span>Total de la compra · ${fmtM(move.total)}</span>${move.purchaseId?`<button type="button" class="btn-support" data-purchase-id="${esc(move.purchaseId)}" onclick="tcPurchaseEdit(this)">Editar compra</button>`:''}</div><ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>${cta}</div></details>`;
+   <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong>${move.pendingResponsible?`<span>Pendientes · ${esc(move.pendingResponsible)}</span>`:''}<span>Total de la compra · ${fmtM(move.total)}</span>${move.purchaseId?`<button type="button" class="btn-support" data-purchase-id="${esc(move.purchaseId)}" onclick="tcPurchaseEdit(this)">Editar compra</button>`:''}</div>${quotaSummaryHTML(items2.filter(t=>t.paid).length,total,items2.filter(t=>t.paid&&t.row).reduce((a,t)=>a+t.row.valorCuota,0),nowTile?{mes:nowTile.row.mes,amount:nowTile.row.valorCuota,early:nowEarly}:null,total-items2.filter(t=>t.paid).length,items2.filter(t=>!t.paid&&t.row).reduce((a,t)=>a+t.row.valorCuota,0))}<ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>${cta}</div></details>`;
  }).join('')+'</div>';
 }
 function commitmentCards(items,isTC){
