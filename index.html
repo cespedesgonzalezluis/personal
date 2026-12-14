@@ -2420,13 +2420,27 @@ function tcPurchaseOpen(original=null,statuses=new Map()){
  dialog.oncancel=event=>{if(busy)event.preventDefault();};
  dialog.onclose=()=>dialog.remove();
  if(remove)remove.onclick=async()=>{
-   if(busy||!(await pfConfirm('¿Eliminar esta compra?',original.pending_responsible?'También se eliminará el cargo de '+original.pending_responsible+' en Pendientes y su historial de pagos.':'Se borrarán todas sus cuotas y la proyección se actualizará.')))return;
+   if(busy)return;
+   const index=rawData.findIndex(r=>r.additions?.some(e=>e.purchaseId===id)),version=pfMonthlyVersion;
+   const choice=await pfConfirm('¿Eliminar esta compra?',original.pending_responsible?'También se eliminará el cargo de '+original.pending_responsible+' en Pendientes y su historial de pagos.':'Se borrarán todas sus cuotas y la proyección se actualizará.','Eliminar',index>=0?'Eliminar también el aumento en Reporte Mensual':null);
+   if(!choice)return;
    setBusy(true);
    status.textContent='Eliminando…';
    try{
-     const {error}=await pfClient.from('credit_card_purchases').delete().eq('id',id);
-     if(error)throw error;
-     tcData=tcData.filter(row=>row.purchaseId!==id);
+     if(index>=0){
+       if(version!==pfMonthlyVersion)throw Error('Los datos cambiaron. Vuelve a abrir la compra.');
+       const next=rawData.map((r,i)=>{
+         if(i!==index)return r;
+         const entryIndex=r.additions.findIndex(e=>e.purchaseId===id);
+         if(choice.also)return pfWithoutAddition(r,entryIndex);
+         return {...r,additions:r.additions.map(({purchaseId,...e})=>purchaseId===id?e:{...e,purchaseId})};
+       });
+       await pfMonthlyWrite(next,version,selMonth,null,[id]);
+     }else{
+       const {error}=await pfClient.from('credit_card_purchases').delete().eq('id',id);
+       if(error)throw error;
+       tcData=tcData.filter(row=>row.purchaseId!==id);
+     }
      dialog.close();
      refresh();
      pfToast('Compra eliminada','success','La proyección de cuotas se actualizó.');
@@ -2581,11 +2595,16 @@ function monthlyPref(k,v){if(k==='mode')monthlyMode=v;else if(k==='sort')monthly
 document.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.activeElement!==document.body||document.querySelector('dialog[open]'))return;if(document.querySelector('.nav-item.active')?.dataset?.module!=='mensual')return;monthlyStep(e.key==='ArrowLeft'?-1:1)});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.monthly-group')||!d.open)return;document.querySelectorAll('details.monthly-group[open]').forEach(o=>{if(o!==d)o.open=false})},true);
 function monthlyStep(n){const m=months[months.indexOf(selMonth)+n];if(m)v2ChangePeriod(m)}
-async function pfMonthlyWrite(next,version,target,card=null){
+async function pfMonthlyWrite(next,version,target,card=null,removeIds=[]){
  if(pfMonthlyBusy)throw Error('Hay un guardado en curso. Intenta nuevamente.');
  pfMonthlyBusy=true;try{
  const stamp=new Date(Math.max(Date.now(),Date.parse(version)+1)).toISOString();
- if(card){
+ if(removeIds.length){
+   const {data,error}=await pfClient.rpc('pf_remove_monthly_card_link',{p_version:version,p_stamp:stamp,p_movements:next,p_purchase_ids:removeIds});
+   if(error)throw error;
+   pfMonthlyVersion=data;
+   tcData=tcData.filter(r=>!removeIds.includes(r.purchaseId));
+ }else if(card){
    const {data,error}=await pfClient.rpc('pf_save_monthly_card_adjustment',{p_version:version,p_stamp:stamp,p_movements:next,...card});
    if(error)throw error;
    pfMonthlyVersion=data.updated_at;
@@ -2637,12 +2656,14 @@ function pfMonthSelect(input){
  Object.defineProperty(input,'value',{get:read,set:v=>{proto.set.call(input,v);write(v)},configurable:true});
  box.append(sel,yr);input.before(box);
 }
-function pfConfirm(title,detail,okLabel){
+function pfConfirm(title,detail,okLabel,alsoLabel){
  return new Promise(resolve=>{
    const d=document.createElement('dialog');d.className='pf-confirm';
    d.innerHTML='<div class="pf-confirm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></div><h2></h2><p></p><div class="pf-confirm-actions"><button type="button" class="pf-confirm-no">Cancelar</button><button type="button" class="pf-confirm-yes"></button></div>';
    d.querySelector('h2').textContent=title;d.querySelector('p').textContent=detail||'';d.querySelector('.pf-confirm-yes').textContent=okLabel||'Eliminar';
-   let out=false;const end=v=>{out=v;d.close()};
+   const checkbox=document.createElement('input');checkbox.type='checkbox';
+   if(alsoLabel){const label=document.createElement('label');label.className='tc-link-check';label.append(checkbox,' '+alsoLabel);d.querySelector('.pf-confirm-actions').before(label);}
+   let out=false;const end=v=>{out=v&&alsoLabel?{also:checkbox.checked}:v;d.close()};
    d.querySelector('.pf-confirm-no').onclick=()=>end(false);d.querySelector('.pf-confirm-yes').onclick=()=>end(true);
    d.addEventListener('click',e=>{if(e.target===d)end(false)});
    d.onclose=()=>{d.remove();resolve(out)};
@@ -2701,6 +2722,10 @@ function pfAdditionRow(row,amount,date,entryIndex=-1,purchaseId=null){
  else additions.unshift(entry);
  return {...row,additions,monto:current+amount-(previous?.amount??0),sinMonto:false};
 }
+function pfWithoutAddition(row,index){
+ const entry=row.additions[index];
+ return {...row,additions:row.additions.filter((_,i)=>i!==index),monto:row.sinMonto?null:row.monto-entry.amount};
+}
 function pfAdditionHistory(row,index){
  const entries=row.additions||[];if(!entries.length)return '';
  const money=v=>(v<0?'−':'')+fmtM(Math.abs(v));
@@ -2714,7 +2739,7 @@ function pfAddOpen(index,entryIndex=-1){
  const entry=row.additions?.[entryIndex],previous=entry?.amount??0;
  const version=pfMonthlyVersion,d=document.createElement('dialog'),current=row.sinMonto?0:Number(row.monto)||0,money=v=>(v<0?'−':'')+fmtM(Math.abs(v));let busy=false;
  d.className='pf-move-dialog pf-add-dialog';d.setAttribute('aria-labelledby','pf-add-title');
- d.innerHTML='<form><h2 id="pf-add-title"></h2><div class="pf-add-line"><span>Monto actual</span><strong data-cur></strong></div><label>Sumar<input name="add" inputmode="numeric" autocomplete="off" placeholder="0" required></label><small>Escribe un signo - antes del número para restar.</small><label class="tc-link-check"><input type="checkbox" name="toTc">Registrar también en Tarjeta de Crédito</label><small data-card-help></small><label hidden>Descripción en Tarjeta de Crédito<input name="tcDescription" maxlength="200"></label><div class="pf-add-line pf-add-total"><span>Nuevo total</span><strong data-total></strong></div><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit">Sumar</button></div></form>';
+ d.innerHTML='<form><h2 id="pf-add-title"></h2><div class="pf-add-line"><span>Monto actual</span><strong data-cur></strong></div><label>Sumar<input name="add" inputmode="numeric" autocomplete="off" placeholder="0" required></label><small>Escribe un signo - antes del número para restar.</small><label class="tc-link-check"><input type="checkbox" name="toTc">Registrar también en Tarjeta de Crédito</label><small data-card-help></small><label hidden>Descripción en Tarjeta de Crédito<input name="tcDescription" maxlength="200"></label><div class="pf-add-line pf-add-total"><span>Nuevo total</span><strong data-total></strong></div><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><span></span><button type="button" data-action="remove" hidden>Eliminar</button><button type="button" data-action="cancel">Cancelar</button><button type="submit">Sumar</button></div></form>';
  d.querySelector('h2').textContent=entry?'Editar monto · '+row.detalle:row.detalle;
  const f=d.querySelector('form'),input=f.elements.add,toTc=f.elements.toTc,cardHelp=f.querySelector('[data-card-help]'),status=d.querySelector('.pf-move-status'),total=d.querySelector('[data-total]');
  d.querySelector('[data-cur]').textContent=row.sinMonto?'Sin monto':money(current);
@@ -2731,6 +2756,23 @@ function pfAddOpen(index,entryIndex=-1){
    cardHelp.textContent=linked?'También se actualizará el monto de la compra vinculada.':'Crea una compra de 1 cuota por el monto indicado.';
  };refresh();
  input.oninput=()=>{const v=input.value,digits=v.replace(/\D/g,'').slice(0,14);input.value=digits?(v.startsWith('-')?'-':'')+Number(digits).toLocaleString('es-CL'):v.startsWith('-')?'-':'';status.textContent='';refresh()};
+ const remove=d.querySelector('[data-action=remove]');remove.hidden=!entry;
+ remove.onclick=async()=>{
+   if(busy||!entry)return;
+   const choice=await pfConfirm('¿Eliminar este ajuste?','El total del movimiento se recalculará.','Eliminar',linked?'Eliminar también la compra en Tarjeta de Crédito':null);
+   if(!choice)return;
+   busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);
+   try{
+     if(version!==pfMonthlyVersion)throw Error('Los datos cambiaron. Vuelve a abrir el ajuste.');
+     const next=rawData.map((r,i)=>i===index?pfWithoutAddition(r,entryIndex):r);
+     await pfMonthlyWrite(next,version,row.mes,null,choice.also?[entry.purchaseId]:[]);
+     d.close();renderPage();
+     document.querySelectorAll('.monthly-group').forEach(g=>{if(g.dataset.category===row.tipo)g.open=true});
+     const history=document.querySelector('.pf-add-history[data-add-history="'+index+'"]');if(history)history.open=true;
+     pfToast('Ajuste eliminado','success',choice.also?'Compra vinculada eliminada':'');
+   }catch(err){status.textContent=err.message;}
+   finally{busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}
+ };
  d.querySelector('[data-action=cancel]').onclick=()=>{if(!busy)d.close()};d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('close',()=>d.remove());
  f.onsubmit=async e=>{e.preventDefault();if(busy)return;const n=amount();if(!n){status.textContent='Ingresa un monto distinto de cero.';return}
   if(toTc.checked&&n<0){status.textContent='La compra vinculada requiere un monto mayor que cero.';return}
@@ -2789,9 +2831,11 @@ function pfMoveOpen(index=-1){
  field('monto').oninput=()=>{const v=field('monto').value;const digits=v.replace(/\D/g,'').slice(0,14);field('monto').value=digits?(v.startsWith('-')?'-':'')+Number(digits).toLocaleString('es-CL'):v.startsWith('-')?'-':'';};
  const btn=a=>d.querySelector('[data-action="'+a+'"]');btn('delete').hidden=!original;if(original)btn('add').onclick=()=>{d.close();pfAddOpen(index);};btn('cancel').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());let busy=false;
  d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
- async function save(action){if(busy)return;if(action!=='delete'&&!f.reportValidity())return;if(action==='delete'&&!(await pfConfirm('¿Eliminar este movimiento?','Esta acción no se puede deshacer.')))return;
+ async function save(action){if(busy)return;if(action!=='delete'&&!f.reportValidity())return;const ids=(original?.additions||[]).map(e=>e.purchaseId).filter(Boolean);
+ const choice=action==='delete'?await pfConfirm('¿Eliminar este movimiento?','Se eliminará la fila y su historial.','Eliminar',ids.length?'Eliminar también las compras vinculadas en Tarjeta de Crédito':null):true;
+ if(!choice)return;
  const next=JSON.parse(base);let target=selMonth;if(action==='delete')next.splice(index,1);else{const [y,m]=field('mes').value.split('-'),raw=field('monto').value.replace(/\./g,'');if(!field('detalle').value.trim()||!MESES[Number(m)-1]||(raw!==''&&!/^-?\d+$/.test(raw))){status.textContent='Revisa el detalle, mes y monto.';return;}const row={detalle:field('detalle').value.trim(),tipo:field('tipo').value,mes:MESES[Number(m)-1]+'-'+y,monto:raw===''?null:Number(raw),sinMonto:raw===''};target=row.mes;if(action==='duplicate'||!original)next.push(row);else next[index]={...original,...row};if(field('toTc').checked&&!(row.monto>0)){status.textContent='Para registrarlo en Tarjeta de Crédito indica un monto mayor que cero.';return;}}
- busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Guardando…';try{await pfMonthlyWrite(next,version,target);const toTc=action!=='delete'&&field('toTc').checked,saved=next.at(-1);let tcOk=true;if(toTc){try{const movement=action==='duplicate'||!original?saved:next[index];await pfCopyIncomeToTc(movement,field('tcDescription').value.trim()||movement.detalle)}catch(err){tcOk=false;console.error(err)}}d.close();renderPage();if(toTc&&!tcOk)pfToast('Movimiento guardado, pero no se registró en Tarjeta de Crédito','error','Créalo desde Tarjeta de Crédito.');else pfToast(action==='delete'?'Movimiento eliminado':action==='duplicate'?'Movimiento duplicado':original?'Cambios guardados':'Movimiento creado','success',toTc?'También registrado en Tarjeta de Crédito':'');}catch(e){status.textContent='';pfToast('No se pudo guardar el movimiento','error',e.message);busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}}
+ busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Guardando…';try{await pfMonthlyWrite(next,version,target,null,choice.also?ids:[]);const toTc=action!=='delete'&&field('toTc').checked,saved=next.at(-1);let tcOk=true;if(toTc){try{const movement=action==='duplicate'||!original?saved:next[index];await pfCopyIncomeToTc(movement,field('tcDescription').value.trim()||movement.detalle)}catch(err){tcOk=false;console.error(err)}}d.close();renderPage();if(toTc&&!tcOk)pfToast('Movimiento guardado, pero no se registró en Tarjeta de Crédito','error','Créalo desde Tarjeta de Crédito.');else pfToast(action==='delete'?'Movimiento eliminado':action==='duplicate'?'Movimiento duplicado':original?'Cambios guardados':'Movimiento creado','success',toTc?'También registrado en Tarjeta de Crédito':'');}catch(e){status.textContent='';pfToast('No se pudo guardar el movimiento','error',e.message);busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}}
  f.onsubmit=e=>{e.preventDefault();save('save');};btn('delete').onclick=()=>save('delete');document.body.append(d);
  d.setAttribute('aria-labelledby','movement-dialog-title');
  d.querySelector('h2').id='movement-dialog-title';
@@ -2860,6 +2904,8 @@ function tcPreference(k,v){if(k==='quick')tcQuick=v;if(k==='sort')tcSort=v;if(k=
 function tcSearchChange(v){tcSearch=v;renderTC();const el=document.getElementById('tc-search');if(el){el.focus();el.setSelectionRange(v.length,v.length)}}
 function renderTC(){
   hideTooltip();
+  const linkedIds=new Set(rawData.flatMap(r=>(r.additions||[]).map(e=>e.purchaseId).filter(Boolean)));
+  const source=m=>linkedIds.has(m.purchaseId)?' <small class="chip">Desde Reporte Mensual</small>':'';
   const pending=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
   function fechaToMesKey(f){
     if(!f) return '';
@@ -2916,9 +2962,9 @@ function renderTC(){
   if(!proyMeses.some(([m])=>m===tcPeriod))tcPeriod=proyMeses[0]?.[0]||'';
   const delta=proyMeses.length>1?proyMeses[1][1]-proyMeses[0][1]:null;
   const options=(arr,val)=>arr.map(([v,l])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(l)}</option>`).join('');
-  const monthDetail=()=>{const rs=pending.filter(r=>r.mes===tcPeriod);return `<div class="tc-month-head"><div><div class="v2-muted">Cuotas del período</div><div class="loan-value">${fmtM(rs.reduce((a,r)=>a+r.valorCuota,0))}</div></div><select aria-label="Período" onchange="tcPeriod=this.value;renderTC()">${options(proyMeses.map(([m])=>[m,fmtMesLabel(m)]),tcPeriod)}</select></div>${rs.map(r=>`<div class="v2-row"><span>${esc(r.movimiento)}</span><strong>${fmtM(r.valorCuota)}</strong></div>`).join('')||'<div class="v2-muted">Sin cuotas registradas</div>'}`};
-  const compact=()=>`<div class="tc-scroll"><table class="tc-matrix"><thead><tr><th>Movimiento</th><th>Pendiente</th><th>Cuotas pagadas</th><th>Finaliza</th></tr></thead><tbody>${movsFiltrados.map(m=>`<tr><td>${esc(m.movimiento)}</td><td>${fmtM(m.pendientesMonto)}</td><td>${m.pagadas}/${m.cuotas}</td><td>${esc(fmtMesCorto(m.mesFin))}</td></tr>`).join('')}</tbody></table></div>`;
-  const matrix=()=>`<div class="tc-scroll"><table class="tc-matrix"><thead><tr><th>Movimiento</th>${matrixPeriods.map(([m])=>`<th>${esc(fmtMesCorto(m))}</th>`).join('')}</tr></thead><tbody>${movsFiltrados.map(m=>`<tr><td>${esc(m.movimiento)}</td>${matrixPeriods.map(([p])=>{const rs=rows.filter(r=>tcMovementKey(r)===tcMovementKey(m)&&r.mes===p);return `<td>${rs.length?`<span class="tc-cell ${p===m.mesFin?'last':''}">${fmtM(rs.reduce((a,r)=>a+r.valorCuota,0))}</span>`:'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><div class="v2-muted">Turquesa: Cuotas Pendientes · Verde: último período registrado</div>`;
+  const monthDetail=()=>{const rs=pending.filter(r=>r.mes===tcPeriod);return `<div class="tc-month-head"><div><div class="v2-muted">Cuotas del período</div><div class="loan-value">${fmtM(rs.reduce((a,r)=>a+r.valorCuota,0))}</div></div><select aria-label="Período" onchange="tcPeriod=this.value;renderTC()">${options(proyMeses.map(([m])=>[m,fmtMesLabel(m)]),tcPeriod)}</select></div>${rs.map(r=>`<div class="v2-row"><span>${esc(r.movimiento)}${source(r)}</span><strong>${fmtM(r.valorCuota)}</strong></div>`).join('')||'<div class="v2-muted">Sin cuotas registradas</div>'}`};
+  const compact=()=>`<div class="tc-scroll"><table class="tc-matrix"><thead><tr><th>Movimiento</th><th>Pendiente</th><th>Cuotas pagadas</th><th>Finaliza</th></tr></thead><tbody>${movsFiltrados.map(m=>`<tr><td>${esc(m.movimiento)}${source(m)}</td><td>${fmtM(m.pendientesMonto)}</td><td>${m.pagadas}/${m.cuotas}</td><td>${esc(fmtMesCorto(m.mesFin))}</td></tr>`).join('')}</tbody></table></div>`;
+  const matrix=()=>`<div class="tc-scroll"><table class="tc-matrix"><thead><tr><th>Movimiento</th>${matrixPeriods.map(([m])=>`<th>${esc(fmtMesCorto(m))}</th>`).join('')}</tr></thead><tbody>${movsFiltrados.map(m=>`<tr><td>${esc(m.movimiento)}${source(m)}</td>${matrixPeriods.map(([p])=>{const rs=rows.filter(r=>tcMovementKey(r)===tcMovementKey(m)&&r.mes===p);return `<td>${rs.length?`<span class="tc-cell ${p===m.mesFin?'last':''}">${fmtM(rs.reduce((a,r)=>a+r.valorCuota,0))}</span>`:'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><div class="v2-muted">Turquesa: Cuotas Pendientes · Verde: último período registrado</div>`;
   const dateKey=f=>{if(!f)return '';const d=f.startsWith('Date(')?new Date(...f.slice(5,-1).split(',').map(Number)): /^\d{4}-\d{2}-\d{2}/.test(f)?new Date(f.slice(0,10)+'T12:00:00'):new Date(f);return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const dated=allMoves.map(m=>({...m,day:dateKey(m.fecha)})).filter(m=>m.day);
   const now=new Date(),current=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
@@ -3802,10 +3848,12 @@ function portalRestore(){if(location.hash==='#varios')history.replaceState(null,
 window.addEventListener('popstate',portalRestore);
 function tcMovementList(items){
  const current=tcCurrentMonth();
+ const linkedIds=new Set(rawData.flatMap(r=>(r.additions||[]).map(e=>e.purchaseId).filter(Boolean)));
  if(!items.length)return '<div class="tc-empty-list"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg><strong>Sin movimientos para esta selección</strong><span class="v2-muted">Prueba con otro filtro o revisa los pagados.</span><button type="button" class="tc-clear-btn" onclick="tcSearch=\'\';tcQuick=\'active\';portalSave(\'tc-quick\',\'active\');clearTcFiltros()">Limpiar Filtros</button></div>';
  return '<div class="tc-movement-list">'+items.map(move=>{
    const rows=move.installments.slice().sort((a,b)=>monthKey(a.mes)-monthKey(b.mes));
    const total=Math.max(move.cuotas,rows.length);
+   const origin=linkedIds.has(move.purchaseId)?' · Desde Reporte Mensual':'';
    // Older snapshots can contain only the remaining installments.
    const recordedPaid=rows.filter(row=>row.estado==='pagado').length;
    const priorPaid=move.purchaseId?0:Math.min(total-rows.length,Math.max(0,move.pagadas-recordedPaid));
@@ -3840,7 +3888,7 @@ function tcMovementList(items){
    const single=total===1&&rows[0]&&rows[0].installmentKey;
    if(single){
      const r0=rows[0],on=r0.estado==='pagado';
-     return `<div class="tc-movement tc-single"><div class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))} · Pago único${move.pendingResponsible?' · Pendientes: '+esc(move.pendingResponsible):''}</small></div><div class="tc-movement-count"><span class="tc-count-line"><span>${on?'Pagada':'Vence '+esc(fmtMesCorto(r0.mes))}</span><span class="chip">Pago único</span></span></div>${amount}<div class="tc-movement-act"><button type="button" class="tc-sw" role="switch" aria-checked="${on}" data-installment="${esc(r0.installmentKey)}" aria-label="Pagada: ${esc(move.movimiento)}" onclick="tcSetPayment(this.dataset.installment,${!on})"><span class="tc-sw-track"></span><span>${on?'Pagada':'Pendiente'}</span></button></div>${editBtn}</div></div>`;
+     return `<div class="tc-movement tc-single"><div class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))}${origin} · Pago único${move.pendingResponsible?' · Pendientes: '+esc(move.pendingResponsible):''}</small></div><div class="tc-movement-count"><span class="tc-count-line"><span>${on?'Pagada':'Vence '+esc(fmtMesCorto(r0.mes))}</span><span class="chip">Pago único</span></span></div>${amount}<div class="tc-movement-act"><button type="button" class="tc-sw" role="switch" aria-checked="${on}" data-installment="${esc(r0.installmentKey)}" aria-label="Pagada: ${esc(move.movimiento)}" onclick="tcSetPayment(this.dataset.installment,${!on})"><span class="tc-sw-track"></span><span>${on?'Pagada':'Pendiente'}</span></button></div>${editBtn}</div></div>`;
    }
 
    /* Compra en cuotas */
@@ -3848,7 +3896,7 @@ function tcMovementList(items){
    const segs=total<=24?'<div class="tc-segs" aria-hidden="true">'+items2.map(t=>'<i class="'+(t.paid?'done':t.index===nowIdx?'now':'')+'"></i>').join('')+'</div>':'<div class="x-pbar" aria-hidden="true"><i style="width:'+Math.round(move.pagadas/total*100)+'%"></i></div>';
    const act=nowTile?`<button type="button" class="tc-pay-next" data-installment="${esc(nowTile.row.installmentKey)}" onclick="event.preventDefault();event.stopPropagation();tcSetPayment(this.dataset.installment,true)">${nowEarly?'Adelantar':'Pagar'} cuota ${nowTile.index+1}</button>`:'';
    const cta=nowTile?`<div class="tc-next-cta"><div><strong>Cuota ${nowTile.index+1} de ${total} · ${esc(fmtMesLabel(nowTile.row.mes))}</strong><small>${nowEarly?'Aún no vence, puedes adelantarla':'Es la que toca pagar'} · ${fmtM(nowTile.row.valorCuota)}</small></div><button type="button" class="tc-pay-next" data-installment="${esc(nowTile.row.installmentKey)}" onclick="tcSetPayment(this.dataset.installment,true)">Marcar cuota ${nowTile.index+1} como pagada</button></div>`:done?'<div class="tc-next-cta is-done">✓ Todas las cuotas están pagadas</div>':'';
-   return `<details class="tc-movement"><summary class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))} · ${fmtM(move.valorCuota)} al mes</small></div><div class="tc-movement-count">${segs}<span class="tc-count-line"><span>${move.pagadas}/${total} pagadas</span>${chip}</span></div>${amount}<div class="tc-movement-act">${act}</div><span class="tc-movement-chevron" aria-hidden="true">›</span></summary>
+   return `<details class="tc-movement"><summary class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))}${origin} · ${fmtM(move.valorCuota)} al mes</small></div><div class="tc-movement-count">${segs}<span class="tc-count-line"><span>${move.pagadas}/${total} pagadas</span>${chip}</span></div>${amount}<div class="tc-movement-act">${act}</div><span class="tc-movement-chevron" aria-hidden="true">›</span></summary>
    <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong>${move.pendingResponsible?`<span>Pendientes · ${esc(move.pendingResponsible)}</span>`:''}<span>Total de la compra · ${fmtM(move.total)}</span>${move.purchaseId?`<button type="button" class="btn-support" data-purchase-id="${esc(move.purchaseId)}" onclick="tcPurchaseEdit(this)">Editar compra</button>`:''}</div>${quotaSummaryHTML(items2.filter(t=>t.paid).length,total,items2.filter(t=>t.paid&&t.row).reduce((a,t)=>a+t.row.valorCuota,0),nowTile?{mes:nowTile.row.mes,amount:nowTile.row.valorCuota,early:nowEarly}:null,total-items2.filter(t=>t.paid).length,items2.filter(t=>!t.paid&&t.row).reduce((a,t)=>a+t.row.valorCuota,0))}<ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>${cta}</div></details>`;
  }).join('')+'</div>';
 }
