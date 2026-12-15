@@ -34,7 +34,9 @@
   --border: #d7e4e5;
   --text: var(--brand-petroleum);
   --muted: #456467;
-  --accent: #53651d;
+  --brand-olive: #53651d;
+  --brand-lime: #bcca72;
+  --accent: var(--brand-olive);
   --navy: var(--accent);
   --on-accent: var(--brand-white);
   --green: var(--brand-green);
@@ -420,7 +422,7 @@ html[data-theme=dark] .tc-movement-detail {
 }
 .prism-activity { width:100%; }
 .prism-activity .ti-toolbar { justify-content:space-between; }
-.prism-activity .ti-mini i,.ti-tc .ti-mini i { background:var(--brand-turquoise); }
+.prism-activity .ti-mini i,.ti-tc .ti-mini i { background:var(--brand-olive); }
 @media(max-width:580px) {
   .tc-analysis-tabs button,.period-toggle .period-btn { min-height:44px; padding-inline:10px; }
 }
@@ -1239,7 +1241,7 @@ html[data-page=mensual] .mw-board .mw-tc strong { font-size:clamp(20px,2.4vw,28p
 }
 
 /* ===== v6 · Estándar de botones (opción A: semántica por rol) ===== */
-:root { --btn-primary:#53651d; --btn-primary-h:#465716; --btn-positive:#1f8f5a; --btn-positive-h:#187a4c; --btn-danger:#d63b55; --btn-danger-h:#c02f48; --btn-tc:#0a9f98; --btn-tc-h:#088a84; --btn-on:#fff; }
+:root { --btn-primary:var(--brand-olive); --btn-primary-h:#465716; --btn-positive:#1f8f5a; --btn-positive-h:#187a4c; --btn-danger:#d63b55; --btn-danger-h:#c02f48; --btn-tc:var(--btn-primary); --btn-tc-h:var(--btn-primary-h); --btn-on:#fff; }
 html[data-theme=dark] { --btn-primary:#bcca72; --btn-primary-h:#d4df97; --btn-positive:#52c98d; --btn-positive-h:#6fd9a2; --btn-danger:#ff8aa0; --btn-danger-h:#ffa3b4; --btn-tc:#4fd6cd; --btn-tc-h:#74e3dc; --btn-on:#102126; }
 /* Morado sólido: crear y guardar */
 .pf-move-primary, .pf-move-actions button[type=submit], .pf-move-dialog button[type=submit], .cr-bulk .cr-all { background:var(--btn-primary); border-color:var(--btn-primary); color:var(--btn-on); }
@@ -1586,7 +1588,7 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 @container (max-width:510px){.home-four{grid-template-columns:1fr}}
 
 /* ===== v4 · Sidebar cristal ===== */
-.sidebar { background:#bcca72 !important; border:1px solid #ffffff1a !important; box-shadow:0 14px 40px #0b202755 !important; }
+.sidebar { background:var(--brand-olive) !important; border:1px solid #ffffff1a !important; box-shadow:0 14px 40px #0b202755 !important; }
 .logo-mark { background:#fff !important; color:#10383e !important; }
 .sidebar .nav-section { color:#fff !important; opacity:.5; letter-spacing:.08em; font-size:10.5px !important; font-weight:700; }
 .sidebar .nav-item { position:relative; }
@@ -1725,20 +1727,25 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 @media(max-width:640px){.pf-xmas-stats>div{padding:7px}.pf-xmas-table :is(td,th){padding:6px}.pf-xmas-toolbar .pf-xmas-controls{width:100%}.pf-xmas-toolbar input{flex:1;min-width:0}}
 </style>
 <style>
-.sidebar{--text:#232d13;--muted:#3c491c;--border:#35471640;--surface-nested:#35471617;--accent:#354716;--card:#e5edbf;color:var(--text)}
+.sidebar{--text:#fff;--muted:#f0f4d4;--border:#ffffff45;--surface-nested:#ffffff18;--accent:var(--brand-lime);--card:var(--brand-olive);color:var(--text)}
 .sidebar .sidebar-logo-title,.sidebar :is(.nav-item,.sidebar-action,.silver-collapse){color:var(--text)}
 .sidebar .nav-section{color:var(--muted)!important;opacity:1}
-.sidebar .nav-item.active{background:#35471626!important;color:#202b0f!important;box-shadow:inset 0 0 0 1px #35471635!important}
-.sidebar .nav-item.active .nav-icon{color:#354716;filter:none}
-.sidebar .nav-item.active::after{background:#354716;box-shadow:none}
-.sidebar .nav-item:hover:not(:disabled),.sidebar .sidebar-action:hover:not(:disabled){background:#35471620;color:var(--text)}
+.sidebar .nav-item.active{background:#26350966!important;color:#fff!important;box-shadow:inset 0 0 0 1px #ffffff38!important}
+.sidebar .nav-item.active .nav-icon{color:var(--brand-lime);filter:none}
+.sidebar .nav-item.active::after{background:var(--brand-lime);box-shadow:none}
+.sidebar .nav-item:hover:not(:disabled),.sidebar .sidebar-action:hover:not(:disabled){background:#ffffff18;color:var(--text)}
 .sidebar .sidebar-nav-bottom{border-color:#35471640}
-.sidebar :focus-visible{outline-color:#354716}
+.sidebar :focus-visible{outline-color:#fff}
 .sidebar .logo-mark,.silver-edge{background:#e5edbf!important;color:#354716!important}
 .silver-edge:hover{background:#f0f4d4!important}
 .sidebar .pf-sync-card{background:#354716;border-color:#354716}
 .sidebar .pf-sync-icon,.sidebar #sidebar-ts [data-sync-hour]{color:#d4df97}
 .sidebar .pf-sync-label{color:#e5edbf}
+</style>
+<style>
+#v2-overview .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:#fff}
+#v2-overview :is(.smart-period,.ti-eye){border-color:#bcca72}
+#v2-overview :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
 </style>
 </head>
 <body><div id="pf-login">
@@ -4254,7 +4261,7 @@ function renderOverview(){
    <div class="x-stat sav"><span class="x-ico">${ico('<path d="M19 12a7 7 0 0 0-7-7H8.5A4.5 4.5 0 0 0 4 9.5v1A4 4 0 0 0 6 14v5h3v-2h5v2h3v-4.2A7 7 0 0 0 19 12z"/><path d="M15.5 10.5h.01M2 10v2"/>')}</span><div><span class="x-name">Ahorro del Mes</span><strong>${amount(saved)}</strong><small class="salary-note">${salary?share(saved)+' del sueldo':'Sin sueldo registrado'}</small></div></div>
  </section>
  <section class="home-evolution">
-   <div class="x-card"><div class="x-head"><h2>Evolución Mensual</h2><div class="x-legend"><span><i style="background:var(--green)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
+   <div class="x-card"><div class="x-head"><h2>Evolución Mensual</h2><div class="x-legend"><span><i style="background:var(--brand-olive)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
  </section>
  <section class="home-four">
    ${renderIpcCard(amount)}${renderLatamCard()}
@@ -4262,7 +4269,7 @@ function renderOverview(){
  </div>`;
  const canvas=document.getElementById('ti-chart');
  if(!chartReady(canvas,periods.length>0))return;
- const cIng=silverColor('--green'),cGas=silverColor('--red');
+ const cIng=silverColor('--brand-olive'),cGas=silverColor('--red');
  const ing=periods.map(m=>sumsFor(m).ing),gas=periods.map(m=>sumsFor(m).gasto);
  const mk=(label,data,color)=>{const c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,color+'38');g.addColorStop(1,color+'00');return{...lineDataset(label,data,color),fill:true,backgroundColor:g}};
  const tt=makeExternalTooltip(j=>fmtMesLabel(periods[j]),j=>[{label:'Ingresos',color:cIng,val:amount(ing[j])},{label:'Gastos',color:cGas,val:amount(gas[j])},{label:'Balance',summary:true,val:(ing[j]>gas[j]?'+':'')+amount(ing[j]-gas[j])}]);
