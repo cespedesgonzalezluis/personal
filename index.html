@@ -1475,21 +1475,34 @@ html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
 .pend-summary .summary-balance,.mama-sum{padding:14px 20px}
 @media(max-width:860px){.account-summary .summary-balance{padding:12px 16px}}
 .monthly-legend-row{display:flex;align-items:center;justify-content:center;gap:8px 20px;flex-wrap:wrap}.monthly-legend-row .monthly-avg-note{margin-top:0}.monthly-legend-row .chart-legend{justify-content:center}
+#pf-card-report .tc-movement-list { gap:8px; }
+#pf-card-report .tc-movement-row { grid-template-columns:minmax(0,1.2fr) minmax(110px,1fr) minmax(90px,auto) auto 28px; gap:12px; min-height:56px; padding:8px 12px; align-items:center; }
+#pf-card-report .tc-last-link { font:inherit; color:inherit; background:none; border:0; padding:0; text-align:left; cursor:pointer; }
+#pf-card-report .tc-last-link:hover { text-decoration:underline; }
+#pf-card-report .tc-chart-detail { margin-top:8px; }
+@media(max-width:720px) {
+  #pf-card-report .tc-movement-row { grid-template-columns:minmax(0,1fr) auto 28px; gap:5px 8px; }
+  #pf-card-report .tc-movement-name { grid-column:1; grid-row:1; }
+  #pf-card-report .tc-movement-amount { grid-column:2; grid-row:1; }
+  #pf-card-report .tc-movement-chevron, #pf-card-report .tc-edit { grid-column:3; grid-row:1; }
+  #pf-card-report .tc-movement-count { grid-column:1 / -1; grid-row:2; }
+  #pf-card-report .tc-movement-act:not(:empty) { grid-column:1 / -1; grid-row:3; justify-content:flex-start; }
+}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report) .salary-note{color:var(--muted);font-size:13px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .salary-note{color:var(--muted);font-size:13px}
 .daily-focus{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px;margin:0 0 16px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:14px;font-size:14px;font-weight:600}
 .daily-focus strong{display:block;font-size:clamp(25px,2.2vw,32px);letter-spacing:-.035em;color:var(--accent)}
 .daily-focus>div+div{font-size:13px;font-weight:500;line-height:1.5;color:var(--muted);text-align:right}
-:is(#v2-overview,#pf-monthly-report) .ut-card{gap:11px;padding:17px 20px;min-height:0}
-:is(#v2-overview,#pf-monthly-report) .ut-heading small,:is(#v2-overview,#pf-monthly-report) .ut-compare .ut-track{display:none}
-:is(#v2-overview,#pf-monthly-report) .ut-big{font-size:24px}
-:is(#v2-overview,#pf-monthly-report) .ut-compare,:is(#v2-overview,#pf-monthly-report) .ut-mile-grid{gap:7px 14px}
-:is(#v2-overview,#pf-monthly-report) .ut-metric{padding:0;background:none;border:0;box-shadow:none}
-:is(#v2-overview,#pf-monthly-report) .ut-footer{padding-top:9px}
-:is(#v2-overview,#pf-monthly-report) .ut-cmp-head strong,:is(#v2-overview,#pf-monthly-report) .ut-footer strong{font-size:15px}
-:is(#v2-overview,#pf-monthly-report) .ut-mile-track{height:6px}
-:is(#v2-overview,#pf-monthly-report) .home-utility-summary{gap:3px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-card{gap:11px;padding:17px 20px;min-height:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-heading small,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-compare .ut-track{display:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-big{font-size:24px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-compare,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-grid{gap:7px 14px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-metric{padding:0;background:none;border:0;box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-footer{padding-top:9px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-cmp-head strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-footer strong{font-size:15px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-track{height:6px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-utility-summary{gap:3px}
 </style><style>
 .tc-purchase-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
 .tc-purchase-dialog form input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--accent);margin:0;cursor:pointer}
@@ -1539,7 +1552,7 @@ html[data-theme="light"] .ct-result{border-color:#d5d9e3}
 html[data-theme="light"] .ct-result .ct-val{color:#08794a}
 html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 </style><style>
-:is(#v2-overview,#pf-monthly-report){grid-template-columns:minmax(0,1fr);container-type:inline-size}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report){grid-template-columns:minmax(0,1fr);container-type:inline-size}
 .month-scroll{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
 /* Inicio: ajustes v4 */
 .x-cats-bars{display:grid;gap:12px;border:0;padding:0}
@@ -1549,28 +1562,28 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 .xc-bar{grid-column:1/-1;height:12px;border-radius:99px;background:var(--surface-nested);overflow:hidden}
 .x-cats-bars .xc-bar i{display:block;width:auto;height:100%;flex:none;border-radius:99px}
 .graphite-info{box-sizing:border-box;flex:none;width:17px;height:17px;min-width:17px;min-height:17px;max-width:17px;max-height:17px;aspect-ratio:1;line-height:1;border-radius:50%}
-:is(#v2-overview,#pf-monthly-report) .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
-:is(#v2-overview,#pf-monthly-report) .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
-:is(#v2-overview,#pf-monthly-report) .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-:is(#v2-overview,#pf-monthly-report) .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
-:is(#v2-overview,#pf-monthly-report) .daily-focus{flex:1;align-content:center;padding:18px 16px}
-:is(#v2-overview,#pf-monthly-report) .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
-:is(#v2-overview,#pf-monthly-report) .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
-:is(#v2-overview,#pf-monthly-report) .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
-:is(#v2-overview,#pf-monthly-report) .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus{flex:1;align-content:center;padding:18px 16px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
 .home-four>.x-card:has(.daily-focus){display:flex;flex-direction:column}
-:is(#v2-overview,#pf-monthly-report) .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
 .ut-ipc-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:10px;flex:1;margin-top:4px}
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
-:is(#v2-overview,#pf-monthly-report) .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-:is(#v2-overview,#pf-monthly-report) .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
-:is(#v2-overview,#pf-monthly-report) .ut-mile-grid .ut-metric strong{font-size:13px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-grid .ut-metric strong{font-size:13px}
 .ut-mile-track :is(.ut-gold-marker,.ut-silver-marker){transform:none;inset-block-start:auto;top:50%}
 .home-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.1cqw,18px)}
-:is(#v2-overview,#pf-monthly-report) .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
 .home-four .x-head{gap:4px;margin-bottom:12px}
 .home-four .x-donut{grid-template-columns:1fr;justify-items:center;gap:10px}
 .home-four .x-pie{width:140px;padding:17px}
@@ -1619,11 +1632,11 @@ html[data-theme=dark] .budget-stat .bs-up { color:var(--green); }
 /* Inicio: IPC y LATAM Pass al 50% y más bajas */
 .home-four { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
 @container (max-width:640px){.home-four{grid-template-columns:1fr}}
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; flex:0 0 auto; margin-top:0; }
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric { padding:10px 14px; gap:3px; }
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric strong { font-size:clamp(18px,1.8vw,24px); }
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-pct { font-size:clamp(30px,3vw,40px) !important; }
-:is(#v2-overview,#pf-monthly-report) .ut-card { justify-content:space-between; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; flex:0 0 auto; margin-top:0; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric { padding:10px 14px; gap:3px; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric strong { font-size:clamp(18px,1.8vw,24px); }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-pct { font-size:clamp(30px,3vw,40px) !important; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-card { justify-content:space-between; }
 .pf-move-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
 .pf-move-dialog [data-tc-copy][hidden]{display:none!important}
 /* Mensual: Gastos por Categoría */
@@ -1743,9 +1756,9 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .sidebar .pf-sync-label{color:#e5edbf}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report) .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
-:is(#v2-overview,#pf-monthly-report) :is(.smart-period,.ti-eye){border-color:#bcca72}
-:is(#v2-overview,#pf-monthly-report) :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) :is(.smart-period,.ti-eye){border-color:#bcca72}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
 </style>
 <style>
 :root{
@@ -1755,7 +1768,7 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  --glass-edge:#ffffffa6;
  --glass-shadow:inset 0 1px 1px #ffffffe6,inset 0 -1px 0 #6c7d352e,0 5px 15px #35471622;
 }
-.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,:is(#v2-overview,#pf-monthly-report) .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
+.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
  -webkit-backdrop-filter:blur(14px) saturate(125%);
  backdrop-filter:blur(14px) saturate(125%);
 }
@@ -1773,13 +1786,13 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  background:var(--glass-light)!important;color:var(--glass-ink)!important;
  box-shadow:var(--glass-shadow)!important;
 }
-:is(#v2-overview,#pf-monthly-report) .app-page-header .v2-controls{
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .app-page-header .v2-controls{
  position:relative;gap:4px;padding:3px;border:1px solid var(--glass-edge);border-radius:12px;
  background:var(--glass-light);box-shadow:var(--glass-shadow);
 }
-:is(#v2-overview,#pf-monthly-report) .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
-:is(#v2-overview,#pf-monthly-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
-:is(#v2-overview,#pf-monthly-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
 html .chart-tooltip{
  background:var(--glass-light)!important;border-color:#b8c88388!important;
  -webkit-backdrop-filter:blur(14px) saturate(125%)!important;
@@ -1801,26 +1814,26 @@ html .chart-tooltip[data-side=below]::after{border-top-color:transparent!importa
 :is(.chip,.badge,.pill,.tc-filters-badge,.pf-xmas-chip,.tq-tag){border-radius:5px!important}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report) :is(.x-stat,.x-card,.ut-card){background:var(--card);border-color:var(--border);box-shadow:none}
-:is(#v2-overview,#pf-monthly-report) .x-stat .x-ico,:is(#v2-overview,#pf-monthly-report) .ut-icon{background:transparent;color:var(--text)}
-:is(#v2-overview,#pf-monthly-report) .budget-stat .x-ico{background:#e8efc8;color:#354716}
-:is(#v2-overview,#pf-monthly-report) .x-stat strong,:is(#v2-overview,#pf-monthly-report) .ut-ipc-pct{color:var(--text)}
-:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric{background:transparent;border:1px solid var(--border)}
-:is(#v2-overview,#pf-monthly-report) .budget-stat .bs-up{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#15704b;font-size:12px;font-variant-numeric:tabular-nums}
-:is(#v2-overview,#pf-monthly-report) .budget-stat .bs-tomorrow{color:var(--muted);font-weight:500}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) :is(.x-stat,.x-card,.ut-card){background:var(--card);border-color:var(--border);box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .x-stat .x-ico,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-icon{background:transparent;color:var(--text)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .budget-stat .x-ico{background:#e8efc8;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .x-stat strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-pct{color:var(--text)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric{background:transparent;border:1px solid var(--border)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .budget-stat .bs-up{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#15704b;font-size:12px;font-variant-numeric:tabular-nums}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .budget-stat .bs-tomorrow{color:var(--muted);font-weight:500}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report) .x-stat .x-ico{background:var(--surface-nested);border:1px solid var(--border);border-radius:10px}
-:is(#v2-overview,#pf-monthly-report) .budget-stat .x-ico{background:#e8efc8;border-color:#d5e2ad;color:#354716}
-:is(#v2-overview,#pf-monthly-report) .home-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin-top:2px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
-:is(#v2-overview,#pf-monthly-report) .home-delta.good{color:#15704b}
-:is(#v2-overview,#pf-monthly-report) .home-delta.bad{color:var(--red)}
-:is(#v2-overview,#pf-monthly-report) .home-delta-period{color:var(--muted);font-weight:500}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .x-stat .x-ico{background:var(--surface-nested);border:1px solid var(--border);border-radius:10px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .budget-stat .x-ico{background:#e8efc8;border-color:#d5e2ad;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin-top:2px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-delta.good{color:#15704b}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-delta.bad{color:var(--red)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-delta-period{color:var(--muted);font-weight:500}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report) .home-saving-head{display:flex;align-items:center;gap:6px}
-:is(#v2-overview,#pf-monthly-report) .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
-:is(#v2-overview,#pf-monthly-report) .home-saving-head .x-name{margin:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-saving-head{display:flex;align-items:center;gap:6px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-saving-head .x-name{margin:0}
 </style>
 <style>
 html[data-page=inicio] #chartTooltip{
@@ -3135,7 +3148,8 @@ function renderTC(){
   const debugBox=`<section class="v2-panel tc-empty"><strong>Aún no hay compras registradas</strong><span class="v2-muted">Registra tu primera compra para ver cuotas, gastos y proyección.</span><button type="button" class="pf-move-primary btn-tc" onclick="tcPurchaseOpen()">+ Nueva Compra</button></section>`;
 
   // Tooltip CLP completo
-  const tooltipFn=makeExternalTooltip(i=>fmtMesLabel(proyMeses[i][0]),i=>[{color:oceanAccent(),label:'Cuotas',val:fmtM(proyMeses[i][1])}]);
+  const nextColor=silverColor('--brand-lime'),otherColor=silverColor('--chart-silver');
+  const tooltipFn=makeExternalTooltip(i=>fmtMesLabel(proyMeses[i][0]),i=>[{color:i===0?nextColor:otherColor,label:'Cuotas',val:fmtM(proyMeses[i][1])}]);
 
   // Filtros + botón limpiar separado
   const opsMeses=mesesCompra.map(m=>({value:m,label:fmtMesLabel(m),amt:fmtM(Object.values(movsMap).filter(mv=>mv.mesCompra===m).reduce((a,mv)=>a+mv.pendientesMonto,0))}));
@@ -3167,37 +3181,56 @@ function renderTC(){
   const globalLast=todosMovsPend.filter(m=>m.pendientesCount===1);
   const spendDetail=spendRows.filter(m=>!tcSpendPoint||m.day.startsWith(tcSpendPoint));
   const spendLabel=k=>tcSpendScale==='year'?k.slice(5,7)+'/'+k.slice(0,4):k.slice(8,10)+'/'+k.slice(5,7);
-  const days=tcSpendScale==='30'?30:tcSpendScale==='year'?Math.round((new Date(+tcSpendMonth.slice(0,4)+1,0,1)-new Date(+tcSpendMonth.slice(0,4),0,1))/86400000):new Date(+tcSpendMonth.slice(0,4),+tcSpendMonth.slice(5,7),0).getDate();
-  const monthRows=dated.filter(m=>m.day.startsWith(current)),monthCount=monthRows.length;
-  const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">Gastos de los Últimos 30 Días</div><div class="loan-value" style="color:var(--text)">${fmtM(spendTotal)}</div></div></div><div class="tc-chart-box"><canvas id="tc-chart" role="img" aria-label="Gastos de los últimos 30 días"></canvas></div>`;
+  const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">${tcSpendScale==='30'?'Gastos de los últimos 30 días':'Gastos del mes'}</div><div class="loan-value">${fmtM(spendTotal)}</div></div><div class="tc-analysis-tabs" role="group" aria-label="Período de gastos"><button type="button" aria-pressed="${tcSpendScale==='30'}" onclick="tcSpendScale='30';tcSpendPoint='';renderTC()">Últimos 30 días</button><button type="button" aria-pressed="${tcSpendScale==='month'}" onclick="tcSpendScale='month';tcSpendPoint='';renderTC()">Por mes</button>${tcSpendScale==='month'?`<select aria-label="Mes de compra" onchange="tcSpendMonth=this.value;tcSpendPoint='';renderTC()">${options(monthKeys.map(k=>[k,k.slice(5)+'/'+k.slice(0,4)]),tcSpendMonth)}</select>`:''}</div></div><div class="month-scroll"><div class="x-chart" style="min-width:${Math.max(310,spendSeries.length*52)}px"><canvas id="tc-chart" role="img" aria-label="Gastos por fecha de compra"></canvas></div></div>${tcSpendPoint?`<div class="tc-chart-detail"><div class="tc-panel-head"><strong>Compras del ${spendLabel(tcSpendPoint)}</strong><button type="button" class="btn-neutral" onclick="tcSpendPoint='';renderTC()">Cerrar detalle</button></div>${spendDetail.map(m=>`<div class="v2-row"><span>${esc(m.movimiento)}</span><strong>${fmtM(m.total)}</strong></div>`).join('')}</div>`:''}`;
   const periodRows=pending.filter(r=>r.mes===tcPeriod);
-  const cuotasHTML=`<div class="v2-muted">Proyección de Todas las Cuotas Pendientes</div><div class="loan-value">${fmtM(deudaTotal)}</div>${delta===null?'':`<div class="v2-muted">Variación siguiente período: ${delta<0?'−':'+'}${fmtM(Math.abs(delta))}</div>`}<div class="tc-chart-box"><canvas id="tc-chart" role="img" aria-label="Cuotas pendientes por mes"></canvas></div>`;
+  const cuotasHTML=`<div class="v2-muted">Proyección de Todas las Cuotas Pendientes</div><div class="loan-value">${fmtM(deudaTotal)}</div>${delta===null?'':`<div class="v2-muted">Variación siguiente período: ${delta<0?'−':'+'}${fmtM(Math.abs(delta))}</div>`}<div class="month-scroll"><div class="x-chart" style="min-width:${Math.max(310,proyMeses.length*67)}px"><canvas id="tc-chart" role="img" aria-label="Cuotas pendientes por mes"></canvas></div></div>`;
   const isFiltered=Boolean(tcSearch.trim()||tcQuick!=='active'||hasFiltro),activeF=(tcFiltroMes?1:0)+(tcFiltroMov?1:0);
   const quickTabs=[['active','Activos'],['last','Última Cuota'],['paid','Pagados'],['all','Todos']];
   const controls=`<div class="tc-controls tc-explorer-controls"><div class="smart-search">${smartIcon('search')}<input id="tc-search" type="search" aria-label="Buscar movimiento" placeholder="Buscar movimiento…" value="${esc(tcSearch)}" oninput="tcSearchChange(this.value)"></div><div class="tc-control-row"><div class="tc-analysis-tabs" role="group" aria-label="Estado">${quickTabs.map(([v,l])=>`<button type="button" aria-pressed="${tcQuick===v}" onclick="tcPreference('quick','${v}')">${l}</button>`).join('')}</div><select aria-label="Ordenar" onchange="tcPreference('sort',this.value)">${options([['date','Más Recientes'],['amount','Monto Pendiente'],['remaining','Cuotas Restantes']],tcSort)}</select><button type="button" class="tc-filters-btn" aria-expanded="${tcFiltersOpen}" onclick="tcFiltersOpen=!tcFiltersOpen;renderTC()">Filtros${activeF?`<span class="tc-filters-badge">${activeF}</span>`:''}</button>${isFiltered?`<button type="button" class="tc-clear-btn" onclick="tcSearch='';tcQuick='active';portalSave('tc-quick','active');clearTcFiltros()">Limpiar Filtros</button>`:''}</div><div class="tc-filter-pop"${tcFiltersOpen?'':' hidden'}>${filtrosHTML}</div></div>`;
   document.getElementById('page-content').innerHTML=`
-<header class="v2-head"><div><h1>Tarjeta de Crédito</h1></div><button type="button" class="pf-move-primary btn-tc" onclick="tcPurchaseOpen()">+ Nueva Compra</button></header>
-<section class="account-summary tc-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Total de Cuotas Pendientes</div><div class="v2-value">${fmtM(deudaTotal)} <span class="mw-currency">CLP</span></div></div><div class="mw-metrics tc-trio"><div class="mw-metric"><div class="mw-label">Próximo Período · ${globalPeriods.length?esc(fmtMesCorto(globalPeriods[0][0])):'—'}</div><strong>${globalPeriods.length?fmtM(globalPeriods[0][1]):'—'}</strong><small class="v2-muted">Próxima facturación</small></div>${tcSavingTile(pending)}<div class="mw-metric"><div class="mw-label">En Última Cuota</div><button class="v2-link" style="color:var(--green)" onclick="tcSearch='';tcFiltroMes='';tcFiltroMov='';tcPreference('quick','last');document.getElementById('tc-explorer').scrollIntoView({behavior:'smooth'})">${globalLast.length}/${todosMovsPend.length}</button><small class="v2-muted">Ver cuáles son ›</small></div></div></section>
-<p class="tc-scope v2-muted">Estas cifras son de toda la tarjeta y no cambian con los filtros de abajo.</p>
+<div id="pf-card-report" class="ti-home"><header class="app-page-header"><div><h1>Tarjeta de Crédito</h1></div><button type="button" class="pf-move-primary" onclick="tcPurchaseOpen()">+ Nueva Compra</button></header>
+<section class="x-kpis" aria-label="Resumen financiero">
+  ${tcOverviewStat('Total de Cuotas Pendientes',fmtM(deudaTotal),'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>')}
+  ${tcOverviewStat('Próximo Período',globalPeriods.length?fmtM(globalPeriods[0][1]):'—','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',globalPeriods.length?esc(fmtMesLabel(globalPeriods[0][0])):'')}
+  ${tcSavingTile(pending)}
+  <div class="x-stat"><span class="x-ico">${tcOverviewIcon('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')}</span><div><span class="x-name">En Última Cuota</span><strong><button type="button" class="tc-last-link" aria-label="Ver compras en última cuota" onclick="tcSearch='';tcFiltroMes='';tcFiltroMov='';tcPreference('quick','last');document.getElementById('tc-explorer').scrollIntoView({behavior:'smooth'})">${globalLast.length}/${todosMovsPend.length}</button></strong><small class="v2-muted">Ver movimientos ›</small></div></div>
+</section>
 ${tcData.length?'':debugBox}
-<section class="v2-panel tc-controls"><div class="tc-panel-head"><h2>Análisis de Tarjeta</h2><div class="tc-analysis-tabs"><button aria-pressed="${tcAnalysis==='gastos'}" onclick="tcAnalysis='gastos';portalSave('tc-analysis',tcAnalysis);renderTC()">Gastos Realizados</button><button aria-pressed="${tcAnalysis==='cuotas'}" onclick="tcAnalysis='cuotas';portalSave('tc-analysis',tcAnalysis);renderTC()">Cuotas Pendientes</button></div></div>${tcAnalysis==='gastos'?spendHTML:cuotasHTML}</section>
-<section id="tc-explorer" class="v2-panel tc-explorer-modern"><div class="tc-panel-head"><h2>Movimientos · ${movsFiltrados.length}</h2>${isFiltered?`<span class="chip tc-filtered">Filtrado: ${movsFiltrados.length} de ${allMoves.length}</span>`:''}</div>${controls}${tcMovementList(movsFiltrados)}<div class="commit-total">Total pendiente de la selección${isFiltered?' · de '+fmtM(deudaTotal)+' en toda la tarjeta':''} <strong>${fmtM(deudaFiltrada)}</strong></div></section>`;
+<section class="x-card tc-controls"><div class="x-head"><h2>Análisis de Tarjeta</h2><div class="tc-analysis-tabs"><button aria-pressed="${tcAnalysis==='gastos'}" onclick="tcAnalysis='gastos';portalSave('tc-analysis',tcAnalysis);renderTC()">Gastos Realizados</button><button aria-pressed="${tcAnalysis==='cuotas'}" onclick="tcAnalysis='cuotas';portalSave('tc-analysis',tcAnalysis);renderTC()">Cuotas Pendientes</button></div></div>${tcAnalysis==='gastos'?spendHTML:cuotasHTML}</section>
+<section id="tc-explorer" class="v2-panel tc-explorer-modern"><div class="tc-panel-head"><h2>Movimientos · ${movsFiltrados.length}</h2>${isFiltered?`<span class="chip tc-filtered">Filtrado: ${movsFiltrados.length} de ${allMoves.length}</span>`:''}</div>${controls}${tcMovementList(movsFiltrados)}<div class="commit-total">Total pendiente de la selección${isFiltered?' · de '+fmtM(deudaTotal)+' en toda la tarjeta':''} <strong>${fmtM(deudaFiltrada)}</strong></div></section></div>`;
   if(tcAnalysis==='gastos'){
-    requestAnimationFrame(()=>{const cv=document.getElementById('tc-chart');if(!chartReady(cv,spendSeries.length>0))return;destroyChart('tc');const color=silverColor('--chart-silver');const tt=makeExternalTooltip(j=>spendLabel(spendSeries[j][0]),j=>spendRows.filter(m=>m.day.startsWith(spendSeries[j][0])).map(m=>({color,label:m.movimiento,val:fmtM(m.total)})));const dayAvg=spendTotal/days,AVG_TC={id:'tcAvg',afterDatasetsDraw(ch){if(!(dayAvg>0))return;const{ctx,chartArea,scales}=ch,y=scales.y.getPixelForValue(dayAvg);if(y<chartArea.top||y>chartArea.bottom)return;ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=1.4;ctx.strokeStyle=silverColor('--muted');ctx.beginPath();ctx.moveTo(chartArea.left,y);ctx.lineTo(chartArea.right,y);ctx.stroke();ctx.setLineDash([]);ctx.restore()}};charts.tc=new Chart(cv,{type:'bar',plugins:[TC_BAR_LABELS,AVG_TC],data:{labels:spendSeries.map(([k])=>spendLabel(k)),datasets:[{data:spendSeries.map(([,v])=>v),backgroundColor:spendSeries.map(([k])=>!tcSpendPoint||k===tcSpendPoint?color:'rgba(120,144,156,.25)'),borderRadius:7,...BAR_THICK}]},options:{...stdBarOptions(tt),layout:{padding:{top:22}},onClick:(ev,els,ch)=>{const hit=ch.getElementsAtEventForMode(ev,'index',{intersect:false},false)[0];if(hit&&spendSeries[hit.index]){tcSpendPoint=spendSeries[hit.index][0];renderTC()}}}})});return;
+    requestAnimationFrame(()=>{
+      const canvas=document.getElementById('tc-chart');
+      if(document.documentElement.dataset.page!=='tc'||tcAnalysis!=='gastos'||!chartReady(canvas,spendSeries.length>0))return;
+      destroyChart('tc');
+      const color=silverColor('--red');
+      const tooltip=makeExternalTooltip(j=>spendLabel(spendSeries[j][0]),j=>spendRows.filter(m=>m.day.startsWith(spendSeries[j][0])).map(m=>({color,label:m.movimiento,val:fmtM(m.total)})));
+      const opts=stdBarOptions(tooltip);
+      opts.layout={padding:{top:22,bottom:8}};
+      opts.onClick=(event,_,chart)=>{
+        const hit=chart.getElementsAtEventForMode(event,'index',{intersect:false},false)[0];
+        if(!hit||!spendSeries[hit.index])return;
+        tcSpendPoint=spendSeries[hit.index][0];
+        renderTC();
+        document.querySelector('#pf-card-report .tc-chart-detail')?.scrollIntoView({block:'nearest'});
+      };
+      charts.tc=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],data:{
+        labels:spendSeries.map(([key])=>spendLabel(key)),
+        datasets:[{label:'Gastos',data:spendSeries.map(([,value])=>value),backgroundColor:spendSeries.map(([key])=>!tcSpendPoint||key===tcSpendPoint?color:otherColor),borderRadius:7,borderSkipped:false,...BAR_THICK}]
+      },options:opts});
+    });
+    return;
   }
   requestAnimationFrame(()=>{
     const canvas=document.getElementById('tc-chart');
-    if(!chartReady(canvas,proyMeses.length>0))return;
+    if(document.documentElement.dataset.page!=='tc'||tcAnalysis!=='cuotas'||!chartReady(canvas,proyMeses.length>0))return;
     destroyChart('tc');
-    const ctx=canvas.getContext('2d');
-    const grad=ctx.createLinearGradient(0,0,0,260);
-    grad.addColorStop(0,oceanAccent());grad.addColorStop(1,oceanAccent());
-    const tcOpts={...stdBarOptions(tooltipFn),layout:{padding:{top:22}}};
-    tcOpts.scales={...tcOpts.scales,y:{...tcOpts.scales.y,ticks:{...tcOpts.scales.y.ticks,callback:v=>{const a=Math.abs(v);if(a>=1e6)return`$${(a/1e6).toFixed(1).replace('.',',')}M`;if(a>=1e3)return`$${Math.round(a/1e3).toLocaleString('es-CL')}K`;return`$${Math.round(a).toLocaleString('es-CL')}`;}}}};
-    charts.tc=new Chart(canvas,{type:'bar',plugins:[TC_BAR_LABELS],
-      data:{labels:proyMeses.map(([mes])=>{const[m,y]=mes.split('-');return[m.slice(0,3).toUpperCase(),y];}),
-        datasets:[{label:'Cuotas',data:proyMeses.map(([,v])=>v),backgroundColor:silverColor('--brand-lime'),hoverBackgroundColor:silverColor('--btn-primary-h'),borderWidth:0,borderRadius:7,borderSkipped:false,...BAR_THICK}]},
-      options:tcOpts});
+    const opts=stdBarOptions(tooltipFn);
+    opts.layout={padding:{top:22,bottom:8}};
+    charts.tc=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],data:{
+      labels:proyMeses.map(([mes])=>fmtMesCorto(mes)),
+      datasets:[{label:'Cuotas',data:proyMeses.map(([,value])=>value),backgroundColor:proyMeses.map((_,i)=>i===0?nextColor:otherColor),borderRadius:7,borderSkipped:false,...BAR_THICK}]
+    },options:opts});
   });
 }
 
@@ -3984,6 +4017,12 @@ function renderLatamCard(){
   return `<section class="ut-card ut-miles" data-tier="${esSilver?'silver':'gold'}">${utilityHeading('plane','LATAM Pass','Seguimiento de Millas')}<div class="home-utility-summary"><div class="ut-big">${fmtNum(millasAct)} <small>millas acumuladas</small></div>${target?`<small>Meta ${esSilver?'Silver':'Gold'}</small>`:''}</div><div class="ut-mile-track"><i style="width:${mileProgress}%"></i>${GOLD_META>0&&target>=GOLD_META?'<b class="ut-gold-marker" tabindex="0" data-hint="Gold · '+fmtNum(GOLD_META)+' Millas" style="left:'+GOLD_META/target*100+'%"></b>':''}${SILVER_META>0&&target>=SILVER_META?'<b class="ut-silver-marker" tabindex="0" data-hint="Silver · '+fmtNum(SILVER_META)+' Millas" style="left:'+SILVER_META/target*100+'%"></b>':''}</div><div class="ut-mile-label"><small>0</small><small>${mileProgress.toFixed(1)}% de la Meta</small><small>${fmtNum(target)}</small></div><div class="ut-mile-grid">${utilityMetric('Ritmo Semanal',fmtNum(Math.round(promSemanal))+' millas/sem.')+utilityMetric('Millas Restantes',fmtNum(restantes))+utilityMetric('Cumplimiento Estimado',restantes===0?'Meta Alcanzada':fmtFechaCorta(esSilver?fechaMetaSilver:fechaMetaGold))}</div></section>`;
 }
 
+function tcOverviewIcon(path){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+}
+function tcOverviewStat(label,value,path,note=''){
+  return '<div class="x-stat"><span class="x-ico">'+tcOverviewIcon(path)+'</span><div><span class="x-name">'+esc(label)+'</span><strong>'+value+'</strong>'+(note?'<small class="v2-muted">'+note+'</small>':'')+'</div></div>';
+}
 function tcSavingTile(pending){
   const totalRaw=utilityValue('tc','total',null),avRaw=utilityValue('tc','copec',null);
   const av=avRaw!=null?parseMonto(avRaw):0;
@@ -3991,7 +4030,7 @@ function tcSavingTile(pending){
   if(!obj){const map={};pending.forEach(r=>{map[r.mes]=(map[r.mes]||0)+r.valorCuota});const first=Object.entries(map).sort((a,b)=>monthKey(a[0])-monthKey(b[0]))[0];if(first)obj=first[1];}
   const pct=obj>0?Math.round(av/obj*100):0,diff=Math.abs(obj-av);
   const note=!obj?'<span class="v2-muted">Sin objetivo de facturación</span>':av>obj?'<span class="chip pos">A favor '+fmtM(diff,true)+'</span>':'<span class="v2-muted"><b style="color:var(--text)">'+pct+'% cubierto</b> · faltan '+fmtM(diff,true)+'</span>';
-  return '<div class="mw-metric tc-saving"><div class="mw-label">Ahorro para Facturación</div><strong>'+fmtM(av)+'</strong><small class="tc-saving-note">'+note+'</small></div>';
+  return tcOverviewStat('Ahorro para Facturación',fmtM(av),'<path d="M4 6h14a2 2 0 0 1 2 2v10H4zM20 10h-5a2 2 0 0 0 0 4h5"/>',note);
 }
 function renderPaymentCard(pending){
   const tcTotalRaw=utilityValue('tc','total',null);
@@ -4071,8 +4110,6 @@ function tcMovementList(items){
      return `<li><span class="tc-quota${cls}" tabindex="0" data-hint="${esc(label)}" aria-label="${esc(label)}">${inner}</span></li>`;
    }).join('');
    const remaining=Math.max(0,total-move.pagadas),done=remaining===0;
-   const hue=['#53651d','#3b82f6','#1fa971','#f59e0b','#06b6d4','#ef5b5b'][[...String(move.movimiento||'?')].reduce((n,ch)=>n+ch.charCodeAt(0),0)%6];
-   const avatar=`<span class="tc-avatar" style="--c:${hue}" aria-hidden="true">${esc((move.movimiento||'?').trim().charAt(0).toUpperCase())}</span>`;
    const amount=`<div class="tc-movement-amount"><strong>${fmtM(move.pendientesMonto)}</strong><small>${done?'Pagado':'Pendiente'}</small></div>`;
    const editBtn=move.purchaseId?`<button type="button" class="tc-edit" data-purchase-id="${esc(move.purchaseId)}" onclick="event.preventDefault();event.stopPropagation();tcPurchaseEdit(this)" aria-label="Editar compra" data-hint="Editar compra">✎</button>`:'<span></span>';
 
@@ -4080,7 +4117,7 @@ function tcMovementList(items){
    const single=total===1&&rows[0]&&rows[0].installmentKey;
    if(single){
      const r0=rows[0],on=r0.estado==='pagado';
-     return `<div class="tc-movement tc-single"><div class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))} · Pago Único${origin}${move.pendingResponsible?' · Pendientes: '+esc(move.pendingResponsible):''}</small></div><div class="tc-movement-count"><span class="tc-count-line"><span>${on?'Pagada':'Vence '+esc(fmtMesCorto(r0.mes))}</span><span class="chip">Pago Único</span></span></div>${amount}<div class="tc-movement-act"><button type="button" class="tc-sw" role="switch" aria-checked="${on}" data-installment="${esc(r0.installmentKey)}" aria-label="Pagada: ${esc(move.movimiento)}" onclick="tcSetPayment(this.dataset.installment,${!on})"><span class="tc-sw-track"></span><span>${on?'Pagada':'Pendiente'}</span></button></div>${editBtn}</div></div>`;
+     return `<div class="tc-movement tc-single"><div class="tc-movement-row"><div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))} · Pago Único${origin}${move.pendingResponsible?' · Pendientes: '+esc(move.pendingResponsible):''}</small></div><div class="tc-movement-count"><span class="tc-count-line"><span>${on?'Pagada':'Vence '+esc(fmtMesCorto(r0.mes))}</span><span class="chip">Pago Único</span></span></div>${amount}<div class="tc-movement-act"><button type="button" class="tc-sw" role="switch" aria-checked="${on}" data-installment="${esc(r0.installmentKey)}" aria-label="Pagada: ${esc(move.movimiento)}" onclick="tcSetPayment(this.dataset.installment,${!on})"><span class="tc-sw-track"></span><span>${on?'Pagada':'Pendiente'}</span></button></div>${editBtn}</div></div>`;
    }
 
    /* Compra en cuotas */
@@ -4088,7 +4125,7 @@ function tcMovementList(items){
    const segs=total<=24?'<div class="tc-segs" aria-hidden="true">'+items2.map(t=>'<i class="'+(t.paid?'done':t.index===nowIdx?'now':'')+'"></i>').join('')+'</div>':'<div class="x-pbar" aria-hidden="true"><i style="width:'+Math.round(move.pagadas/total*100)+'%"></i></div>';
    const act=nowTile?`<button type="button" class="tc-pay-next" data-installment="${esc(nowTile.row.installmentKey)}" onclick="event.preventDefault();event.stopPropagation();tcSetPayment(this.dataset.installment,true)">${nowEarly?'Adelantar':'Pagar'} cuota ${nowTile.index+1}</button>`:'';
    const cta=nowTile?`<div class="tc-next-cta"><div><strong>Cuota ${nowTile.index+1} de ${total} · ${esc(fmtMesLabel(nowTile.row.mes))}</strong><small>${nowEarly?'Aún no vence, puedes adelantarla':'Es la que toca pagar'} · ${fmtM(nowTile.row.valorCuota)}</small></div><button type="button" class="tc-pay-next" data-installment="${esc(nowTile.row.installmentKey)}" onclick="tcSetPayment(this.dataset.installment,true)">Marcar cuota ${nowTile.index+1} como pagada</button></div>`:done?'<div class="tc-next-cta is-done">✓ Todas las cuotas están pagadas</div>':'';
-   return `<details class="tc-movement"><summary class="tc-movement-row">${avatar}<div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))}${origin} · ${fmtM(move.valorCuota)} al mes</small></div><div class="tc-movement-count">${segs}<span class="tc-count-line"><span>${move.pagadas}/${total} pagadas</span>${chip}</span></div>${amount}<div class="tc-movement-act">${act}</div><span class="tc-movement-chevron" aria-hidden="true">›</span></summary>
+   return `<details class="tc-movement"><summary class="tc-movement-row"><div class="tc-movement-name"><strong>${esc(move.movimiento)}</strong><small>${esc(fmtFecha(move.fecha))}${origin} · ${fmtM(move.valorCuota)} al mes</small></div><div class="tc-movement-count">${segs}<span class="tc-count-line"><span>${nowTile?`Cuota ${nowTile.index+1} de ${total}`:`${move.pagadas}/${total} pagadas`}</span>${chip}</span></div>${amount}<div class="tc-movement-act">${act}</div><span class="tc-movement-chevron" aria-hidden="true">›</span></summary>
    <div class="tc-movement-detail"><div class="tc-movement-detail-head"><strong>Cuotas</strong>${move.pendingResponsible?`<span>Pendientes · ${esc(move.pendingResponsible)}</span>`:''}<span>Total de la compra · ${fmtM(move.total)}</span>${move.purchaseId?`<button type="button" class="btn-support" data-purchase-id="${esc(move.purchaseId)}" onclick="tcPurchaseEdit(this)">Editar compra</button>`:''}</div>${quotaSummaryHTML(items2.filter(t=>t.paid).length,total,items2.filter(t=>t.paid&&t.row).reduce((a,t)=>a+t.row.valorCuota,0),nowTile?{mes:nowTile.row.mes,amount:nowTile.row.valorCuota,early:nowEarly}:null,total-items2.filter(t=>t.paid).length,items2.filter(t=>!t.paid&&t.row).reduce((a,t)=>a+t.row.valorCuota,0))}<ol class="tc-quota-list" aria-label="Cuotas de la compra">${tiles}</ol>${cta}</div></details>`;
  }).join('')+'</div>';
 }
