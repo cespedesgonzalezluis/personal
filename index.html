@@ -1522,6 +1522,14 @@ html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
 .tc-purchase-dialog form input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--accent);margin:0;cursor:pointer}
 .tc-link-person[hidden],.tc-link-person .pf-suggest[hidden]{display:none!important}
 .tc-link-person .pf-suggest{position:static;max-height:160px;overflow:auto}
+#pf-pending-report .pending-full .tc-segs i { border-radius:5px; }
+#pf-pending-report .pending-full .tc-segs i.done,
+#pf-pending-report .pending-full .x-pbar > i { background:var(--btn-positive); }
+#pf-pending-report .pending-full .tc-segs i.now { background:var(--btn-primary); }
+:is(#pf-credit-report,#pf-pending-report) .chip.quota-last {
+  background:color-mix(in srgb,var(--btn-primary) 32%,var(--card));
+  color:var(--text);
+}
 </style><style>.chart-tooltip,#graphiteHelp{
  display:none;position:fixed;z-index:2147483646;pointer-events:none;box-sizing:border-box;
  min-width:0;width:max-content;max-width:min(390px,calc(100vw - 20px));padding:15px 17px;
@@ -1710,6 +1718,8 @@ html #graphiteHelp[data-side=below]::after{border-top-color:transparent!importan
 <style>.pf-move-dialog .pf-suggest-host[hidden]{display:none}</style>
 <style>
 html .chart-tooltip.grouped-tip #ct-rows{max-height:min(52dvh,360px);gap:5px;padding:8px 12px 10px}
+html[data-page=pendientes] .chart-tooltip{width:max-content;min-width:0;max-width:calc(100vw - 20px)}
+html[data-page=pendientes] .chart-tooltip #ct-rows{max-height:calc(100dvh - 85px)}
 html .chart-tooltip.grouped-tip .ct-kids{gap:2px;margin-left:12px;padding-left:9px;font-size:11px;line-height:1.2}
 html .chart-tooltip.grouped-tip .ct-kids .ct-row{gap:8px;padding-block:1px}
 html .chart-tooltip.grouped-tip .ct-kids .ct-label{overflow-wrap:anywhere}
@@ -3686,7 +3696,7 @@ function renderCreditos(){
   }
   function cardHTML(c){
     const active=c.pendientes>0,pct=Math.max(0,Math.min(100,Math.round(c.pagadas/c.cuotas*100))),total=c.totalMonto,pending=c.pendMonto;
-    return `<details class="loan-card"${creditOpen.has(c.detalle)?' open':''} ontoggle="this.open?creditOpen.add(this.dataset.d):creditOpen.delete(this.dataset.d)" data-d="${esc(c.detalle)}"><summary><div class="loan-heading"><div><strong>${esc(c.detalle)}</strong><div>${active?(c.pendientes===1?'<span class="chip info">Última cuota</span>':'<span class="chip">Activo</span>'):'<span class="chip pos">Finalizado</span>'}${active&&creditVariable(c.detalle)?' <span class="chip chip-var" data-hint="Cuota variable: se ajusta a mano">Variable</span>':''}</div></div><span class="commit-chevron">⌄</span></div><div class="loan-main"><div class="loan-ring" role="img" aria-label="${pct}% completado"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" opacity=".12" stroke-width="10"/><circle cx="60" cy="60" r="49" fill="none" stroke="${active?'var(--btn-primary)':'var(--green)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${307.88*pct/100} 307.88" transform="rotate(-90 60 60)"/></svg><div><strong>${pct}%</strong><small>Completado</small></div></div><div><div class="v2-muted">${active?'Cuotas Pendientes Estimadas':'Total Estimado Pagado'}</div><div class="loan-value">${fmtM(active?pending:total)}</div><div class="v2-muted">${c.pendientes} Cuotas Restantes</div><div class="loan-monthly"><div class="v2-muted">Valor Cuota</div><strong>${fmtM(c.valorCuota)}</strong></div></div></div><div class="loan-footer"><span>${active?'Finalización':'Terminó'}</span><strong>${esc(fmtMesLabel(active?c.mesFin:c.mesFinPagado))}</strong></div></summary><div class="loan-details">${[['Pagadas','Cuotas Pagadas',c.pagadas+' de '+c.cuotas],['Restantes','Cuotas Restantes',c.pendientes],['Pagado','Total Estimado Pagado',fmtM(total-pending)],['Total','Total Estimado de Cuotas',fmtM(total)],['Registrado','Fecha Registrada',fmtFecha(c.fecha)]].map(([l,t,v])=>`<div title="${t}"><div class="v2-muted">${l}</div><strong>${esc(v)}</strong></div>`).join('')}</div>${installmentsHTML(c)}</details>`;
+    return `<details class="loan-card"${creditOpen.has(c.detalle)?' open':''} ontoggle="this.open?creditOpen.add(this.dataset.d):creditOpen.delete(this.dataset.d)" data-d="${esc(c.detalle)}"><summary><div class="loan-heading"><div><strong>${esc(c.detalle)}</strong><div>${active?(c.pendientes===1?'<span class="chip quota-last">Última cuota</span>':'<span class="chip">Activo</span>'):'<span class="chip pos">Finalizado</span>'}${active&&creditVariable(c.detalle)?' <span class="chip chip-var" data-hint="Cuota variable: se ajusta a mano">Variable</span>':''}</div></div><span class="commit-chevron">⌄</span></div><div class="loan-main"><div class="loan-ring" role="img" aria-label="${pct}% completado"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" opacity=".12" stroke-width="10"/><circle cx="60" cy="60" r="49" fill="none" stroke="${active?'var(--btn-primary)':'var(--green)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${307.88*pct/100} 307.88" transform="rotate(-90 60 60)"/></svg><div><strong>${pct}%</strong><small>Completado</small></div></div><div><div class="v2-muted">${active?'Cuotas Pendientes Estimadas':'Total Estimado Pagado'}</div><div class="loan-value">${fmtM(active?pending:total)}</div><div class="v2-muted">${c.pendientes} Cuotas Restantes</div><div class="loan-monthly"><div class="v2-muted">Valor Cuota</div><strong>${fmtM(c.valorCuota)}</strong></div></div></div><div class="loan-footer"><span>${active?'Finalización':'Terminó'}</span><strong>${esc(fmtMesLabel(active?c.mesFin:c.mesFinPagado))}</strong></div></summary><div class="loan-details">${[['Pagadas','Cuotas Pagadas',c.pagadas+' de '+c.cuotas],['Restantes','Cuotas Restantes',c.pendientes],['Pagado','Total Estimado Pagado',fmtM(total-pending)],['Total','Total Estimado de Cuotas',fmtM(total)],['Registrado','Fecha Registrada',fmtFecha(c.fecha)]].map(([l,t,v])=>`<div title="${t}"><div class="v2-muted">${l}</div><strong>${esc(v)}</strong></div>`).join('')}</div>${installmentsHTML(c)}</details>`;
   }
   document.getElementById('page-content').innerHTML=`
 <div id="pf-credit-report" class="ti-home">
@@ -3896,11 +3906,20 @@ function pendingFullCards(items){
  return '<div class="commit-list">'+items.map(m=>{
    const count=Math.max(0,m.cuotas-m.pagadas),paid=m.total>0?m.total-m.montoPendiente:m.pagadas*m.valorCuota;
    const rows=pendientesData.filter(r=>pendItemKey(r)===m.key).sort((a,b)=>a.cuotaNum-b.cuotaNum);
-   const nextNum=(rows.find(r=>ESTADO_PENDIENTE.has(r.estado))||{}).cuotaNum;
+   const nextNum=rows.find(r=>ESTADO_PENDIENTE.has(r.estado))?.cuotaNum;
+   const byNumber=new Map(rows.filter(r=>Number.isInteger(r.cuotaNum)&&r.cuotaNum>=1&&r.cuotaNum<=m.cuotas).map(r=>[r.cuotaNum,r]));
+   const firstRecorded=Math.min(m.cuotas+1,...byNumber.keys());
+   const previouslyPaid=Math.max(0,m.pagadas-rows.filter(r=>!ESTADO_PENDIENTE.has(r.estado)).length);
+   const segmentState=index=>{
+     const number=index+1;
+     const row=byNumber.get(number);
+     if(row)return !ESTADO_PENDIENTE.has(row.estado)?'done':number===nextNum?'now':'';
+     return number<firstRecorded&&number<=previouslyPaid?'done':'';
+   };
    const single=m.cuotas===1&&rows.length===1;
-   const chips=(single?' <span class="chip">Pago único</span>':count===1?' <span class="chip info">Última cuota</span>':'')+(m.purchaseId?' <span class="chip">Tarjeta de Crédito</span>':'');
+   const chips=(single?' <span class="chip">Pago único</span>':count===1?' <span class="chip quota-last">Última cuota</span>':'')+(m.purchaseId?' <span class="chip">Tarjeta de Crédito</span>':'');
    if(single){const r0=rows[0],on=!ESTADO_PENDIENTE.has(r0.estado);return '<article class="pending-full pend-single"><div class="pending-full-head"><div><strong>'+esc(m.detalle)+'</strong>'+chips+'<div class="v2-muted">'+esc(fmtFecha(m.fecha))+' · Vence '+esc(fmtMesCorto(r0.mes))+'</div></div><div class="pending-full-amount"><small>Monto</small><strong>'+fmtM(m.valorCuota)+'</strong><span class="pend-tools"><button type="button" class="tc-sw" role="switch" aria-checked="'+on+'" data-key="'+esc(r0.key)+'" data-paid="'+String(!on)+'" aria-label="Pagado: '+esc(m.detalle)+'" onclick="pendSetPayment(this)"'+(pendBusy.has(r0.key)?' disabled':'')+'><span class="tc-sw-track"></span><span>'+(on?'Pagado':'Pendiente')+'</span></button><button type="button" class="pend-edit" data-k="'+esc(m.key)+'" onclick="pendDialog(this.dataset.k)" aria-label="Editar pendiente" data-hint="Editar">✎</button></span></div></div></article>';}
-   const bar=m.cuotas>0&&m.cuotas<=24?'<div class="tc-segs" aria-hidden="true">'+Array.from({length:m.cuotas},(_,k)=>'<i class="'+(k<m.pagadas?'done':(k+1===nextNum?'now':''))+'"></i>').join('')+'</div>':'<div class="x-pbar" style="margin:0" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,m.cuotas>0?m.pagadas/m.cuotas*100:0))+'%"></i></div>';
+   const bar=m.cuotas>0&&m.cuotas<=24?'<div class="tc-segs" aria-hidden="true">'+Array.from({length:m.cuotas},(_,k)=>'<i class="'+segmentState(k)+'"></i>').join('')+'</div>':'<div class="x-pbar" style="margin:0" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,m.cuotas>0?m.pagadas/m.cuotas*100:0))+'%"></i></div>';
    const det=[['Total','Total del Compromiso',fmtM(m.total)],['Pagado','Total Estimado Pagado',fmtM(paid)],['Pendiente','Total Pendiente',fmtM(m.montoPendiente)]].map(([l,t,v])=>'<div title="'+t+'"><div class="v2-muted">'+l+'</div><strong>'+esc(String(v))+'</strong></div>').join('');
    return '<article class="pending-full"><div class="pending-full-head"><div><strong>'+esc(m.detalle)+'</strong>'+chips+'<div class="v2-muted">'+esc(fmtFecha(m.fecha))+' · Finaliza '+esc(fmtMesCorto(m.mesFin||m.ultMes))+'</div></div><div class="pending-full-amount"><small>Cuota Mensual</small><strong>'+fmtM(m.valorCuota)+'</strong><span class="pend-tools"><button type="button" class="pend-edit" data-k="'+esc(m.key)+'" onclick="pendDialog(this.dataset.k)" aria-label="Editar pendiente" data-hint="Editar">✎</button></span></div></div><div class="pending-full-progress">'+bar+'<div class="v2-muted" style="margin-top:6px">'+m.pagadas+'/'+m.cuotas+' pagadas · '+count+' restantes</div></div><div class="loan-details">'+det+'</div>'+pendQuotaBlock(m)+'</article>';
  }).join('')+'</div>';
@@ -3967,7 +3986,7 @@ ${finished.length?`<details class="loan-card loan-history"><summary><div class="
     if(!chartReady(canvas,proy.length>0))return;
     destroyChart('pendProy');
     document.getElementById('pending-chart-size').style.minWidth=(proy.length*84)+'px';
-    const ttProy=makeExternalTooltip(i=>fmtMesLabel(proy[i][0])+(isOverdueM(proy[i][0])?' · Vencida':''),i=>{const rs=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&filteredKeys.has(pendItemKey(r))&&r.mes===proy[i][0]);if(!rs.length)return [];const by=new Map();rs.forEach(r=>{const k=r.responsable||'Sin responsable';const g=by.get(k)||{n:0,t:0,items:[]};g.n++;g.t+=r.monto;g.items.push(r);by.set(k,g)});return [...by].flatMap(([k,g])=>[{color:oceanAccent(),label:k,val:fmtM(g.t)},...g.items.map(r=>({child:true,label:r.detalle,val:fmtM(r.monto)}))]).concat([{summary:true,color:'var(--muted)',label:'Total del mes',val:fmtM(rs.reduce((a,r)=>a+r.monto,0))}]);});
+    const ttProy=makeExternalTooltip(i=>fmtMesLabel(proy[i][0])+(isOverdueM(proy[i][0])?' · Vencida':''),i=>{const rs=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&filteredKeys.has(pendItemKey(r))&&r.mes===proy[i][0]);if(!rs.length)return [];const by=new Map();rs.forEach(r=>{const k=r.responsable||'Sin responsable';const g=by.get(k)||{n:0,t:0,items:[]};g.n++;g.t+=r.monto;g.items.push(r);by.set(k,g)});return [...by].flatMap(([k,g])=>[{color:oceanAccent(),label:k,val:fmtM(g.t)},...g.items.map(r=>({child:true,label:r.detalle,val:fmtM(r.monto)}))]).concat([{summary:true,color:'var(--muted)',label:'Total del Mes',val:fmtM(rs.reduce((a,r)=>a+r.monto,0))}]);});
     const next=proy.find(([m])=>!isOverdueM(m))?.[0];
     charts.pendProy=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],
       data:{labels:proy.map(([mes])=>{const[m,y]=mes.split('-');return[m.slice(0,3).toUpperCase(),y];}),
