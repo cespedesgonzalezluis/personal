@@ -4374,7 +4374,14 @@ function renderOverview(){
  const cIng=silverColor('--green'),cGas=silverColor('--red');
  const ing=periods.map(m=>sumsFor(m).ing),gas=periods.map(m=>sumsFor(m).gasto);
  const mk=(label,data,color)=>({label,data,backgroundColor:color,borderRadius:7,borderSkipped:false,...BAR_THICK});
- const tt=makeExternalTooltip(j=>fmtMesLabel(periods[j]),j=>[{label:'Ingresos',color:cIng,val:amount(ing[j])},{label:'Gastos',color:cGas,val:amount(gas[j])},{label:'Balance',summary:true,val:(ing[j]>gas[j]?'+':'')+amount(ing[j]-gas[j])}]);
+ const tt=makeExternalTooltip(j=>fmtMesLabel(periods[j]),j=>{
+   const difference=ing[j]-gas[j];
+   return [
+     {label:'Ingresos',color:cIng,val:amount(ing[j])},
+     {label:'Gastos',color:cGas,val:amount(gas[j])},
+     {label:'Diferencia',color:difference>0?cIng:difference<0?cGas:'var(--muted)',val:(difference>0?'+':'')+amount(difference)}
+   ];
+ });
  const opts=stdBarOptions(tt);
  opts.scales.y.beginAtZero=true;
  opts.scales.y.grace='12%';
