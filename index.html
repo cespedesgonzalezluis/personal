@@ -1747,6 +1747,59 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 #v2-overview :is(.smart-period,.ti-eye){border-color:#bcca72}
 #v2-overview :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
 </style>
+<style>
+:root{
+ --glass-ink:#232d13;
+ --glass-light:linear-gradient(155deg,#ffffffeb,#eff4ded9 65%,#e4edc7ed);
+ --glass-lime:linear-gradient(155deg,#f7fbd390,#e6efab55 60%,#9aaa4733);
+ --glass-edge:#ffffffa6;
+ --glass-shadow:inset 0 1px 1px #ffffffe6,inset 0 -1px 0 #6c7d352e,0 5px 15px #35471622;
+}
+.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,#v2-overview .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
+ -webkit-backdrop-filter:blur(14px) saturate(125%);
+ backdrop-filter:blur(14px) saturate(125%);
+}
+.sidebar .nav-item.active{
+ background:var(--glass-lime)!important;color:var(--glass-ink)!important;
+ border:1px solid var(--glass-edge)!important;box-shadow:var(--glass-shadow)!important;
+}
+.sidebar .pf-sync-card{
+ background:var(--glass-lime);border-color:var(--glass-edge);box-shadow:var(--glass-shadow);
+}
+.sidebar .pf-sync-icon,.sidebar .pf-sync-label,.sidebar #sidebar-ts,.sidebar #sidebar-ts [data-sync-hour]{color:var(--glass-ink)}
+.sidebar .pf-sync-icon{background:#ffffff47}
+.sidebar #sidebar-ts [data-sync-hour]{border-color:#35471650}
+.silver-edge,.silver-edge:hover{
+ background:var(--glass-light)!important;color:var(--glass-ink)!important;
+ box-shadow:var(--glass-shadow)!important;
+}
+#v2-overview .app-page-header .v2-controls{
+ position:relative;gap:4px;padding:3px;border:1px solid var(--glass-edge);border-radius:12px;
+ background:var(--glass-light);box-shadow:var(--glass-shadow);
+}
+#v2-overview .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
+#v2-overview .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
+#v2-overview .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
+html .chart-tooltip{
+ background:var(--glass-light)!important;border-color:#b8c88388!important;
+ -webkit-backdrop-filter:blur(14px) saturate(125%)!important;
+ backdrop-filter:blur(14px) saturate(125%)!important;box-shadow:var(--glass-shadow)!important;
+}
+html .chart-tooltip .ct-header{
+ background:#d6e2a080!important;color:var(--glass-ink)!important;border-bottom:1px solid #b8c88366;
+}
+html .chart-tooltip::after{border-top-color:#edf3d9!important}
+html .chart-tooltip[data-side=below]::after{border-top-color:transparent!important;border-bottom-color:#e6edcb!important}
+#pf-toast{
+ background:var(--glass-light);border:1px solid #b8c88388;color:var(--glass-ink);box-shadow:var(--glass-shadow);
+ --toast-tone:#53651d;
+}
+#pf-toast[data-kind=error]{--toast-tone:#b52d43}
+#pf-toast .pf-toast-detail{color:#3c491c}
+#pf-toast button,#pf-toast button:hover,#pf-toast .pf-toast-undo{color:var(--glass-ink)}
+#pf-toast button:hover,#pf-toast .pf-toast-undo{background:#53651d19}
+:is(.chip,.badge,.pill,.tc-filters-badge,.pf-xmas-chip,.tq-tag){border-radius:5px!important}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
