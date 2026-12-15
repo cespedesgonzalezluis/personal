@@ -3391,9 +3391,8 @@ function pendRows(e,paidSet=new Set()){
    return [e.responsable,e.detalle,fecha,e.total,e.cuotas,i+1,pfDateSerial(y,m,1),base+Number(i<extra),paidSet.has(i+1)?'pagado':'pendiente'];
  });
 }
-const pendAll=new Set(),pendBusy=new Set();
+const pendBusy=new Set();
 function setPendRange(r){pendRange=r;renderPendientes()}
-function pendToggleAll(k){pendAll.has(k)?pendAll.delete(k):pendAll.add(k);renderPendientes()}
 async function pendApply(key,paid,isUndo=false){
  const row=pendientesData.find(r=>r.key===key);
  if(!row||pendBusy.has(key))return;
@@ -3876,12 +3875,8 @@ function pendQuotaBlock(m){
  const rows=pendientesData.filter(r=>pendItemKey(r)===m.key).sort((a,b)=>a.cuotaNum-b.cuotaNum);
  const pend=rows.filter(r=>ESTADO_PENDIENTE.has(r.estado)),next=pend[0];
  const nowEarly=next&&monthKey(next.mes)>monthKey(tcCurrentMonth());
- const compact=rows.length>5&&!pendAll.has(m.key);
- let shown=rows;
- if(compact){const idx=next?rows.indexOf(next):rows.length,start=Math.max(0,Math.min(idx-2,rows.length-5));shown=rows.slice(start,start+5);}
  const cta=next?`<div class="tc-next-cta"><div><strong>Cuota ${next.cuotaNum} de ${m.cuotas} · ${esc(fmtMesLabel(next.mes))}</strong><small>${nowEarly?'Aún no vence, puedes adelantarla':'Es la que toca pagar'} · ${fmtM(next.monto)}</small></div><div class="cr-cta-actions"><button type="button" class="btn-positive cr-pay-btn" data-key="${esc(next.key)}" data-paid="true" onclick="pendSetPayment(this)"${pendBusy.has(next.key)?' disabled':''}>${nowEarly?'Adelantar':'Marcar'} cuota ${next.cuotaNum} como pagada</button></div></div>`:'<div class="tc-next-cta is-done">✓ Todas las cuotas están pagadas</div>';
- const more=rows.length>5?`<button type="button" class="btn-support cr-toggle" data-k="${esc(m.key)}" onclick="pendToggleAll(this.dataset.k)">${compact?'Ver las '+rows.length+' cuotas':'Ver menos'}</button>`:'';
- const tiles=shown.map(r=>{
+ const tiles=rows.map(r=>{
    const paid=!ESTADO_PENDIENTE.has(r.estado),isNow=!paid&&next&&r.key===next.key;
    const cls=paid?' is-paid':isNow?' is-now':' is-pend';
    const state=paid?'Pagada':isNow?(nowEarly?'Próxima':'Ahora'):'Pendiente';
@@ -3889,7 +3884,7 @@ function pendQuotaBlock(m){
    const label=['Cuota '+r.cuotaNum,fmtMesLabel(r.mes),state,fmtM(r.monto),paid?'Toca para volver a pendiente':'Toca para marcar como pagada'].join(' · ');
    return `<li><button type="button" class="tc-quota${cls}" data-key="${esc(r.key)}" data-paid="${String(!paid)}" data-hint="${esc(label)}" aria-label="${esc(label)}" onclick="pendSetPayment(this)"${pendBusy.has(r.key)?' disabled':''}><span class="tq-dot" aria-hidden="true">${paid?'✓':r.cuotaNum}</span><span class="tq-n">Cuota ${r.cuotaNum}</span><b>${esc(fmtMesCorto(r.mes))}</b><small>${fmtM(r.monto)}</small><span class="tq-st">${icon}${state}</span></button></li>`;
  }).join('');
- return `<div class="cr-pay cr-theme"><div class="cr-pay-head"><strong>Registro de cuotas</strong><span class="v2-muted">Toca una cuota para marcarla o deshacerla</span></div>${quotaSummaryHTML(rows.length-pend.length,rows.length,rows.filter(r=>!ESTADO_PENDIENTE.has(r.estado)).reduce((a,r)=>a+r.monto,0),next?{mes:next.mes,amount:next.monto,early:nowEarly}:null,pend.length,pend.reduce((a,r)=>a+r.monto,0))}<ol class="tc-quota-list" aria-label="Cuotas del pendiente">${tiles}</ol>${more}${cta}</div>`;
+ return `<div class="cr-pay cr-theme"><div class="cr-pay-head"><strong>Registro de cuotas</strong><span class="v2-muted">Toca una cuota para marcarla o deshacerla</span></div>${quotaSummaryHTML(rows.length-pend.length,rows.length,rows.filter(r=>!ESTADO_PENDIENTE.has(r.estado)).reduce((a,r)=>a+r.monto,0),next?{mes:next.mes,amount:next.monto,early:nowEarly}:null,pend.length,pend.reduce((a,r)=>a+r.monto,0))}<ol class="tc-quota-list" aria-label="Cuotas del pendiente">${tiles}</ol>${cta}</div>`;
 }
 function pendingFullCards(items){
  return '<div class="commit-list">'+items.map(m=>{
