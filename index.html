@@ -2473,14 +2473,14 @@ async function pfMonthlyLoad(){
  if(!Array.isArray(saved))throw Error('Faltan los movimientos mensuales en Supabase');
  return saved;
 }
-const tcPurchaseFields='id,description,purchase_date,total_clp,installments,first_due_month,pending_responsible';
+const tcPurchaseFields='id,description,purchase_date,total_clp,installments,first_due_month,pending_responsible,from_monthly_report';
 function tcPurchaseRows(purchase){
  const [year,month]=purchase.first_due_month.split('-').map(Number);
  const base=Math.floor(purchase.total_clp/purchase.installments);
  const extra=purchase.total_clp%purchase.installments;
  return Array.from({length:purchase.installments},(_,i)=>{
    const offset=month-1+i;
-   return {pendingResponsible:purchase.pending_responsible,quotaNumber:i+1,purchaseId:purchase.id,installmentKey:'purchase:'+purchase.id+':'+i,movimiento:purchase.description,fecha:purchase.purchase_date+'T12:00:00',
+   return {fromMonthlyReport:purchase.from_monthly_report===true,pendingResponsible:purchase.pending_responsible,quotaNumber:i+1,purchaseId:purchase.id,installmentKey:'purchase:'+purchase.id+':'+i,movimiento:purchase.description,fecha:purchase.purchase_date+'T12:00:00',
      total:purchase.total_clp,cuotas:purchase.installments,mes:MESES[offset%12]+'-'+(year+Math.floor(offset/12)),
      valorCuota:base+Number(i<extra),estado:'pendiente'};
  });
@@ -3090,7 +3090,7 @@ function pfTcRegistrationDescription(input,checkbox,getDefault,canRename=()=>tru
 async function pfCopyIncomeToTc(row,description){
  if(!pfUser||!(row.monto>0))throw Error('Datos inválidos');
  const {due,date}=pfTcRegistrationPeriod(),id=crypto.randomUUID();
- const purchase={id,description,purchase_date:date,total_clp:Math.round(row.monto),installments:1,first_due_month:due,pending_responsible:null};
+ const purchase={id,description,purchase_date:date,total_clp:Math.round(row.monto),installments:1,first_due_month:due,pending_responsible:null,from_monthly_report:true};
  const {error}=await pfClient.from('credit_card_purchases').upsert(purchase,{onConflict:'id',ignoreDuplicates:true});
  if(error)throw error;
  tcData=tcData.concat(tcPurchaseRows(purchase));
@@ -3186,7 +3186,7 @@ function tcSearchChange(v){tcSearch=v;renderTC();const el=document.getElementByI
 function renderTC(){
   hideTooltip();
   const linkedIds=new Set(rawData.flatMap(r=>(r.additions||[]).map(e=>e.purchaseId).filter(Boolean)));
-  const source=m=>linkedIds.has(m.purchaseId)?' <small class="chip">Desde Reporte Mensual</small>':'';
+  const source=m=>(m.fromMonthlyReport||linkedIds.has(m.purchaseId))?' <small class="chip">Desde Reporte Mensual</small>':'';
   const pending=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
   function fechaToMesKey(f){
     if(!f) return '';
@@ -3197,7 +3197,7 @@ function renderTC(){
   const movsMap={};
   tcData.forEach(r=>{
     const k=tcMovementKey(r);
-    if(!movsMap[k]) movsMap[k]={pendingResponsible:r.pendingResponsible,purchaseId:r.purchaseId,movimiento:r.movimiento,fecha:r.fecha,total:r.total,cuotas:r.cuotas,valorCuota:r.valorCuota,pendientesCount:0,pendientesMonto:0,mesFin:'',mesCompra:fechaToMesKey(r.fecha),installments:[]};
+    if(!movsMap[k]) movsMap[k]={fromMonthlyReport:r.fromMonthlyReport,pendingResponsible:r.pendingResponsible,purchaseId:r.purchaseId,movimiento:r.movimiento,fecha:r.fecha,total:r.total,cuotas:r.cuotas,valorCuota:r.valorCuota,pendientesCount:0,pendientesMonto:0,mesFin:'',mesCompra:fechaToMesKey(r.fecha),installments:[]};
     const m=movsMap[k];
     m.installments.push(r);
     if(ESTADO_PENDIENTE.has(r.estado)){m.pendientesCount++;m.pendientesMonto+=r.valorCuota;if(!m.mesFin||monthKey(r.mes)>monthKey(m.mesFin))m.mesFin=r.mes;}
@@ -4185,7 +4185,7 @@ function tcMovementList(items){
  return '<div class="tc-movement-list">'+items.map(move=>{
    const rows=move.installments.slice().sort((a,b)=>monthKey(a.mes)-monthKey(b.mes));
    const total=Math.max(move.cuotas,rows.length);
-   const origin=linkedIds.has(move.purchaseId)?' · Desde Reporte Mensual':'';
+   const origin=(move.fromMonthlyReport||linkedIds.has(move.purchaseId))?' · Desde Reporte Mensual':'';
    // Older snapshots can contain only the remaining installments.
    const recordedPaid=rows.filter(row=>row.estado==='pagado').length;
    const priorPaid=move.purchaseId?0:Math.min(total-rows.length,Math.max(0,move.pagadas-recordedPaid));
