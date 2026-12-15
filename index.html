@@ -422,7 +422,7 @@ html[data-theme=dark] .tc-movement-detail {
 }
 .prism-activity { width:100%; }
 .prism-activity .ti-toolbar { justify-content:space-between; }
-.prism-activity .ti-mini i,.ti-tc .ti-mini i { background:var(--brand-olive); }
+.prism-activity .ti-mini i,.ti-tc .ti-mini i { background:var(--brand-lime); }
 @media(max-width:580px) {
   .tc-analysis-tabs button,.period-toggle .period-btn { min-height:44px; padding-inline:10px; }
 }
@@ -643,7 +643,7 @@ html[data-theme=dark] .x-stat.pos { background:#1a2f27; border-color:#25483a; } 
 .x-cats { display:grid; gap:0; min-width:0; border-left:1px solid var(--border); padding-left:16px; margin:0; list-style:none; padding-block:0; }
 .x-cats li { display:flex; align-items:center; gap:10px; padding:9px 0; font-size:14px; } .x-cats li i { width:10px; height:10px; border-radius:50%; flex:0 0 10px; } .x-cats li span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .x-cats li b { font-weight:600; }
 .x-big2 { font-size:22px; font-weight:600; letter-spacing:-.03em; } .x-big2 small { font-size:14px; font-weight:400; color:var(--muted); letter-spacing:0; }
-.x-pbar { height:10px; border-radius:99px; background:var(--surface-nested); overflow:hidden; margin:10px 0 14px; } .x-pbar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#53651d,#465716); }
+.x-pbar { height:10px; border-radius:99px; background:var(--surface-nested); overflow:hidden; margin:10px 0 14px; } .x-pbar i { display:block; height:100%; border-radius:99px; background:var(--brand-lime); }
 .x-tip { display:block; padding:12px 14px; border-radius:12px; background:var(--surface-nested); font-size:13.5px; }
 .x-goal { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--border); border-radius:14px; }
 .x-goal .x-ico { flex:0 0 46px; width:46px; height:46px; border-radius:12px; background:#ddf3e4; color:#1f9d63; display:grid; place-items:center; font-size:22px; }
@@ -678,7 +678,7 @@ html[data-page=mensual] .mw-metric:nth-child(2) { background:linear-gradient(135
 html[data-theme=dark][data-page=mensual] .mw-metric:nth-child(1) { background:#1a2f27; border-color:#25483a; }
 html[data-theme=dark][data-page=mensual] .mw-metric:nth-child(2) { background:#34202a; border-color:#552e3b; }
 .mw-track, .v2-track, .ut-track, .ut-mile-track { height:10px; border-radius:99px; }
-.mw-track i, .v2-track i, .ut-track i, .ut-mile-track i { background:linear-gradient(90deg,#53651d,#465716); }
+.mw-track i, .v2-track i, .ut-track i, .ut-mile-track i { background:var(--brand-lime); }
 
 /* Paneles, tarjetas y listas */
 :where(.v2-panel,.ti-panel,.card,.ti-widget,.ut-card,.calc-card,.loan-card,.person-card,.pending-full) { border-radius:var(--radius); box-shadow:var(--section-shadow); }
@@ -913,7 +913,7 @@ html[data-theme=dark] select { background-image:url("data:image/svg+xml,%3Csvg x
 input[type=range] { accent-color:#53651d; }
 .calc-chips button { min-height:36px; padding:4px 14px; border-radius:10px; font-weight:500; background:var(--card); }
 .calc-chips button:hover:not(:disabled) { border-color:#53651d; }
-.calc-chips button[aria-pressed=true], .calc-chips button.active { background:#53651d; border-color:#53651d; color:#fff; }
+.calc-chips button[aria-pressed=true], .calc-chips button.active { background:var(--btn-primary); border-color:var(--btn-primary); color:var(--btn-on); }
 .calc-row { position:relative; gap:12px; padding:12px 0 18px; }
 .calc-row::after { content:''; position:absolute; left:48px; right:0; bottom:7px; height:5px; border-radius:99px; background:linear-gradient(90deg,var(--c,#53651d) var(--p,0%),var(--surface-nested) 0); }
 .calc-row .calc-icon { width:38px; height:38px; border-radius:12px; background:color-mix(in srgb,var(--c,#53651d) 15%,transparent); color:var(--c,#53651d); }
@@ -974,7 +974,7 @@ input[type=range] { accent-color:#53651d; }
 .ut-footer small { color:var(--muted); font-size:13px; }
 .ut-footer strong { font-size:17px; font-weight:600; white-space:nowrap; }
 .ut-mile-track { position:relative; height:10px; border-radius:99px; background:var(--surface-nested); overflow:visible; }
-.ut-mile-track i { background:linear-gradient(90deg,#53651d,#465716); }
+.ut-mile-track i { background:var(--brand-lime); }
 .ut-mile-track b { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; border:3px solid var(--card); }
 .ut-gold-marker { background:#d4a017; } .ut-silver-marker { background:#9aa0b4; }
 .ut-mile-label { display:flex; justify-content:space-between; gap:8px; margin-top:-6px; color:var(--muted); font-size:12px; }
@@ -1024,7 +1024,7 @@ input[type=range] { accent-color:#53651d; }
 .tc-movement-count { gap:8px; }
 .tc-segs { display:flex; gap:3px; }
 .tc-segs i { flex:1; height:7px; border-radius:99px; background:var(--surface-nested); min-width:4px; }
-.tc-segs i.done { background:linear-gradient(90deg,#53651d,#465716); }
+.tc-segs i.done { background:var(--brand-lime); }
 .tc-count-line { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); white-space:nowrap; }
 .tc-movement-amount strong { font-size:17px; font-weight:600; letter-spacing:-.03em; }
 .tc-movement-detail { margin:0; padding:16px 18px 18px; border-top:1px solid var(--border); background:var(--surface-nested); }
@@ -1241,7 +1241,7 @@ html[data-page=mensual] .mw-board .mw-tc strong { font-size:clamp(20px,2.4vw,28p
 }
 
 /* ===== v6 · Estándar de botones (opción A: semántica por rol) ===== */
-:root { --btn-primary:var(--brand-olive); --btn-primary-h:#465716; --btn-positive:#1f8f5a; --btn-positive-h:#187a4c; --btn-danger:#d63b55; --btn-danger-h:#c02f48; --btn-tc:var(--btn-primary); --btn-tc-h:var(--btn-primary-h); --btn-on:#fff; }
+:root { --btn-primary:var(--brand-lime); --btn-primary-h:#adbd60; --btn-positive:#1f8f5a; --btn-positive-h:#187a4c; --btn-danger:#d63b55; --btn-danger-h:#c02f48; --btn-tc:var(--btn-primary); --btn-tc-h:var(--btn-primary-h); --btn-on:#232d13; }
 html[data-theme=dark] { --btn-primary:#bcca72; --btn-primary-h:#d4df97; --btn-positive:#52c98d; --btn-positive-h:#6fd9a2; --btn-danger:#ff8aa0; --btn-danger-h:#ffa3b4; --btn-tc:#4fd6cd; --btn-tc-h:#74e3dc; --btn-on:#102126; }
 /* Morado sólido: crear y guardar */
 .pf-move-primary, .pf-move-actions button[type=submit], .pf-move-dialog button[type=submit], .cr-bulk .cr-all { background:var(--btn-primary); border-color:var(--btn-primary); color:var(--btn-on); }
@@ -1588,7 +1588,7 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 @container (max-width:510px){.home-four{grid-template-columns:1fr}}
 
 /* ===== v4 · Sidebar cristal ===== */
-.sidebar { background:var(--brand-olive) !important; border:1px solid #ffffff1a !important; box-shadow:0 14px 40px #0b202755 !important; }
+.sidebar { background:var(--brand-lime) !important; border:1px solid #ffffff1a !important; box-shadow:0 14px 40px #0b202755 !important; }
 .logo-mark { background:#fff !important; color:#10383e !important; }
 .sidebar .nav-section { color:#fff !important; opacity:.5; letter-spacing:.08em; font-size:10.5px !important; font-weight:700; }
 .sidebar .nav-item { position:relative; }
@@ -1727,15 +1727,15 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 @media(max-width:640px){.pf-xmas-stats>div{padding:7px}.pf-xmas-table :is(td,th){padding:6px}.pf-xmas-toolbar .pf-xmas-controls{width:100%}.pf-xmas-toolbar input{flex:1;min-width:0}}
 </style>
 <style>
-.sidebar{--text:#fff;--muted:#f0f4d4;--border:#ffffff45;--surface-nested:#ffffff18;--accent:var(--brand-lime);--card:var(--brand-olive);color:var(--text)}
+.sidebar{--text:#232d13;--muted:#3c491c;--border:#35471640;--surface-nested:#35471617;--accent:#354716;--card:#e5edbf;color:var(--text)}
 .sidebar .sidebar-logo-title,.sidebar :is(.nav-item,.sidebar-action,.silver-collapse){color:var(--text)}
 .sidebar .nav-section{color:var(--muted)!important;opacity:1}
-.sidebar .nav-item.active{background:#26350966!important;color:#fff!important;box-shadow:inset 0 0 0 1px #ffffff38!important}
-.sidebar .nav-item.active .nav-icon{color:var(--brand-lime);filter:none}
-.sidebar .nav-item.active::after{background:var(--brand-lime);box-shadow:none}
+.sidebar .nav-item.active{background:#35471626!important;color:#202b0f!important;box-shadow:inset 0 0 0 1px #35471635!important}
+.sidebar .nav-item.active .nav-icon{color:#354716;filter:none}
+.sidebar .nav-item.active::after{background:#354716;box-shadow:none}
 .sidebar .nav-item:hover:not(:disabled),.sidebar .sidebar-action:hover:not(:disabled){background:#ffffff18;color:var(--text)}
 .sidebar .sidebar-nav-bottom{border-color:#35471640}
-.sidebar :focus-visible{outline-color:#fff}
+.sidebar :focus-visible{outline-color:#354716}
 .sidebar .logo-mark,.silver-edge{background:#e5edbf!important;color:#354716!important}
 .silver-edge:hover{background:#f0f4d4!important}
 .sidebar .pf-sync-card{background:#354716;border-color:#354716}
@@ -1743,7 +1743,7 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .sidebar .pf-sync-label{color:#e5edbf}
 </style>
 <style>
-#v2-overview .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:#fff}
+#v2-overview .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
 #v2-overview :is(.smart-period,.ti-eye){border-color:#bcca72}
 #v2-overview :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
 </style>
@@ -3098,7 +3098,7 @@ ${tcData.length?'':debugBox}
     tcOpts.scales={...tcOpts.scales,y:{...tcOpts.scales.y,ticks:{...tcOpts.scales.y.ticks,callback:v=>{const a=Math.abs(v);if(a>=1e6)return`$${(a/1e6).toFixed(1).replace('.',',')}M`;if(a>=1e3)return`$${Math.round(a/1e3).toLocaleString('es-CL')}K`;return`$${Math.round(a).toLocaleString('es-CL')}`;}}}};
     charts.tc=new Chart(canvas,{type:'bar',plugins:[TC_BAR_LABELS],
       data:{labels:proyMeses.map(([mes])=>{const[m,y]=mes.split('-');return[m.slice(0,3).toUpperCase(),y];}),
-        datasets:[{label:'Cuotas',data:proyMeses.map(([,v])=>v),backgroundColor:proyMeses.map(()=>oceanAccent()),hoverBackgroundColor:oceanAccent(),borderWidth:0,borderRadius:7,borderSkipped:false,...BAR_THICK}]},
+        datasets:[{label:'Cuotas',data:proyMeses.map(([,v])=>v),backgroundColor:silverColor('--brand-lime'),hoverBackgroundColor:silverColor('--btn-primary-h'),borderWidth:0,borderRadius:7,borderSkipped:false,...BAR_THICK}]},
       options:tcOpts});
   });
 }
@@ -3560,7 +3560,7 @@ function renderCreditos(){
     }
     document.getElementById('credit-chart-size').style.minWidth=Math.max(0,periods.length*84)+'px';
     const tooltipFn=makeExternalTooltip(i=>fmtMesLabel(periods[i]),i=>credData.filter(r=>r.estado!=='pagado'&&r.mes===periods[i]).map(r=>({color:oceanAccent(),label:r.detalle,val:fmtM(r.valorCuota)})));
-    charts.v2credit=new Chart(cv,{type:'bar',plugins:[TC_BAR_LABELS],data:{labels:periods.map(m=>{const[mm,y]=m.split('-');return[mm.slice(0,3).toUpperCase(),y]}),datasets:[{label:'Cuotas registradas',data:periods.map(m=>periodTotals.get(m)),backgroundColor:oceanAccent(),borderWidth:0,borderRadius:7,borderSkipped:false,...BAR_THICK}]},options:{...stdBarOptions(tooltipFn),layout:{padding:{top:22}}}});
+    charts.v2credit=new Chart(cv,{type:'bar',plugins:[TC_BAR_LABELS],data:{labels:periods.map(m=>{const[mm,y]=m.split('-');return[mm.slice(0,3).toUpperCase(),y]}),datasets:[{label:'Cuotas registradas',data:periods.map(m=>periodTotals.get(m)),backgroundColor:silverColor('--brand-lime'),borderWidth:0,borderRadius:7,borderSkipped:false,...BAR_THICK}]},options:{...stdBarOptions(tooltipFn),layout:{padding:{top:22}}}});
   }
 }
 
@@ -3807,7 +3807,7 @@ ${finished.length?`<details class="loan-card loan-history"><summary><div class="
     const ttProy=makeExternalTooltip(i=>fmtMesLabel(proy[i][0])+(isOverdueM(proy[i][0])?' · Vencida':''),i=>{const rs=pendientesData.filter(r=>ESTADO_PENDIENTE.has(r.estado)&&filteredKeys.has(pendItemKey(r))&&r.mes===proy[i][0]);if(!rs.length)return [];const by=new Map();rs.forEach(r=>{const k=r.responsable||'Sin responsable';const g=by.get(k)||{n:0,t:0,items:[]};g.n++;g.t+=r.monto;g.items.push(r);by.set(k,g)});return [...by].flatMap(([k,g])=>[{color:oceanAccent(),label:k,val:fmtM(g.t)},...g.items.map(r=>({child:true,label:r.detalle,val:fmtM(r.monto)}))]).concat([{summary:true,color:'var(--muted)',label:'Total',val:fmtM(rs.reduce((a,r)=>a+r.monto,0))}]);});
     charts.pendProy=new Chart(canvas,{type:'bar',plugins:[TC_BAR_LABELS],
       data:{labels:proy.map(([mes])=>{const[m,y]=mes.split('-');return[m.slice(0,3).toUpperCase(),y];}),
-        datasets:[{data:proy.map(([,v])=>v),backgroundColor:proy.map(([m])=>isOverdueM(m)?(getComputedStyle(document.documentElement).getPropertyValue('--btn-danger').trim()||'#d63b55'):oceanAccent()),...BAR_THICK,borderWidth:0,borderRadius:7,borderSkipped:false}]},
+        datasets:[{data:proy.map(([,v])=>v),backgroundColor:proy.map(([m])=>isOverdueM(m)?(getComputedStyle(document.documentElement).getPropertyValue('--btn-danger').trim()||'#d63b55'):silverColor('--brand-lime')),...BAR_THICK,borderWidth:0,borderRadius:7,borderSkipped:false}]},
       options:{...stdBarOptions(ttProy),layout:{padding:{top:22}}}});
   });
 }
@@ -4261,7 +4261,7 @@ function renderOverview(){
    <div class="x-stat sav"><span class="x-ico">${ico('<path d="M19 12a7 7 0 0 0-7-7H8.5A4.5 4.5 0 0 0 4 9.5v1A4 4 0 0 0 6 14v5h3v-2h5v2h3v-4.2A7 7 0 0 0 19 12z"/><path d="M15.5 10.5h.01M2 10v2"/>')}</span><div><span class="x-name">Ahorro del Mes</span><strong>${amount(saved)}</strong><small class="salary-note">${salary?share(saved)+' del sueldo':'Sin sueldo registrado'}</small></div></div>
  </section>
  <section class="home-evolution">
-   <div class="x-card"><div class="x-head"><h2>Evolución Mensual</h2><div class="x-legend"><span><i style="background:var(--brand-olive)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
+   <div class="x-card"><div class="x-head"><h2>Evolución Mensual</h2><div class="x-legend"><span><i style="background:var(--brand-lime)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
  </section>
  <section class="home-four">
    ${renderIpcCard(amount)}${renderLatamCard()}
@@ -4269,7 +4269,7 @@ function renderOverview(){
  </div>`;
  const canvas=document.getElementById('ti-chart');
  if(!chartReady(canvas,periods.length>0))return;
- const cIng=silverColor('--brand-olive'),cGas=silverColor('--red');
+ const cIng=silverColor('--brand-lime'),cGas=silverColor('--red');
  const ing=periods.map(m=>sumsFor(m).ing),gas=periods.map(m=>sumsFor(m).gasto);
  const mk=(label,data,color)=>{const c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,color+'38');g.addColorStop(1,color+'00');return{...lineDataset(label,data,color),fill:true,backgroundColor:g}};
  const tt=makeExternalTooltip(j=>fmtMesLabel(periods[j]),j=>[{label:'Ingresos',color:cIng,val:amount(ing[j])},{label:'Gastos',color:cGas,val:amount(gas[j])},{label:'Balance',summary:true,val:(ing[j]>gas[j]?'+':'')+amount(ing[j]-gas[j])}]);
