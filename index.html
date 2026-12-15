@@ -1817,6 +1817,11 @@ html .chart-tooltip[data-side=below]::after{border-top-color:transparent!importa
 #v2-overview .home-delta.bad{color:var(--red)}
 #v2-overview .home-delta-period{color:var(--muted);font-weight:500}
 </style>
+<style>
+#v2-overview .home-saving-head{display:flex;align-items:center;gap:6px}
+#v2-overview .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
+#v2-overview .home-saving-head .x-name{margin:0}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -4337,10 +4342,10 @@ function renderOverview(){
    <div class="x-stat pos"><span class="x-ico">${ico('<path d="M4 7h16v13H4zM8 11h8m-4-8v8m-3-3 3 3 3-3"/>')}</span><div><span class="x-name">Ingresos</span><strong>${amount(s.ing)}</strong>${compare(s.ing-(prior?.ing??0),true)}</div></div>
    <div class="x-stat neg"><span class="x-ico">${ico('<path d="M3 4h2l2 11h11l2-7H6m3 11h.01m8 0h.01"/>')}</span><div><span class="x-name">Gastos</span><strong>${amount(s.gasto)}</strong>${compare(s.gasto-(prior?.gasto??0),false)}</div></div>
    ${renderBudgetStat(daily,budget,amount)}
-   <div class="x-stat sav"><span class="x-ico">${ico('<path d="M19 12a7 7 0 0 0-7-7H8.5A4.5 4.5 0 0 0 4 9.5v1A4 4 0 0 0 6 14v5h3v-2h5v2h3v-4.2A7 7 0 0 0 19 12z"/><path d="M15.5 10.5h.01M2 10v2"/>')}</span><div><span class="x-name">Ahorro del Mes</span><strong>${amount(saved)}</strong>${compare(saved-previousSavings,true)}<small class="salary-note">${salary?share(saved)+' del sueldo':'Sin sueldo registrado'}</small></div></div>
+   <div class="x-stat sav"><span class="x-ico">${ico('<path d="M19 12a7 7 0 0 0-7-7H8.5A4.5 4.5 0 0 0 4 9.5v1A4 4 0 0 0 6 14v5h3v-2h5v2h3v-4.2A7 7 0 0 0 19 12z"/><path d="M15.5 10.5h.01M2 10v2"/>')}</span><div><div class="home-saving-head"><span class="x-name">Ahorro del Mes</span>${salary?'<span class="chip home-saving-share" aria-label="Porcentaje del sueldo">'+share(saved)+'</span>':''}</div><strong>${amount(saved)}</strong>${compare(saved-previousSavings,true)}</div></div>
  </section>
  <section class="home-evolution">
-   <div class="x-card"><div class="x-head"><h2>Evolución Mensual</h2><div class="x-legend"><span><i style="background:var(--brand-olive)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
+   <div class="x-card"><div class="x-head"><h2>Evolución Mensual</h2><div class="x-legend"><span><i style="background:var(--green)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
  </section>
  <section class="home-four">
    ${renderIpcCard(amount)}${renderLatamCard()}
@@ -4348,35 +4353,16 @@ function renderOverview(){
  </div>`;
  const canvas=document.getElementById('ti-chart');
  if(!chartReady(canvas,periods.length>0))return;
- const cIng=silverColor('--brand-olive'),cGas=silverColor('--red');
+ const cIng=silverColor('--green'),cGas=silverColor('--red');
  const ing=periods.map(m=>sumsFor(m).ing),gas=periods.map(m=>sumsFor(m).gasto);
- const mk=(label,data,color)=>({...lineDataset(label,data,color),fill:false});
+ const mk=(label,data,color)=>({label,data,backgroundColor:color,borderRadius:7,borderSkipped:false,...BAR_THICK});
  const tt=makeExternalTooltip(j=>fmtMesLabel(periods[j]),j=>[{label:'Ingresos',color:cIng,val:amount(ing[j])},{label:'Gastos',color:cGas,val:amount(gas[j])},{label:'Balance',summary:true,val:(ing[j]>gas[j]?'+':'')+amount(ing[j]-gas[j])}]);
- const opts=stdLineOptions(tt,periods.length);{const all=[...ing,...gas].filter(Number.isFinite);if(all.length){const lo=Math.min(...all),hi=Math.max(...all),span=(hi-lo)||Math.abs(hi)*.2||1,raw=lo-span*.9,step=Math.pow(10,Math.floor(Math.log10(span)));opts.scales.y.beginAtZero=false;opts.scales.y.min=lo>=0?Math.max(0,Math.floor(raw/step)*step):Math.floor(raw/step)*step}}
- opts.scales.x.offset=true;opts.scales.x.ticks.padding=25;opts.scales.y.grace="12%";
- opts.layout={padding:{top:28}};
+ const opts=stdBarOptions(tt);
+ opts.scales.y.beginAtZero=true;
+ opts.scales.y.grace='12%';
+ opts.layout={padding:{top:22,bottom:8}};
  opts.devicePixelRatio=Math.min(window.devicePixelRatio||1,Math.max(1,12000/(periods.length*112+70)));
- const values={id:'homeValues',afterDatasetsDraw(chart){
-   const ctx=chart.ctx;
-   ctx.save();ctx.font='600 11px '+SF;ctx.textAlign='center';ctx.textBaseline='middle';
-   const bg=silverColor('--card');
-   periods.forEach((_,i)=>{
-     const points=[0,1].map(j=>chart.getDatasetMeta(j).data[i]);
-     if(points.some(p=>!p||p.skip))return;
-     const upper=points[0].y<=points[1].y?0:1;
-     points.forEach((p,j)=>{
-       const y=j===upper?p.y-15:p.y+15;
-       const v=chart.data.datasets[j].data[i],text=(v<0?'−':'')+fmtM(Math.abs(v),true);
-       const w=Math.min(92,ctx.measureText(text).width);
-       ctx.fillStyle=bg;ctx.fillRect(p.x-w/2-9,y-8,w+18,16);
-       ctx.fillStyle=chart.data.datasets[j].borderColor;
-       ctx.beginPath();ctx.arc(p.x-w/2-4,y,3,0,Math.PI*2);ctx.fill();
-       ctx.fillStyle=silverColor('--text');ctx.fillText(text,p.x+3,y,92);
-     });
-   });
-   ctx.restore();
- }};
- charts.overview=new Chart(canvas,{type:'line',plugins:[values],data:{labels:periods.map(fmtMesCorto),datasets:[mk('Ingresos',ing,cIng),mk('Gastos',gas,cGas)]},options:opts});
+ charts.overview=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],data:{labels:periods.map(fmtMesCorto),datasets:[mk('Ingresos',ing,cIng),mk('Gastos',gas,cGas)]},options:opts});
  const scroll=canvas.closest('.month-scroll');
  scroll.scrollLeft=scroll.scrollWidth;
 }
