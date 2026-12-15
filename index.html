@@ -1477,19 +1477,19 @@ html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
 .monthly-legend-row{display:flex;align-items:center;justify-content:center;gap:8px 20px;flex-wrap:wrap}.monthly-legend-row .monthly-avg-note{margin-top:0}.monthly-legend-row .chart-legend{justify-content:center}
 </style>
 <style>
-#v2-overview .salary-note{color:var(--muted);font-size:13px}
+:is(#v2-overview,#pf-monthly-report) .salary-note{color:var(--muted);font-size:13px}
 .daily-focus{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px;margin:0 0 16px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:14px;font-size:14px;font-weight:600}
 .daily-focus strong{display:block;font-size:clamp(25px,2.2vw,32px);letter-spacing:-.035em;color:var(--accent)}
 .daily-focus>div+div{font-size:13px;font-weight:500;line-height:1.5;color:var(--muted);text-align:right}
-#v2-overview .ut-card{gap:11px;padding:17px 20px;min-height:0}
-#v2-overview .ut-heading small,#v2-overview .ut-compare .ut-track{display:none}
-#v2-overview .ut-big{font-size:24px}
-#v2-overview .ut-compare,#v2-overview .ut-mile-grid{gap:7px 14px}
-#v2-overview .ut-metric{padding:0;background:none;border:0;box-shadow:none}
-#v2-overview .ut-footer{padding-top:9px}
-#v2-overview .ut-cmp-head strong,#v2-overview .ut-footer strong{font-size:15px}
-#v2-overview .ut-mile-track{height:6px}
-#v2-overview .home-utility-summary{gap:3px}
+:is(#v2-overview,#pf-monthly-report) .ut-card{gap:11px;padding:17px 20px;min-height:0}
+:is(#v2-overview,#pf-monthly-report) .ut-heading small,:is(#v2-overview,#pf-monthly-report) .ut-compare .ut-track{display:none}
+:is(#v2-overview,#pf-monthly-report) .ut-big{font-size:24px}
+:is(#v2-overview,#pf-monthly-report) .ut-compare,:is(#v2-overview,#pf-monthly-report) .ut-mile-grid{gap:7px 14px}
+:is(#v2-overview,#pf-monthly-report) .ut-metric{padding:0;background:none;border:0;box-shadow:none}
+:is(#v2-overview,#pf-monthly-report) .ut-footer{padding-top:9px}
+:is(#v2-overview,#pf-monthly-report) .ut-cmp-head strong,:is(#v2-overview,#pf-monthly-report) .ut-footer strong{font-size:15px}
+:is(#v2-overview,#pf-monthly-report) .ut-mile-track{height:6px}
+:is(#v2-overview,#pf-monthly-report) .home-utility-summary{gap:3px}
 </style><style>
 .tc-purchase-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
 .tc-purchase-dialog form input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--accent);margin:0;cursor:pointer}
@@ -1539,7 +1539,7 @@ html[data-theme="light"] .ct-result{border-color:#d5d9e3}
 html[data-theme="light"] .ct-result .ct-val{color:#08794a}
 html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 </style><style>
-#v2-overview{grid-template-columns:minmax(0,1fr);container-type:inline-size}
+:is(#v2-overview,#pf-monthly-report){grid-template-columns:minmax(0,1fr);container-type:inline-size}
 .month-scroll{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
 /* Inicio: ajustes v4 */
 .x-cats-bars{display:grid;gap:12px;border:0;padding:0}
@@ -1549,28 +1549,28 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 .xc-bar{grid-column:1/-1;height:12px;border-radius:99px;background:var(--surface-nested);overflow:hidden}
 .x-cats-bars .xc-bar i{display:block;width:auto;height:100%;flex:none;border-radius:99px}
 .graphite-info{box-sizing:border-box;flex:none;width:17px;height:17px;min-width:17px;min-height:17px;max-width:17px;max-height:17px;aspect-ratio:1;line-height:1;border-radius:50%}
-#v2-overview .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
-#v2-overview .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
-#v2-overview .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-#v2-overview .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
-#v2-overview .daily-focus{flex:1;align-content:center;padding:18px 16px}
-#v2-overview .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
-#v2-overview .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
-#v2-overview .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
-#v2-overview .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
+:is(#v2-overview,#pf-monthly-report) .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
+:is(#v2-overview,#pf-monthly-report) .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
+:is(#v2-overview,#pf-monthly-report) .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+:is(#v2-overview,#pf-monthly-report) .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
+:is(#v2-overview,#pf-monthly-report) .daily-focus{flex:1;align-content:center;padding:18px 16px}
+:is(#v2-overview,#pf-monthly-report) .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
+:is(#v2-overview,#pf-monthly-report) .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+:is(#v2-overview,#pf-monthly-report) .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
+:is(#v2-overview,#pf-monthly-report) .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
 .home-four>.x-card:has(.daily-focus){display:flex;flex-direction:column}
-#v2-overview .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#v2-overview .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
+:is(#v2-overview,#pf-monthly-report) .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
 .ut-ipc-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:10px;flex:1;margin-top:4px}
-#v2-overview .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
-#v2-overview .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
-#v2-overview .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
-#v2-overview .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#v2-overview .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
-#v2-overview .ut-mile-grid .ut-metric strong{font-size:13px}
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
+:is(#v2-overview,#pf-monthly-report) .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:is(#v2-overview,#pf-monthly-report) .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
+:is(#v2-overview,#pf-monthly-report) .ut-mile-grid .ut-metric strong{font-size:13px}
 .ut-mile-track :is(.ut-gold-marker,.ut-silver-marker){transform:none;inset-block-start:auto;top:50%}
 .home-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.1cqw,18px)}
-#v2-overview .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
+:is(#v2-overview,#pf-monthly-report) .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
 .home-four .x-head{gap:4px;margin-bottom:12px}
 .home-four .x-donut{grid-template-columns:1fr;justify-items:center;gap:10px}
 .home-four .x-pie{width:140px;padding:17px}
@@ -1619,11 +1619,11 @@ html[data-theme=dark] .budget-stat .bs-up { color:var(--green); }
 /* Inicio: IPC y LATAM Pass al 50% y más bajas */
 .home-four { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
 @container (max-width:640px){.home-four{grid-template-columns:1fr}}
-#v2-overview .ut-ipc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; flex:0 0 auto; margin-top:0; }
-#v2-overview .ut-ipc-grid .ut-metric { padding:10px 14px; gap:3px; }
-#v2-overview .ut-ipc-grid .ut-metric strong { font-size:clamp(18px,1.8vw,24px); }
-#v2-overview .ut-ipc-pct { font-size:clamp(30px,3vw,40px) !important; }
-#v2-overview .ut-card { justify-content:space-between; }
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; flex:0 0 auto; margin-top:0; }
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric { padding:10px 14px; gap:3px; }
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric strong { font-size:clamp(18px,1.8vw,24px); }
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-pct { font-size:clamp(30px,3vw,40px) !important; }
+:is(#v2-overview,#pf-monthly-report) .ut-card { justify-content:space-between; }
 .pf-move-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
 .pf-move-dialog [data-tc-copy][hidden]{display:none!important}
 /* Mensual: Gastos por Categoría */
@@ -1743,9 +1743,9 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .sidebar .pf-sync-label{color:#e5edbf}
 </style>
 <style>
-#v2-overview .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
-#v2-overview :is(.smart-period,.ti-eye){border-color:#bcca72}
-#v2-overview :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
+:is(#v2-overview,#pf-monthly-report) .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
+:is(#v2-overview,#pf-monthly-report) :is(.smart-period,.ti-eye){border-color:#bcca72}
+:is(#v2-overview,#pf-monthly-report) :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
 </style>
 <style>
 :root{
@@ -1755,7 +1755,7 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  --glass-edge:#ffffffa6;
  --glass-shadow:inset 0 1px 1px #ffffffe6,inset 0 -1px 0 #6c7d352e,0 5px 15px #35471622;
 }
-.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,#v2-overview .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
+.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,:is(#v2-overview,#pf-monthly-report) .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
  -webkit-backdrop-filter:blur(14px) saturate(125%);
  backdrop-filter:blur(14px) saturate(125%);
 }
@@ -1773,13 +1773,13 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  background:var(--glass-light)!important;color:var(--glass-ink)!important;
  box-shadow:var(--glass-shadow)!important;
 }
-#v2-overview .app-page-header .v2-controls{
+:is(#v2-overview,#pf-monthly-report) .app-page-header .v2-controls{
  position:relative;gap:4px;padding:3px;border:1px solid var(--glass-edge);border-radius:12px;
  background:var(--glass-light);box-shadow:var(--glass-shadow);
 }
-#v2-overview .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
-#v2-overview .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
-#v2-overview .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
+:is(#v2-overview,#pf-monthly-report) .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
+:is(#v2-overview,#pf-monthly-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
+:is(#v2-overview,#pf-monthly-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
 html .chart-tooltip{
  background:var(--glass-light)!important;border-color:#b8c88388!important;
  -webkit-backdrop-filter:blur(14px) saturate(125%)!important;
@@ -1801,26 +1801,26 @@ html .chart-tooltip[data-side=below]::after{border-top-color:transparent!importa
 :is(.chip,.badge,.pill,.tc-filters-badge,.pf-xmas-chip,.tq-tag){border-radius:5px!important}
 </style>
 <style>
-#v2-overview :is(.x-stat,.x-card,.ut-card){background:var(--card);border-color:var(--border);box-shadow:none}
-#v2-overview .x-stat .x-ico,#v2-overview .ut-icon{background:transparent;color:var(--text)}
-#v2-overview .budget-stat .x-ico{background:#e8efc8;color:#354716}
-#v2-overview .x-stat strong,#v2-overview .ut-ipc-pct{color:var(--text)}
-#v2-overview .ut-ipc-grid .ut-metric{background:transparent;border:1px solid var(--border)}
-#v2-overview .budget-stat .bs-up{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#15704b;font-size:12px;font-variant-numeric:tabular-nums}
-#v2-overview .budget-stat .bs-tomorrow{color:var(--muted);font-weight:500}
+:is(#v2-overview,#pf-monthly-report) :is(.x-stat,.x-card,.ut-card){background:var(--card);border-color:var(--border);box-shadow:none}
+:is(#v2-overview,#pf-monthly-report) .x-stat .x-ico,:is(#v2-overview,#pf-monthly-report) .ut-icon{background:transparent;color:var(--text)}
+:is(#v2-overview,#pf-monthly-report) .budget-stat .x-ico{background:#e8efc8;color:#354716}
+:is(#v2-overview,#pf-monthly-report) .x-stat strong,:is(#v2-overview,#pf-monthly-report) .ut-ipc-pct{color:var(--text)}
+:is(#v2-overview,#pf-monthly-report) .ut-ipc-grid .ut-metric{background:transparent;border:1px solid var(--border)}
+:is(#v2-overview,#pf-monthly-report) .budget-stat .bs-up{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#15704b;font-size:12px;font-variant-numeric:tabular-nums}
+:is(#v2-overview,#pf-monthly-report) .budget-stat .bs-tomorrow{color:var(--muted);font-weight:500}
 </style>
 <style>
-#v2-overview .x-stat .x-ico{background:var(--surface-nested);border:1px solid var(--border);border-radius:10px}
-#v2-overview .budget-stat .x-ico{background:#e8efc8;border-color:#d5e2ad;color:#354716}
-#v2-overview .home-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin-top:2px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
-#v2-overview .home-delta.good{color:#15704b}
-#v2-overview .home-delta.bad{color:var(--red)}
-#v2-overview .home-delta-period{color:var(--muted);font-weight:500}
+:is(#v2-overview,#pf-monthly-report) .x-stat .x-ico{background:var(--surface-nested);border:1px solid var(--border);border-radius:10px}
+:is(#v2-overview,#pf-monthly-report) .budget-stat .x-ico{background:#e8efc8;border-color:#d5e2ad;color:#354716}
+:is(#v2-overview,#pf-monthly-report) .home-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin-top:2px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+:is(#v2-overview,#pf-monthly-report) .home-delta.good{color:#15704b}
+:is(#v2-overview,#pf-monthly-report) .home-delta.bad{color:var(--red)}
+:is(#v2-overview,#pf-monthly-report) .home-delta-period{color:var(--muted);font-weight:500}
 </style>
 <style>
-#v2-overview .home-saving-head{display:flex;align-items:center;gap:6px}
-#v2-overview .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
-#v2-overview .home-saving-head .x-name{margin:0}
+:is(#v2-overview,#pf-monthly-report) .home-saving-head{display:flex;align-items:center;gap:6px}
+:is(#v2-overview,#pf-monthly-report) .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
+:is(#v2-overview,#pf-monthly-report) .home-saving-head .x-name{margin:0}
 </style>
 <style>
 html[data-page=inicio] #chartTooltip{
@@ -3035,7 +3035,8 @@ function renderPage(){
  const cats=[...chartCats];for(const key of new Set(all.map(r=>r.tipo))){if(!cats.some(c=>c.key===key))cats.push({key,label:key==='tarjeta credito'?'Tarjeta de Crédito':capFirst(key||'Sin categoría'),color:getTypeColor(key,TIPO_COLOR_POOL),amt:all.filter(r=>r.tipo===key).reduce((a,r)=>a+r.monto,0)});}
  cats.sort((a,b)=>(a.key==='ingreso'?-1:b.key==='ingreso'?1:0)||(a.key==='tarjeta credito'?1:b.key==='tarjeta credito'?-1:0)||(monthlySort==='name'?a.label.localeCompare(b.label,'es'):(b.amt||0)-(a.amt||0)));
  const pendingCount=all.filter(r=>r.sinMonto).length;
-  const cardDelta=(cur,old,upGood)=>prev?'<small class="mw-delta">'+deltaHtml(cur-old,true,upGood)+' vs. '+esc(fmtMesCorto(prevMes))+'</small>':'';
+ const ico=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+ const compare=(change,higherIsBetter)=>prev?homeDelta(Math.round(change),money,higherIsBetter,'vs. '+fmtMesCorto(prevMes)):'';
  const deltaHtml=(d,hasPrev,upGood)=>hasPrev?'<span style="color:'+(!d?'var(--muted)':(d>0)===!!upGood?'var(--green)':'var(--red)')+'">'+(d>0?'+':'')+money(d)+'</span>':'—';
  const catRows=cats.map(c=>{const rows=all.filter(r=>r.tipo===c.key),prior=previous.filter(r=>r.tipo===c.key),d=c.amt-prior.reduce((a,r)=>a+r.monto,0),complete=!rows.some(r=>r.sinMonto)&&!prior.some(r=>r.sinMonto),catIcon=monthlyIdentify(c.label,true)[0],upGood=c.key==='ingreso'||c.key==='ahorro',catSum=rows.reduce((a,r)=>a+(r.sinMonto?0:Number(r.monto)||0),0);
  return '<details class="commit-item monthly-group premium-cat'+(rows.length&&rows.every(r=>r.sinMonto)?' is-unregistered':'')+'" data-category="'+esc(c.key)+'" style="--cat-accent:'+c.color+'"><summary><div class="monthly-category"><span class="premium-icon">'+monthlyIcon(catIcon)+'</span><div><strong>'+esc(c.label)+'</strong><div class="v2-muted">'+(c.key==='ingreso'?'Ingreso mensual':rows.every(r=>r.sinMonto)?'Pendiente de registrar':s.ing>0?new Intl.NumberFormat('es-CL',{maximumFractionDigits:1}).format(c.amt/s.ing*100)+'% de los Ingresos':'Sin ingresos registrados')+' · '+rows.length+' Movimientos</div></div></div><div class="monthly-cat-value"><strong>'+(rows.every(r=>r.sinMonto)?'—':money(c.amt))+'</strong><small>'+deltaHtml(d,!!prevMes,upGood)+(complete?'':'<span class="monthly-partial">'+(prevMes?'Variación Parcial · ':'')+(rows.filter(r=>r.sinMonto).length?rows.filter(r=>r.sinMonto).length+' Sin Monto':'Período Anterior Incompleto')+'</span>')+'</small></div><span class="commit-chevron">⌄</span></summary><div class="person-body premium-body">'+rows.map(r=>{const matches=prior.filter(p=>p.detalle===r.detalle),twin=matches[rows.filter(p=>p.detalle===r.detalle).indexOf(r)],delta=twin&&!r.sinMonto&&!twin.sinMonto?r.monto-twin.monto:null,share=catSum>0&&!r.sinMonto?Math.max(0,r.monto/catSum*100):0,[k,col]=monthlyIdentify(r.detalle,false);return '<div class="pf-monthly-movement"><div class="premium-movement'+(r.sinMonto?' is-unregistered':'')+'"><span class="premium-icon" style="--cat-accent:'+col+'">'+monthlyIcon(k)+'</span><span class="premium-name">'+esc(r.detalle)+'<span class="mw-share" title="'+(r.sinMonto?'Sin monto':new Intl.NumberFormat('es-CL',{maximumFractionDigits:1}).format(share)+'% de la categoría')+'"><i style="width:'+share.toFixed(1)+'%"></i></span></span><div class="premium-amount"><strong>'+(r.sinMonto?'—':money(r.monto))+'</strong><small>'+(r.sinMonto?'<span class="monthly-unregistered chip">Pendiente de Registrar</span>':delta===null?'Sin Comparación':delta===0?'Sin Variación':deltaHtml(delta,!!prevMes,upGood))+'</small></div><span class="pf-move-tools"><button class="btn-neutral pf-move-icon" aria-label="Editar movimiento" data-hint="Editar" onclick="pfMoveOpen('+rawData.indexOf(r)+')">⋯</button></span></div>'+pfAdditionHistory(r,rawData.indexOf(r))+'</div>'}).join('')+'</div></details>'}).join('');
@@ -3050,11 +3051,17 @@ function renderPage(){
  })();
  const tabs=(items,selected,kind)=>`<div class="tc-analysis-tabs">${items.map(([v,l])=>`<button aria-pressed="${v===selected}" onclick="monthlyPref('${kind}','${v}')">${l}</button>`).join('')}</div>`;
  document.getElementById('page-content').innerHTML=`
- <header class="v2-head"><div><h1>Reporte Mensual</h1></div><div class="monthly-period">${v2PeriodPicker()}<button class="pf-move-edit" onclick="pfPrepareMonth()">Preparar nuevo mes</button><button class="pf-move-primary" onclick="pfMoveOpen()" aria-label="Nuevo movimiento" data-hint="Nuevo movimiento">+ Movimiento</button></div></header>
- <section class="mw-board" aria-label="Resumen financiero"><div class="mw-metric mw-in"><div class="mw-label"><span style="color:var(--green)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17m0-8v8h8"/></svg></span>Ingresos</div><strong>${money(s.ing)}</strong>${cardDelta(s.ing,prev&&prev.ing,true)}</div><div class="mw-metric mw-out"><div class="mw-label"><span style="color:var(--red)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7m-8 0h8v8"/></svg></span>Gastos</div><strong>${money(s.gasto)}</strong>${cardDelta(s.gasto,prev&&prev.gasto,false)}</div><div class="mw-metric mw-combo"><div class="mw-combo-main"><div class="v2-muted">Resultado Mensual</div><div class="v2-value">${net>0?'+':''}${money(net)} <span class="mw-currency">CLP</span></div><div class="v2-muted">Ingresos menos Gastos</div></div><div class="mw-combo-ratio"><div class="mw-label"><span style="color:var(--warning)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M15 3a7 7 0 0 1 6 6h-6Z"/></svg></span>Gastos / Ingresos</div><strong>${pct===null?'—':fmtPct(pct)}</strong>${pct===null?'':'<div class="mw-track" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,pct))+'%;background:'+(pct>100?'#b20f3b':pct>=85?'var(--warning)':'#667a28')+'" title="Ámbar desde 85%, rojo sobre 100%"></i></div>'}</div></div><div class="mw-metric mw-tc"><div class="mw-label"><span style="color:var(--tc)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>Tarjeta de Crédito</div><strong>${money(s.tc)}</strong>${cardDelta(s.tc,prev&&prev.tc,false)}</div></section>
- <section class="v2-panel monthly-panel"><div class="x-head"><h2>Análisis Financiero</h2><div class="monthly-period">${tabs([['general','General'],['result','Resultado'],['expenses','Gastos']],monthlyMode,'mode')}${UI.periodToggle(evoRange,[{val:6,label:'6 Meses',fn:'setEvoRange(6,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo')}</div></div><div class="ti-chart-scroll"><div id="monthly-chart-size" style="height:265px"><canvas id="chartEvo" role="img" aria-label="Evolución mensual de ingresos y gastos"></canvas></div></div><div id="monthly-legend"></div></section>
+ <div id="pf-monthly-report" class="ti-home"><header class="app-page-header"><div><h1>Reporte Mensual</h1></div><div class="monthly-period"><div class="v2-controls">${v2PeriodPicker()}</div><button class="pf-move-edit" onclick="pfPrepareMonth()">Preparar nuevo mes</button><button class="pf-move-primary" onclick="pfMoveOpen()" aria-label="Nuevo movimiento" data-hint="Nuevo movimiento">+ Movimiento</button></div></header>
+ <section class="x-kpis" aria-label="Resumen financiero">
+   <div class="x-stat pos"><span class="x-ico">${ico('<path d="M4 7h16v13H4zM8 11h8m-4-8v8m-3-3 3 3 3-3"/>')}</span><div><span class="x-name">Ingresos</span><strong>${money(s.ing)}</strong>${compare(s.ing-(prev?.ing??0),true)}</div></div>
+   <div class="x-stat neg"><span class="x-ico">${ico('<path d="M3 4h2l2 11h11l2-7H6m3 11h.01m8 0h.01"/>')}</span><div><span class="x-name">Gastos</span><strong>${money(s.gasto)}</strong>${compare(s.gasto-(prev?.gasto??0),false)}</div></div>
+   <div class="x-stat bal"><span class="x-ico">${ico('<path d="M4 13h16M12 5v16M7 7h10"/>')}</span><div><div class="home-saving-head"><span class="x-name">Resultado Mensual</span>${pct===null?'':'<span class="chip home-saving-share" title="Gastos sobre ingresos">'+fmtPct(pct)+'</span>'}</div><strong>${money(net)}</strong>${compare(net-(prev?prev.ing-prev.gasto:0),true)}</div></div>
+   <div class="x-stat sav"><span class="x-ico">${ico('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>')}</span><div><span class="x-name">Tarjeta de Crédito</span><strong>${money(s.tc)}</strong>${compare(s.tc-(prev?.tc??0),false)}</div></div>
+ </section>
+ <section class="x-card monthly-panel"><div class="x-head"><h2>Análisis Financiero</h2><div class="monthly-period">${tabs([['general','General'],['result','Resultado'],['expenses','Gastos']],monthlyMode,'mode')}${UI.periodToggle(evoRange,[{val:6,label:'6 Meses',fn:'setEvoRange(6,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo')}</div></div><div class="month-scroll"><div id="monthly-chart-size" class="x-chart"><canvas id="chartEvo" role="img" aria-label="Evolución mensual de ingresos y gastos"></canvas></div></div><div id="monthly-legend"></div></section>
  ${catPanel}
  <section class="v2-panel monthly-panel"><div class="x-head"><h2>Distribución de Gastos</h2>${tabs([['amount','Por Monto'],['name','Por Nombre']],monthlySort,'sort')}</div><div class="pf-month-progress"><span>${all.length-pendingCount} de ${all.length} movimientos registrados</span></div><div class="monthly-distribution"><div class="monthly-cats"><div class="v2-muted">Monto y Variación vs. Período Anterior${pendingCount?' · '+pendingCount+' Sin Monto':''}</div>${catRows||'Sin categorías registradas'}</div></div></section>
+ </div>
  `;
  renderEvoChart();
 }
@@ -3068,12 +3075,10 @@ function renderEvoChart(){
  const chartSize=document.getElementById('monthly-chart-size');if(chartSize)chartSize.style.minWidth=Math.max(320,slice.length*(monthlyMode==='general'?150:monthlyMode==='expenses'?120:80))+'px';
  const canvas=document.getElementById('chartEvo');
  if(!chartReady(canvas,slice.length>0))return;
- const fade=c=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=c;const v=x.fillStyle;if(v[0]==='#'&&v.length===7)return 'rgba('+parseInt(v.slice(1,3),16)+','+parseInt(v.slice(3,5),16)+','+parseInt(v.slice(5,7),16)+',.45)';return v.replace(/rgba?\(([^)]+)\)/,(_,a)=>'rgba('+a.split(',').slice(0,3).join(',')+',.45)')};
- const last=slice.length-1,paint=(c,i)=>i===last?c:fade(c);
- const avgSpec=monthlyMode==='general'?specs[1]:specs[0],avg=slice.length>=3?avgSpec.data.reduce((a,v)=>a+v,0)/slice.length:null;
- const AVG_LINE={id:'avgLine',afterDatasetsDraw(chart){if(avg===null)return;const{ctx,chartArea,scales}=chart,y=scales.y.getPixelForValue(avg);if(y<chartArea.top||y>chartArea.bottom)return;ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=1.2;ctx.strokeStyle=silverColor('--muted');ctx.beginPath();ctx.moveTo(chartArea.left,y);ctx.lineTo(chartArea.right,y);ctx.stroke();ctx.restore()}};
- destroyChart('evo');charts.evo=new Chart(canvas,{type:'bar',plugins:[AVG_LINE,TI_LABELS],data:{labels:slice.map(m=>fmtMesCorto(m)),datasets:specs.map(d=>({label:d.label,data:d.data,backgroundColor:d.data.map((v,i)=>paint(monthlyMode==='result'?(v<0?red:green):d.color,i)),borderRadius:8,borderSkipped:false,...BAR_THICK,...(specs.length>1?{categoryPercentage:.9,barPercentage:.95}:{})}))},options:opts});
- const legend=document.getElementById('monthly-legend');if(legend)legend.innerHTML='<div class="monthly-legend-row">'+UI.chartLegend(specs.map(d=>({color:d.color,label:d.label})))+(avg===null?'':'<div class="monthly-avg-note"><i></i>Promedio de '+esc(avgSpec.label.toLowerCase())+' · '+(avg<0?'−':'')+fmtM(Math.abs(avg),true)+' · mes activo resaltado</div>')+'</div>';
+ destroyChart('evo');charts.evo=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],data:{labels:slice.map(m=>fmtMesCorto(m)),datasets:specs.map(d=>({label:d.label,data:d.data,backgroundColor:monthlyMode==='result'?d.data.map(v=>v<0?red:green):d.color,borderRadius:7,borderSkipped:false,...BAR_THICK}))},options:opts});
+ const legend=document.getElementById('monthly-legend');
+ if(legend)legend.innerHTML='<div class="x-legend">'+specs.map(d=>'<span><i style="background:'+d.color+'"></i>'+esc(d.label)+'</span>').join('')+'</div>';
+ canvas.closest('.month-scroll').scrollLeft=canvas.closest('.month-scroll').scrollWidth;
 }
 
 function setTcMes(v){tcFiltroMes=v;portalSave('tc-month',v);renderTC();}
