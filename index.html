@@ -4015,6 +4015,8 @@ function pfChristmasDraw(content,rows,year){
    const visible=rows.filter(row=>(!status.value||row.status===status.value)&&pfChristmasNormalize(row.person+' '+row.gift).includes(query));
    if(!visible.length){table.innerHTML='<p class="pf-xmas-empty">'+(rows.length?'Sin coincidencias.':'Aún no hay regalos registrados para '+year+'.')+'</p>';return;}
    if(pfChristmasView==='gifts'){
+     const order={pending:0,unknown:1,bought:2};
+     visible.sort((a,b)=>(order[a.status]??1)-(order[b.status]??1));
      table.innerHTML='<table><thead><tr><th>Persona</th><th>Regalo</th><th class="pf-xmas-num">Monto</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead><tbody>'+visible.map(row=>'<tr><td><strong>'+esc(row.person)+'</strong></td><td>'+esc(row.gift)+'</td><td class="pf-xmas-num private-amount">'+fmtM(row.amount)+'</td><td><span class="pf-xmas-chip '+esc(row.status)+'">'+esc(pfChristmasStates[row.status]||pfChristmasStates.unknown)+'</span></td><td class="pf-xmas-num"><button type="button" class="btn-neutral pf-xmas-edit" data-edit="'+esc(row.id)+'">Editar</button></td></tr>').join('')+'</tbody></table>';
      return;
    }
