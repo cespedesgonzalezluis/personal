@@ -1488,21 +1488,27 @@ html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
   #pf-card-report .tc-movement-count { grid-column:1 / -1; grid-row:2; }
   #pf-card-report .tc-movement-act:not(:empty) { grid-column:1 / -1; grid-row:3; justify-content:flex-start; }
 }
+#pf-credit-report .credit-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pf-credit-report .credit-summary .x-stat strong{white-space:normal}
+#pf-credit-report .credit-goal-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,1fr);gap:12px;align-items:center}
+#pf-credit-report .credit-goal-panel .v2-track{margin-top:6px}
+#pf-credit-report .loan-card{background:var(--card);border-color:var(--border)}
+@media(max-width:600px){#pf-credit-report .credit-goal-panel,#pf-credit-report .credit-summary{grid-template-columns:1fr}}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .salary-note{color:var(--muted);font-size:13px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .salary-note{color:var(--muted);font-size:13px}
 .daily-focus{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px;margin:0 0 16px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:14px;font-size:14px;font-weight:600}
 .daily-focus strong{display:block;font-size:clamp(25px,2.2vw,32px);letter-spacing:-.035em;color:var(--accent)}
 .daily-focus>div+div{font-size:13px;font-weight:500;line-height:1.5;color:var(--muted);text-align:right}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-card{gap:11px;padding:17px 20px;min-height:0}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-heading small,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-compare .ut-track{display:none}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-big{font-size:24px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-compare,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-grid{gap:7px 14px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-metric{padding:0;background:none;border:0;box-shadow:none}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-footer{padding-top:9px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-cmp-head strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-footer strong{font-size:15px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-track{height:6px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-utility-summary{gap:3px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-card{gap:11px;padding:17px 20px;min-height:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-heading small,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-compare .ut-track{display:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-big{font-size:24px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-compare,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-mile-grid{gap:7px 14px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-metric{padding:0;background:none;border:0;box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-footer{padding-top:9px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-cmp-head strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-footer strong{font-size:15px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-mile-track{height:6px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-utility-summary{gap:3px}
 </style><style>
 .tc-purchase-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
 .tc-purchase-dialog form input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--accent);margin:0;cursor:pointer}
@@ -1552,7 +1558,7 @@ html[data-theme="light"] .ct-result{border-color:#d5d9e3}
 html[data-theme="light"] .ct-result .ct-val{color:#08794a}
 html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 </style><style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report){grid-template-columns:minmax(0,1fr);container-type:inline-size}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report){grid-template-columns:minmax(0,1fr);container-type:inline-size}
 .month-scroll{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
 /* Inicio: ajustes v4 */
 .x-cats-bars{display:grid;gap:12px;border:0;padding:0}
@@ -1562,28 +1568,28 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 .xc-bar{grid-column:1/-1;height:12px;border-radius:99px;background:var(--surface-nested);overflow:hidden}
 .x-cats-bars .xc-bar i{display:block;width:auto;height:100%;flex:none;border-radius:99px}
 .graphite-info{box-sizing:border-box;flex:none;width:17px;height:17px;min-width:17px;min-height:17px;max-width:17px;max-height:17px;aspect-ratio:1;line-height:1;border-radius:50%}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus{flex:1;align-content:center;padding:18px 16px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .daily-focus{flex:1;align-content:center;padding:18px 16px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
 .home-four>.x-card:has(.daily-focus){display:flex;flex-direction:column}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
 .ut-ipc-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:10px;flex:1;margin-top:4px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-mile-grid .ut-metric strong{font-size:13px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-mile-grid .ut-metric strong{font-size:13px}
 .ut-mile-track :is(.ut-gold-marker,.ut-silver-marker){transform:none;inset-block-start:auto;top:50%}
 .home-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.1cqw,18px)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
 .home-four .x-head{gap:4px;margin-bottom:12px}
 .home-four .x-donut{grid-template-columns:1fr;justify-items:center;gap:10px}
 .home-four .x-pie{width:140px;padding:17px}
@@ -1632,11 +1638,11 @@ html[data-theme=dark] .budget-stat .bs-up { color:var(--green); }
 /* Inicio: IPC y LATAM Pass al 50% y más bajas */
 .home-four { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
 @container (max-width:640px){.home-four{grid-template-columns:1fr}}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; flex:0 0 auto; margin-top:0; }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric { padding:10px 14px; gap:3px; }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric strong { font-size:clamp(18px,1.8vw,24px); }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-pct { font-size:clamp(30px,3vw,40px) !important; }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-card { justify-content:space-between; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; flex:0 0 auto; margin-top:0; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-grid .ut-metric { padding:10px 14px; gap:3px; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-grid .ut-metric strong { font-size:clamp(18px,1.8vw,24px); }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-pct { font-size:clamp(30px,3vw,40px) !important; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-card { justify-content:space-between; }
 .pf-move-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
 .pf-move-dialog [data-tc-copy][hidden]{display:none!important}
 /* Mensual: Gastos por Categoría */
@@ -1756,9 +1762,9 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .sidebar .pf-sync-label{color:#e5edbf}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) :is(.smart-period,.ti-eye){border-color:#bcca72}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) :is(.smart-period,.ti-eye){border-color:#bcca72}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
 </style>
 <style>
 :root{
@@ -1768,7 +1774,7 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  --glass-edge:#ffffffa6;
  --glass-shadow:inset 0 1px 1px #ffffffe6,inset 0 -1px 0 #6c7d352e,0 5px 15px #35471622;
 }
-.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
+.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
  -webkit-backdrop-filter:blur(14px) saturate(125%);
  backdrop-filter:blur(14px) saturate(125%);
 }
@@ -1786,13 +1792,13 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  background:var(--glass-light)!important;color:var(--glass-ink)!important;
  box-shadow:var(--glass-shadow)!important;
 }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .app-page-header .v2-controls{
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .app-page-header .v2-controls{
  position:relative;gap:4px;padding:3px;border:1px solid var(--glass-edge);border-radius:12px;
  background:var(--glass-light);box-shadow:var(--glass-shadow);
 }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
 html .chart-tooltip{
  background:var(--glass-light)!important;border-color:#b8c88388!important;
  -webkit-backdrop-filter:blur(14px) saturate(125%)!important;
@@ -1814,26 +1820,26 @@ html .chart-tooltip[data-side=below]::after{border-top-color:transparent!importa
 :is(.chip,.badge,.pill,.tc-filters-badge,.pf-xmas-chip,.tq-tag){border-radius:5px!important}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) :is(.x-stat,.x-card,.ut-card){background:var(--card);border-color:var(--border);box-shadow:none}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .x-stat .x-ico,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-icon{background:transparent;color:var(--text)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .budget-stat .x-ico{background:#e8efc8;color:#354716}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .x-stat strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-pct{color:var(--text)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .ut-ipc-grid .ut-metric{background:transparent;border:1px solid var(--border)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .budget-stat .bs-up{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#15704b;font-size:12px;font-variant-numeric:tabular-nums}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .budget-stat .bs-tomorrow{color:var(--muted);font-weight:500}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) :is(.x-stat,.x-card,.ut-card){background:var(--card);border-color:var(--border);box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .x-stat .x-ico,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-icon{background:transparent;color:var(--text)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .budget-stat .x-ico{background:#e8efc8;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .x-stat strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-pct{color:var(--text)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .ut-ipc-grid .ut-metric{background:transparent;border:1px solid var(--border)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .budget-stat .bs-up{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#15704b;font-size:12px;font-variant-numeric:tabular-nums}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .budget-stat .bs-tomorrow{color:var(--muted);font-weight:500}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .x-stat .x-ico{background:var(--surface-nested);border:1px solid var(--border);border-radius:10px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .budget-stat .x-ico{background:#e8efc8;border-color:#d5e2ad;color:#354716}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin-top:2px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-delta.good{color:#15704b}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-delta.bad{color:var(--red)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-delta-period{color:var(--muted);font-weight:500}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .x-stat .x-ico{background:var(--surface-nested);border:1px solid var(--border);border-radius:10px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .budget-stat .x-ico{background:#e8efc8;border-color:#d5e2ad;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin-top:2px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-delta.good{color:#15704b}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-delta.bad{color:var(--red)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-delta-period{color:var(--muted);font-weight:500}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-saving-head{display:flex;align-items:center;gap:6px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report) .home-saving-head .x-name{margin:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-saving-head{display:flex;align-items:center;gap:6px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report) .home-saving-head .x-name{margin:0}
 </style>
 <style>
 html[data-page=inicio] #chartTooltip{
@@ -3637,14 +3643,14 @@ function renderCreditos(){
   const emptyHTML=t=>`<div class="tc-empty-list"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg><strong>${t}</strong></div>`;
   const periods=creditProjectionPeriods(credData,creditProjectionRange,tcCurrentMonth());
   // Meta ahorro ITAU Consumo
-  const itauConsumo=activos.find(c=>c.detalle.toLowerCase().includes('itau')&&c.detalle.toLowerCase().includes('consumo'));
+  const itauConsumo=activos.find(c=>/ita[uú]/i.test(c.detalle)&&c.detalle.toLowerCase().includes('consumo'));
   const pendienteItau=itauConsumo?itauConsumo.pendMonto:0;
   const metaAhorro=Math.round(pendienteItau*0.1);
   const ahorroActualRaw=otrosData['_get']?otrosData['_get']('credito','ahorro'):null;
   const ahorroActual=ahorroActualRaw!=null?parseMonto(ahorroActualRaw):0;
   const pctAhorro=metaAhorro>0?Math.min(Math.round(ahorroActual/metaAhorro*100),100):0;
 
-  const goalTile=itauConsumo?`<div class="mw-metric cr-goal" title="${esc(itauConsumo.detalle)}"><div class="mw-label">Meta de Ahorro · ${esc(itauConsumo.detalle)}</div><strong>${pctAhorro}%</strong><div class="v2-track"><i style="width:${Math.max(0,pctAhorro)}%"></i></div><small class="v2-muted">${fmtM(ahorroActual)} de ${fmtM(metaAhorro)}</small></div>`:'';
+  const goalTile=itauConsumo?`<section class="x-card credit-goal-panel" aria-label="Ahorro para prepago"><div><h2>Ahorro para prepago</h2><div class="v2-muted">${esc(itauConsumo.detalle)}</div></div><div><strong>${fmtM(ahorroActual)}</strong><span class="v2-muted"> de ${fmtM(metaAhorro)} · ${pctAhorro}%</span><div class="v2-track" role="progressbar" aria-label="Avance de ahorro" aria-valuenow="${Math.max(0,pctAhorro)}"><i style="width:${Math.max(0,pctAhorro)}%"></i></div></div></section>`:'';
   const milestones=[...activos].filter(c=>c.mesFin).sort((a,b)=>monthKey(a.mesFin)-monthKey(b.mesFin));
   const pend0=c=>credData.filter(r=>r.detalle===c.detalle&&r.estado!=='pagado');
   function adjustForm(c,next){
@@ -3672,16 +3678,22 @@ function renderCreditos(){
   }
   function cardHTML(c){
     const active=c.pendientes>0,pct=Math.max(0,Math.min(100,Math.round(c.pagadas/c.cuotas*100))),total=c.totalMonto,pending=c.pendMonto;
-    return `<details class="loan-card"${creditOpen.has(c.detalle)?' open':''} ontoggle="this.open?creditOpen.add(this.dataset.d):creditOpen.delete(this.dataset.d)" data-d="${esc(c.detalle)}"><summary><div class="loan-heading"><span class="loan-icon" aria-hidden="true">▤</span><div><strong>${esc(c.detalle)}</strong><div>${active?(c.pendientes===1?'<span class="chip info">Última cuota</span>':'<span class="chip">Activo</span>'):'<span class="chip pos">Finalizado</span>'}${active&&creditVariable(c.detalle)?' <span class="chip chip-var" data-hint="Cuota variable: se ajusta a mano">Variable</span>':''}</div></div><span class="commit-chevron">⌄</span></div><div class="loan-main"><div class="loan-ring" role="img" aria-label="${pct}% completado"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" opacity=".12" stroke-width="10"/><circle cx="60" cy="60" r="49" fill="none" stroke="${active?'var(--btn-primary)':'var(--green)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${307.88*pct/100} 307.88" transform="rotate(-90 60 60)"/></svg><div><strong>${pct}%</strong><small>Completado</small></div></div><div><div class="v2-muted">${active?'Cuotas Pendientes Estimadas':'Total Estimado Pagado'}</div><div class="loan-value">${fmtM(active?pending:total)}</div><div class="v2-muted">${c.pendientes} Cuotas Restantes</div><div class="loan-monthly"><div class="v2-muted">Valor Cuota</div><strong>${fmtM(c.valorCuota)}</strong></div></div></div><div class="loan-footer"><span>${active?'Finalización':'Terminó'}</span><strong>${esc(fmtMesLabel(active?c.mesFin:c.mesFinPagado))}</strong></div></summary><div class="loan-details">${[['Pagadas','Cuotas Pagadas',c.pagadas+' de '+c.cuotas],['Restantes','Cuotas Restantes',c.pendientes],['Pagado','Total Estimado Pagado',fmtM(total-pending)],['Total','Total Estimado de Cuotas',fmtM(total)],['Registrado','Fecha Registrada',fmtFecha(c.fecha)]].map(([l,t,v])=>`<div title="${t}"><div class="v2-muted">${l}</div><strong>${esc(v)}</strong></div>`).join('')}</div>${installmentsHTML(c)}</details>`;
+    return `<details class="loan-card"${creditOpen.has(c.detalle)?' open':''} ontoggle="this.open?creditOpen.add(this.dataset.d):creditOpen.delete(this.dataset.d)" data-d="${esc(c.detalle)}"><summary><div class="loan-heading"><div><strong>${esc(c.detalle)}</strong><div>${active?(c.pendientes===1?'<span class="chip info">Última cuota</span>':'<span class="chip">Activo</span>'):'<span class="chip pos">Finalizado</span>'}${active&&creditVariable(c.detalle)?' <span class="chip chip-var" data-hint="Cuota variable: se ajusta a mano">Variable</span>':''}</div></div><span class="commit-chevron">⌄</span></div><div class="loan-main"><div class="loan-ring" role="img" aria-label="${pct}% completado"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" opacity=".12" stroke-width="10"/><circle cx="60" cy="60" r="49" fill="none" stroke="${active?'var(--btn-primary)':'var(--green)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${307.88*pct/100} 307.88" transform="rotate(-90 60 60)"/></svg><div><strong>${pct}%</strong><small>Completado</small></div></div><div><div class="v2-muted">${active?'Cuotas Pendientes Estimadas':'Total Estimado Pagado'}</div><div class="loan-value">${fmtM(active?pending:total)}</div><div class="v2-muted">${c.pendientes} Cuotas Restantes</div><div class="loan-monthly"><div class="v2-muted">Valor Cuota</div><strong>${fmtM(c.valorCuota)}</strong></div></div></div><div class="loan-footer"><span>${active?'Finalización':'Terminó'}</span><strong>${esc(fmtMesLabel(active?c.mesFin:c.mesFinPagado))}</strong></div></summary><div class="loan-details">${[['Pagadas','Cuotas Pagadas',c.pagadas+' de '+c.cuotas],['Restantes','Cuotas Restantes',c.pendientes],['Pagado','Total Estimado Pagado',fmtM(total-pending)],['Total','Total Estimado de Cuotas',fmtM(total)],['Registrado','Fecha Registrada',fmtFecha(c.fecha)]].map(([l,t,v])=>`<div title="${t}"><div class="v2-muted">${l}</div><strong>${esc(v)}</strong></div>`).join('')}</div>${installmentsHTML(c)}</details>`;
   }
   document.getElementById('page-content').innerHTML=`
-<header class="v2-head"><div><h1>Mis Créditos</h1></div></header>
-<section class="account-summary" aria-label="Resumen financiero"><div class="summary-balance"><div class="v2-muted">Suma Estimada de Cuotas Pendientes</div><div class="v2-value">${fmtM(totalPendiente)} <span class="mw-currency">CLP</span></div><div class="v2-muted">No equivale al capital insoluto</div></div><div class="mw-metrics">${[['Cuota Mensual Total',fmtM(totalCuotaMes)],['Cuotas Restantes',activos.reduce((a,c)=>a+c.pendientes,0)],['Próxima Finalización',milestones.length?fmtMesLabel(milestones[0].mesFin):'—']].map(([l,v])=>`<div class="mw-metric"><div class="mw-label">${esc(l)}</div><strong>${esc(String(v))}</strong></div>`).join('')}${goalTile}</div></section>
+<div id="pf-credit-report" class="ti-home">
+<header class="app-page-header"><div><h1>Mis Créditos</h1></div></header>
+<section class="x-kpis credit-summary" aria-label="Resumen financiero">
+ ${tcOverviewStat('Cuotas pendientes estimadas',fmtM(totalPendiente),'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>')}
+ ${tcOverviewStat('Cuota mensual total',fmtM(totalCuotaMes),'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>')}
+ ${tcOverviewStat('Próxima finalización',milestones.length?esc(fmtMesLabel(milestones[0].mesFin)):'—','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',milestones.length?esc(milestones[0].detalle):'Sin créditos activos')}
+</section>
+${goalTile}
 <section class="v2-panel ledger-panel"><h2>Créditos activos</h2>
 <div class="loan-grid credit-active-grid">${activos.map(cardHTML).join('')||emptyHTML('Sin créditos activos')}</div></section>
-<div class="workspace cr-workspace"><section class="v2-panel loan-projection"><div class="card-header"><h2>Proyección de Cuotas Mensuales</h2>${UI.periodToggle(creditProjectionRange,[{val:6,label:'6 Meses',fn:'setCreditProjectionRange(6)'},{val:0,label:'Todo',fn:'setCreditProjectionRange(0)'}],'creditos')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="ti-chart-scroll"><div id="credit-chart-size" class="tc-chart-box"><canvas id="v2-credit-chart" role="img" aria-label="Proyección mensual de créditos"></canvas></div></div></div></section>
+<div class="workspace cr-workspace"><section class="x-card loan-projection"><div class="x-head"><h2>Proyección de Cuotas Mensuales</h2>${UI.periodToggle(creditProjectionRange,[{val:6,label:'6 Meses',fn:'setCreditProjectionRange(6)'},{val:0,label:'Todo',fn:'setCreditProjectionRange(0)'}],'creditos')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="month-scroll"><div id="credit-chart-size" class="x-chart"><canvas id="v2-credit-chart" role="img" aria-label="Proyección mensual de créditos"></canvas></div></div></div></section>
 
-</div><details class="loan-card loan-history"><summary><div class="loan-heading"><span class="loan-icon" style="color:var(--green)">✓</span><div><strong>Créditos Finalizados</strong><div class="v2-muted">${pagados.length} Créditos Completados</div></div><span class="commit-chevron">⌄</span></div></summary><div class="loan-grid loan-history-body">${pagados.map(cardHTML).join('')||emptyHTML('Sin créditos finalizados')}</div></details>`;
+</div><details class="loan-card loan-history"><summary><div class="loan-heading"><span class="loan-icon" style="color:var(--green)">✓</span><div><strong>Créditos Finalizados</strong><div class="v2-muted">${pagados.length} Créditos Completados</div></div><span class="commit-chevron">⌄</span></div></summary><div class="loan-grid loan-history-body">${pagados.map(cardHTML).join('')||emptyHTML('Sin créditos finalizados')}</div></details></div>`;
   destroyChart('v2credit');
   const cv=document.getElementById('v2-credit-chart');
   if(chartReady(cv,periods.length>0)){
@@ -3690,8 +3702,17 @@ function renderCreditos(){
       if(row.estado!=='pagado'&&periodTotals.has(row.mes))periodTotals.set(row.mes,periodTotals.get(row.mes)+row.valorCuota);
     }
     document.getElementById('credit-chart-size').style.minWidth=Math.max(0,periods.length*84)+'px';
-    const tooltipFn=makeExternalTooltip(i=>fmtMesLabel(periods[i]),i=>credData.filter(r=>r.estado!=='pagado'&&r.mes===periods[i]).map(r=>({color:oceanAccent(),label:r.detalle,val:fmtM(r.valorCuota)})));
-    charts.v2credit=new Chart(cv,{type:'bar',plugins:[TC_BAR_LABELS],data:{labels:periods.map(m=>{const[mm,y]=m.split('-');return[mm.slice(0,3).toUpperCase(),y]}),datasets:[{label:'Cuotas registradas',data:periods.map(m=>periodTotals.get(m)),backgroundColor:silverColor('--brand-lime'),borderWidth:0,borderRadius:7,borderSkipped:false,...BAR_THICK}]},options:{...stdBarOptions(tooltipFn),layout:{padding:{top:22}}}});
+    const emphasis=silverColor('--brand-lime'),neutral=silverColor('--chart-silver');
+    const first=periods.find(m=>periodTotals.get(m)>0);
+    const tooltipFn=makeExternalTooltip(i=>fmtMesLabel(periods[i]),i=>{
+      const month=periods[i],color=month===first?emphasis:neutral;
+      return credData.filter(r=>r.estado!=='pagado'&&r.mes===month).map(r=>({color,label:r.detalle,val:fmtM(r.valorCuota)}))
+        .concat({color,label:'Total del mes',val:fmtM(periodTotals.get(month))});
+    });
+    charts.v2credit=new Chart(cv,{type:'bar',plugins:[TI_LABELS],data:{
+      labels:periods.map(fmtMesCorto),
+      datasets:[{label:'Cuotas registradas',data:periods.map(m=>periodTotals.get(m)),backgroundColor:periods.map(m=>m===first?emphasis:neutral),borderRadius:7,borderSkipped:false,...BAR_THICK}]
+    },options:{...stdBarOptions(tooltipFn),layout:{padding:{top:22,bottom:8}}}});
   }
 }
 
