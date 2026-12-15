@@ -4033,10 +4033,15 @@ function pfChristmasDraw(content,rows,year){
 }
 function pfChristmasEdit(year,row,rows){
  const d=document.createElement('dialog');d.className='pf-move-dialog';d.setAttribute('aria-labelledby','pf-xmas-title');
- d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':'Nuevo regalo · '+year)+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" required></label><label>Monto en CLP<input name="amount" type="number" min="0" max="999999999" step="1" required></label><label>Estado<select name="status">'+pfChristmasStateOptions+'</select></label><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
+ d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':'Nuevo regalo · '+year)+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" required></label><label>Monto en CLP<input name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required></label><label>Estado<select name="status">'+pfChristmasStateOptions+'</select></label><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
  const f=d.querySelector('form'),fields=f.elements,message=d.querySelector('[role=status]'),remove=d.querySelector('[data-action=delete]');
  pfSuggest(fields.person,()=>rows.map(r=>r.person),{showOnFocus:true});
- fields.person.value=row?.person??'';fields.gift.value=row?.gift??'';fields.amount.value=row?.amount??'';fields.status.value=row?.status??'pending';
+ fields.person.value=row?.person??'';fields.gift.value=row?.gift??'';fields.amount.value=row?row.amount.toLocaleString('es-CL'):'';
+ fields.amount.oninput=()=>{
+   const digits=fields.amount.value.replace(/[^0-9]/g,'');
+   fields.amount.value=digits.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ };
+ fields.status.value=row?.status??'pending';
  remove.hidden=!row;
  let busy=false;
  function lock(value){busy=value;f.querySelectorAll('button,input,select').forEach(el=>el.disabled=value);}
@@ -4046,10 +4051,13 @@ function pfChristmasEdit(year,row,rows){
    if(busy)return;
    const person=fields.person.value.trim(),gift=fields.gift.value.trim();
    if(!deleting&&(!person||!gift)){message.textContent='Completa la persona y el regalo.';return;}
+   const amountText=fields.amount.value.replace(/\./g,'');
+   const amount=Number(amountText);
+   if(!deleting&&(!/^\d+$/.test(amountText)||amount>999999999)){message.textContent='Ingresa un monto entre $0 y $999.999.999.';return;}
    lock(true);message.textContent=deleting?'Eliminando…':'Guardando…';
    try{
      const table=pfClient.from('christmas_gifts');
-     const values={person,gift,amount:fields.amount.valueAsNumber,status:fields.status.value};
+     const values={person,gift,amount,status:fields.status.value};
      const filter=q=>q.eq('id',row.id).eq('user_id',pfUser.id).eq('year',year);
      const query=deleting?filter(table.delete()):row?filter(table.update(values)):table.insert({...values,year});
      const {error}=await query.select('id').single();
