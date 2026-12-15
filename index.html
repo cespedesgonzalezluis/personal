@@ -694,11 +694,18 @@ html[data-theme=dark][data-page=mensual] .mw-metric:nth-child(2) { background:#3
   button, .period-btn, .tc-analysis-tabs button, .ti-months button { min-height:44px; }
   .tc-analysis-tabs, .period-toggle { width:100%; }
   .tc-analysis-tabs button, .period-toggle .period-btn { flex:1; }
-  /* Barra inferior oscura, igual que la lateral */
-  .mobile-nav { background:#10383e; border-top:1px solid #ffffff1f; padding-top:6px; }
-  .mobile-nav button { color:#aab1d6; font-weight:500; min-height:50px; }
-  .mobile-nav button[aria-current=page], .mobile-nav button.has-active-page, .mobile-nav button[aria-expanded=true] { background:linear-gradient(180deg,#166c68,#104d4b); color:#fff; }
-  .sidebar { background:#10383e; border:1px solid #ffffff22; box-shadow:0 12px 40px #0006; }
+  .mobile-nav {
+    background:color-mix(in srgb,var(--card) 92%,var(--brand-lime));
+    border-top-color:var(--border);
+    padding-top:6px;
+  }
+  .mobile-nav button { color:var(--muted); font-weight:500; min-height:50px; }
+  .mobile-nav button:is([aria-current=page],.has-active-page,[aria-expanded=true]) {
+    background:color-mix(in srgb,var(--brand-lime) 24%,var(--card));
+    border-color:color-mix(in srgb,var(--brand-lime) 56%,var(--border));
+    color:var(--text);
+    font-weight:700;
+  }
   .app-page-header { gap:10px; }
   .app-page-header .v2-controls { width:100%; justify-content:space-between; }
   .smart-period { flex:1; }
