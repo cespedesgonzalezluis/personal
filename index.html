@@ -1497,19 +1497,19 @@ html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
 @media(max-width:470px){#pf-pending-report .pending-summary{grid-template-columns:1fr}}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .salary-note{color:var(--muted);font-size:13px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .salary-note{color:var(--muted);font-size:13px}
 .daily-focus{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px;margin:0 0 16px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:14px;font-size:14px;font-weight:600}
 .daily-focus strong{display:block;font-size:clamp(25px,2.2vw,32px);letter-spacing:-.035em;color:var(--accent)}
 .daily-focus>div+div{font-size:13px;font-weight:500;line-height:1.5;color:var(--muted);text-align:right}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-card{gap:11px;padding:17px 20px;min-height:0}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-heading small,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-compare .ut-track{display:none}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-big{font-size:24px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-compare,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-mile-grid{gap:7px 14px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-metric{padding:0;background:none;border:0;box-shadow:none}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-footer{padding-top:9px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-cmp-head strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-footer strong{font-size:15px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-mile-track{height:6px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-utility-summary{gap:3px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-card{gap:11px;padding:17px 20px;min-height:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-heading small,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-compare .ut-track{display:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-big{font-size:24px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-compare,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-mile-grid{gap:7px 14px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-metric{padding:0;background:none;border:0;box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-footer{padding-top:9px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-cmp-head strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-footer strong{font-size:15px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-mile-track{height:6px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-utility-summary{gap:3px}
 </style><style>
 .tc-purchase-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
 .tc-purchase-dialog form input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--accent);margin:0;cursor:pointer}
@@ -1563,7 +1563,7 @@ html[data-theme="light"] .ct-result{border-color:#d5d9e3}
 html[data-theme="light"] .ct-result .ct-val{color:#08794a}
 html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 </style><style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report){grid-template-columns:minmax(0,1fr);container-type:inline-size}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report){grid-template-columns:minmax(0,1fr);container-type:inline-size}
 .month-scroll{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
 /* Inicio: ajustes v4 */
 .x-cats-bars{display:grid;gap:12px;border:0;padding:0}
@@ -1573,28 +1573,28 @@ html[data-theme="light"] .ct-result.loss .ct-val{color:#be3447}
 .xc-bar{grid-column:1/-1;height:12px;border-radius:99px;background:var(--surface-nested);overflow:hidden}
 .x-cats-bars .xc-bar i{display:block;width:auto;height:100%;flex:none;border-radius:99px}
 .graphite-info{box-sizing:border-box;flex:none;width:17px;height:17px;min-width:17px;min-height:17px;max-width:17px;max-height:17px;aspect-ratio:1;line-height:1;border-radius:50%}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .daily-focus{flex:1;align-content:center;padding:18px 16px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .daily-focus{display:grid;gap:6px;padding:12px 14px;margin:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .daily-focus .df-label{display:flex;align-items:center;font-size:13px;font-weight:600}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .daily-focus .df-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .daily-focus .df-value strong{font-size:clamp(22px,2vw,28px)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .daily-focus{flex:1;align-content:center;padding:18px 16px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .df-tomorrow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:10px;padding:16px;border-radius:14px;background:var(--surface-nested)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .df-tomorrow small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .df-tomorrow strong{display:block;font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.03em}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .df-tomorrow .df-up{width:fit-content;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:12px;font-weight:700}
 .home-four>.x-card:has(.daily-focus){display:flex;flex-direction:column}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .daily-focus .df-meta{font-size:12px;font-weight:500;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-pct{font-size:clamp(40px,4vw,54px);color:var(--accent);line-height:1}
 .ut-ipc-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:10px;flex:1;margin-top:4px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-mile-grid .ut-metric strong{font-size:13px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-grid .ut-metric{align-content:center;gap:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--tone) 9%,var(--card))}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-grid .ut-metric small{font-size:13px;font-weight:600}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-grid .ut-metric strong{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.03em;color:var(--tone)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-mile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-mile-grid .ut-metric small{font-size:11px;line-height:1.25}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-mile-grid .ut-metric strong{font-size:13px}
 .ut-mile-track :is(.ut-gold-marker,.ut-silver-marker){transform:none;inset-block-start:auto;top:50%}
 .home-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.1cqw,18px)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-four>*{min-width:0;padding:clamp(12px,1.25cqw,20px)}
 .home-four .x-head{gap:4px;margin-bottom:12px}
 .home-four .x-donut{grid-template-columns:1fr;justify-items:center;gap:10px}
 .home-four .x-pie{width:140px;padding:17px}
@@ -1643,11 +1643,11 @@ html[data-theme=dark] .budget-stat .bs-up { color:var(--green); }
 /* Inicio: IPC y LATAM Pass al 50% y más bajas */
 .home-four { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
 @container (max-width:640px){.home-four{grid-template-columns:1fr}}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; flex:0 0 auto; margin-top:0; }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-grid .ut-metric { padding:10px 14px; gap:3px; }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-grid .ut-metric strong { font-size:clamp(18px,1.8vw,24px); }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-pct { font-size:clamp(30px,3vw,40px) !important; }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-card { justify-content:space-between; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; flex:0 0 auto; margin-top:0; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-grid .ut-metric { padding:10px 14px; gap:3px; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-grid .ut-metric strong { font-size:clamp(18px,1.8vw,24px); }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-pct { font-size:clamp(30px,3vw,40px) !important; }
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-card { justify-content:space-between; }
 .pf-move-dialog form label.tc-link-check{display:flex;align-items:center;flex-direction:row;gap:10px;cursor:pointer;color:var(--text);font-size:14px}
 .pf-move-dialog [data-tc-copy][hidden]{display:none!important}
 /* Mensual: Gastos por Categoría */
@@ -1769,9 +1769,9 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .sidebar .pf-sync-label{color:#e5edbf}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) :is(.smart-period,.ti-eye){border-color:#bcca72}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .tc-analysis-tabs button[aria-pressed=true]{background:var(--btn-primary);color:var(--btn-on)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) :is(.smart-period,.ti-eye){border-color:#bcca72}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) :is(.x-stat.pos,.x-stat.sav) .x-ico{background:#edf3d8;color:var(--brand-olive)}
 </style>
 <style>
 :root{
@@ -1781,7 +1781,7 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  --glass-edge:#ffffffa6;
  --glass-shadow:inset 0 1px 1px #ffffffe6,inset 0 -1px 0 #6c7d352e,0 5px 15px #35471622;
 }
-.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
+.sidebar .nav-item.active,.sidebar .pf-sync-card,.silver-edge,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .app-page-header .v2-controls,html .chart-tooltip,#pf-toast{
  -webkit-backdrop-filter:blur(14px) saturate(125%);
  backdrop-filter:blur(14px) saturate(125%);
 }
@@ -1799,13 +1799,13 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  background:var(--glass-light)!important;color:var(--glass-ink)!important;
  box-shadow:var(--glass-shadow)!important;
 }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .app-page-header .v2-controls{
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .app-page-header .v2-controls{
  position:relative;gap:4px;padding:3px;border:1px solid var(--glass-edge);border-radius:12px;
  background:var(--glass-light);box-shadow:var(--glass-shadow);
 }
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .app-page-header .v2-controls:has(.smart-pop:not([hidden])){z-index:12}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye){background:transparent;border-color:transparent;box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .v2-controls :is(.smart-arrow,.smart-trigger,.ti-eye):hover{background:#ffffff80;border-color:#53651d40}
 html .chart-tooltip{
  background:var(--glass-light)!important;border-color:#b8c88388!important;
  -webkit-backdrop-filter:blur(14px) saturate(125%)!important;
@@ -1827,26 +1827,26 @@ html .chart-tooltip[data-side=below]::after{border-top-color:transparent!importa
 :is(.chip,.badge,.pill,.tc-filters-badge,.pf-xmas-chip,.tq-tag){border-radius:5px!important}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) :is(.x-stat,.x-card,.ut-card){background:var(--card);border-color:var(--border);box-shadow:none}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .x-stat .x-ico,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-icon{background:transparent;color:var(--text)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .budget-stat .x-ico{background:#e8efc8;color:#354716}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .x-stat strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-pct{color:var(--text)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .ut-ipc-grid .ut-metric{background:transparent;border:1px solid var(--border)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .budget-stat .bs-up{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#15704b;font-size:12px;font-variant-numeric:tabular-nums}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .budget-stat .bs-tomorrow{color:var(--muted);font-weight:500}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) :is(.x-stat,.x-card,.ut-card){background:var(--card);border-color:var(--border);box-shadow:none}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .x-stat .x-ico,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-icon{background:transparent;color:var(--text)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .budget-stat .x-ico{background:#e8efc8;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .x-stat strong,:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-pct{color:var(--text)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .ut-ipc-grid .ut-metric{background:transparent;border:1px solid var(--border)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .budget-stat .bs-up{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:#15704b;font-size:12px;font-variant-numeric:tabular-nums}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .budget-stat .bs-tomorrow{color:var(--muted);font-weight:500}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .x-stat .x-ico{background:var(--surface-nested);border:1px solid var(--border);border-radius:10px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .budget-stat .x-ico{background:#e8efc8;border-color:#d5e2ad;color:#354716}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin-top:2px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-delta.good{color:#15704b}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-delta.bad{color:var(--red)}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-delta-period{color:var(--muted);font-weight:500}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .x-stat .x-ico{background:var(--surface-nested);border:1px solid var(--border);border-radius:10px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .budget-stat .x-ico{background:#e8efc8;border-color:#d5e2ad;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin-top:2px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-delta.good{color:#15704b}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-delta.bad{color:var(--red)}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-delta-period{color:var(--muted);font-weight:500}
 </style>
 <style>
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-saving-head{display:flex;align-items:center;gap:6px}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
-:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report) .home-saving-head .x-name{margin:0}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-saving-head{display:flex;align-items:center;gap:6px}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
+:is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .home-saving-head .x-name{margin:0}
 </style>
 <style>
 html[data-page=inicio] #chartTooltip{
@@ -3832,11 +3832,16 @@ function mamaRender(view){
   const prev=[...saldos].slice(0,-1).reverse(),shown=mamaHistAll?prev:prev.slice(0,6);
   const hist=shown.map(h=>`<details class="person-card savings-month savings-compact"><summary><div class="person-avatar" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></div><div class="person-name"><strong>${esc(fmtMesLabel(h.mes))}</strong><div class="v2-muted">${mamaRowsOf(view,h).length} Movimientos</div></div><div class="savings-metrics">${[['Ingresos',fmtM(h.ingresos),'var(--green)'],['Gastos',fmtM(h.gastos),'var(--red)'],['Resultado',mamaSigned(h.neto),mamaTone(h.neto)],['Saldo Acumulado',mamaSigned(h.saldo),'var(--accent)']].map(([l,v,c])=>`<div><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('')}</div><span class="commit-chevron">⌄</span></summary><div class="person-body">${mamaRowsHTML(view,h)}<button type="button" class="cr-more mama-add" data-m="${view==='ahorro'?'ahorro_mama':'mama'}" data-d="${mamaMonthDefault(h.mes)||''}" onclick="mamaDialog(this.dataset.m,null,this.dataset.d)">+ Agregar movimiento a ${esc(fmtMesLabel(h.mes))}</button></div></details>`).join('');
   document.getElementById('page-content').innerHTML=`
-<header class="v2-head"><div><h1>Mamá</h1></div></header>
-<section class="account-summary mama-summary" aria-label="Resumen financiero"><div class="summary-balance mama-sum"><div><div class="v2-muted">Saldo Acumulado</div><div class="v2-value">${L.saldo<0?'−':''}${fmtM(Math.abs(L.saldo))} <span class="mw-currency">CLP</span></div></div><div class="mama-sum-m">${[['Ingresos · '+fmtMesLabel(L.mes),fmtM(L.ingresos),'var(--green)'],['Gastos',fmtM(L.gastos),'var(--red)'],['Resultado',mamaSigned(L.neto),mamaTone(L.neto)]].map(([l,v,c])=>`<div><small>${esc(l)}</small><strong style="color:${c}">${v}</strong></div>`).join('')}</div></div></section>
-<section class="v2-panel"><div class="card-header"><h2>${view==='ahorro'?'Evolución del Ahorro':'Evolución del Saldo'}</h2>${UI.periodToggle(range,[{val:6,label:'6 Meses',fn:setter+'(6,this)'},{val:0,label:'Todo',fn:setter+'(0,this)'}],scope)}</div><div class="v2-muted">Toca un mes para ver sus movimientos</div><div class="ti-chart-scroll"><div id="savings-chart-size" class="tc-chart-box" style="height:300px"><canvas id="${view==='ahorro'?'mama-chart':'new-mama-chart'}" role="img" aria-label="${view==='ahorro'?'Evolución del ahorro de mamá':'Evolución de la cuenta de mamá'}"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--btn-primary)',label:'Saldo acumulado (escala derecha)'}])}</section>
+<div id="pf-mama-report" class="ti-home"><header class="v2-head app-page-header"><div><h1>Mamá</h1></div></header>
+<section class="x-kpis" aria-label="Resumen financiero">
+ ${tcOverviewStat('Saldo Acumulado',mamaSigned(L.saldo),'<path d="M4 6h14a2 2 0 0 1 2 2v10H4zM20 10h-5a2 2 0 0 0 0 4h5"/>')}
+ ${tcOverviewStat('Ingresos',fmtM(L.ingresos),'<path d="M4 7h16v13H4zM8 11h8m-4-8v8m-3-3 3 3 3-3"/>',esc(fmtMesLabel(L.mes)))}
+ ${tcOverviewStat('Gastos',fmtM(L.gastos),'<path d="M3 4h2l2 11h11l2-7H6m3 11h.01m8 0h.01"/>')}
+ ${tcOverviewStat('Resultado del Mes',mamaSigned(L.neto),'<path d="M4 13h16M12 5v16M7 7h10"/>')}
+</section>
+<section class="x-card"><div class="x-head"><h2>${view==='ahorro'?'Evolución del Ahorro':'Evolución del Saldo'}</h2>${UI.periodToggle(range,[{val:6,label:'6 Meses',fn:setter+'(6,this)'},{val:0,label:'Todo',fn:setter+'(0,this)'}],scope)}</div><div class="v2-muted">Toca un mes para ver sus movimientos</div><div class="month-scroll"><div id="savings-chart-size" class="x-chart"><canvas id="${view==='ahorro'?'mama-chart':'new-mama-chart'}" role="img" aria-label="${view==='ahorro'?'Evolución del ahorro de mamá':'Evolución de la cuenta de mamá'}"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--btn-primary)',label:'Saldo acumulado (escala derecha)'}])}</section>
 <section class="v2-panel" id="mama-detail" aria-live="polite">${mamaDetailHTML(view,sp)}</section>
-${prev.length?`<section class="v2-panel ledger-panel"><h2>Meses Anteriores</h2><div class="person-list savings-history">${hist}</div>${!mamaHistAll&&prev.length>6?`<button type="button" class="btn-support cr-toggle" onclick="mamaShowAll()">Ver los ${prev.length} meses</button>`:''}</section>`:''}`;
+${prev.length?`<section class="v2-panel ledger-panel"><h2>Meses Anteriores</h2><div class="person-list savings-history">${hist}</div>${!mamaHistAll&&prev.length>6?`<button type="button" class="btn-support cr-toggle" onclick="mamaShowAll()">Ver los ${prev.length} meses</button>`:''}</section>`:''}</div>`;
   if(view==='ahorro')renderAhorroMamaChart(saldos);else renderNewMamaChart(saldos);
 }
 function calcMamaTransSaldos(){
