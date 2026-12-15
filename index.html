@@ -1822,6 +1822,23 @@ html .chart-tooltip[data-side=below]::after{border-top-color:transparent!importa
 #v2-overview .home-saving-share{padding:1px 5px;font-size:11px;line-height:1.25;background:#e8efc8;color:#354716}
 #v2-overview .home-saving-head .x-name{margin:0}
 </style>
+<style>
+html[data-page=inicio] #chartTooltip{
+ background:radial-gradient(ellipse at 4% 0%,#ffffffed,transparent 64%),linear-gradient(145deg,#f7fbe8d9,#e6edcbc9)!important;
+ border:1px solid #fbffe8!important;
+ box-shadow:inset 0 1px 0 #ffffff,inset 0 -1px 0 #788c3959,0 0 0 1px #a5b46966,0 12px 28px #35471635!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ backdrop-filter:blur(22px) saturate(145%)!important;
+}
+html[data-page=inicio] #chartTooltip .ct-header{
+ background:linear-gradient(110deg,#ffffff65,#e2ebbb55)!important;
+ border-bottom:1px solid #899d4866;
+}
+html[data-page=inicio] #chartTooltip :is(.ct-label,.ct-val){color:#232d13!important}
+html[data-page=inicio] #chartTooltip .ct-result{background:#ffffff73;border-radius:5px}
+html[data-page=inicio] #chartTooltip::after{border-top-color:#e6edcb!important}
+html[data-page=inicio] #chartTooltip[data-side=below]::after{border-top-color:transparent!important;border-bottom-color:#f7fbe8!important}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
