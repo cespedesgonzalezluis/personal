@@ -1495,6 +1495,8 @@ html[data-page=mensual] .mw-board .mw-tc strong{font-size:clamp(18px,2vw,24px)}
 #pf-pending-report .person-share .v2-track{border-radius:5px;overflow:hidden}
 #pf-pending-report .person-card{background:var(--card);border-color:var(--border)}
 @media(max-width:470px){#pf-pending-report .pending-summary{grid-template-columns:1fr}}
+:root{--mama-balance-line:#345578}
+html[data-theme=dark]{--mama-balance-line:#8CB5E0}
 </style>
 <style>
 :is(#v2-overview,#pf-monthly-report,#pf-card-report,#pf-credit-report,#pf-pending-report,#pf-mama-report) .salary-note{color:var(--muted);font-size:13px}
@@ -3761,7 +3763,7 @@ function mamaDrawChart(key,canvasId,range,saldoPorMes,view){
   const canvas=document.getElementById(canvasId);
   if(!chartReady(canvas,slice.length>0))return;
   destroyChart(key);
-  const GREEN=silverColor('--green'),ROSE=silverColor('--red'),VIOLET=getComputedStyle(document.documentElement).getPropertyValue('--btn-primary').trim()||'#53651d',TEXT=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#142f34',CARD=getComputedStyle(document.documentElement).getPropertyValue('--card').trim()||'#fff';
+  const GREEN=silverColor('--green'),ROSE=silverColor('--red'),VIOLET=silverColor('--mama-balance-line'),TEXT=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#142f34',CARD=getComputedStyle(document.documentElement).getPropertyValue('--card').trim()||'#fff';
   const sel=mamaSel[view],narrow=window.innerWidth<600;
   document.getElementById('savings-chart-size').style.minWidth=Math.max(300,slice.length*(narrow?96:110))+'px';
   const labels=slice.map(s=>{const[m,y]=s.mes.split('-');return[m.slice(0,3).toUpperCase(),y];});
@@ -3783,13 +3785,12 @@ function mamaDrawChart(key,canvasId,range,saldoPorMes,view){
       if(y-13<chart.chartArea.top-26)y=el.y+22;
       ctx.strokeText(t,el.x,y);ctx.fillText(t,el.x,y);used.push({x:el.x,w,top:y-13,bot:y});});
     ctx.restore();}};
-  const area=ctx=>{const a=ctx.chart.chartArea;if(!a)return 'transparent';const g=ctx.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,mamaColorA(VIOLET,.2));g.addColorStop(1,mamaColorA(VIOLET,0));return g;};
   const base=stdBarOptions(tooltipFn);
   charts[key]=new Chart(canvas,{type:'bar',plugins:[VALUES],
     data:{labels,datasets:[
       {label:'Ingresos',data:slice.map(s=>s.ingresos),backgroundColor:slice.map((s,i)=>tone(GREEN,i)),...BAR_THICK,borderRadius:7,borderSkipped:false,order:2},
       {label:'Gastos',data:slice.map(s=>s.gastos),backgroundColor:slice.map((s,i)=>tone(ROSE,i)),...BAR_THICK,borderRadius:7,borderSkipped:false,order:2},
-      {label:'Saldo acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:VIOLET,borderWidth:3,pointRadius:4,pointHoverRadius:7,pointBackgroundColor:CARD,pointBorderColor:VIOLET,pointBorderWidth:2.5,fill:true,backgroundColor:area,tension:.38,order:1,yAxisID:'ySaldo'}
+      {label:'Saldo acumulado',data:slice.map(s=>s.saldo),type:'line',borderColor:VIOLET,borderWidth:3,pointRadius:4,pointHoverRadius:7,pointBackgroundColor:VIOLET,pointBorderColor:CARD,pointBorderWidth:1.5,fill:false,tension:.38,order:1,yAxisID:'ySaldo'}
     ]},
     options:{...base,layout:{padding:{top:30,bottom:6}},
       onHover:(e,els)=>{canvas.style.cursor='pointer'},
@@ -3839,7 +3840,7 @@ function mamaRender(view){
  ${tcOverviewStat('Gastos',fmtM(L.gastos),'<path d="M3 4h2l2 11h11l2-7H6m3 11h.01m8 0h.01"/>')}
  ${tcOverviewStat('Resultado del Mes',mamaSigned(L.neto),'<path d="M4 13h16M12 5v16M7 7h10"/>')}
 </section>
-<section class="x-card"><div class="x-head"><h2>${view==='ahorro'?'Evolución del Ahorro':'Evolución del Saldo'}</h2>${UI.periodToggle(range,[{val:6,label:'6 Meses',fn:setter+'(6,this)'},{val:0,label:'Todo',fn:setter+'(0,this)'}],scope)}</div><div class="v2-muted">Toca un mes para ver sus movimientos</div><div class="month-scroll"><div id="savings-chart-size" class="x-chart"><canvas id="${view==='ahorro'?'mama-chart':'new-mama-chart'}" role="img" aria-label="${view==='ahorro'?'Evolución del ahorro de mamá':'Evolución de la cuenta de mamá'}"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--btn-primary)',label:'Saldo acumulado (escala derecha)'}])}</section>
+<section class="x-card"><div class="x-head"><h2>${view==='ahorro'?'Evolución del Ahorro':'Evolución del Saldo'}</h2>${UI.periodToggle(range,[{val:6,label:'6 Meses',fn:setter+'(6,this)'},{val:0,label:'Todo',fn:setter+'(0,this)'}],scope)}</div><div class="v2-muted">Toca un mes para ver sus movimientos</div><div class="month-scroll"><div id="savings-chart-size" class="x-chart"><canvas id="${view==='ahorro'?'mama-chart':'new-mama-chart'}" role="img" aria-label="${view==='ahorro'?'Evolución del ahorro de mamá':'Evolución de la cuenta de mamá'}"></canvas></div></div>${UI.chartLegend([{color:'var(--green)',label:'Ingresos'},{color:'var(--red)',label:'Gastos'},{color:'var(--mama-balance-line)',label:'Saldo acumulado (escala derecha)'}])}</section>
 <section class="v2-panel" id="mama-detail" aria-live="polite">${mamaDetailHTML(view,sp)}</section>
 ${prev.length?`<section class="v2-panel ledger-panel"><h2>Meses Anteriores</h2><div class="person-list savings-history">${hist}</div>${!mamaHistAll&&prev.length>6?`<button type="button" class="btn-support cr-toggle" onclick="mamaShowAll()">Ver los ${prev.length} meses</button>`:''}</section>`:''}</div>`;
   if(view==='ahorro')renderAhorroMamaChart(saldos);else renderNewMamaChart(saldos);
