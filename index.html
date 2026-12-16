@@ -1863,6 +1863,7 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .sidebar .pf-load-footer .pf-sync-label{margin:0 9px 5px;font-size:11px}
 .sidebar .pf-load-footer .pf-sync-card{margin:0;display:flex;gap:7px;padding:8px 10px;min-height:36px;font-size:12px}
 html.silver-collapsed .sidebar .pf-load-footer{display:none}
+.sidebar #sidebar-ts [data-sync-date]{white-space:normal;line-height:1.15}
 .sidebar #sidebar-ts [data-sync-hour]{margin-left:auto;border:0;padding:0;font-weight:600}
 .sidebar .pf-sync-icon,.sidebar .pf-sync-label,.sidebar #sidebar-ts,.sidebar #sidebar-ts [data-sync-hour]{color:var(--glass-ink)}
 .sidebar .pf-sync-icon{background:none;width:17px;height:17px}
@@ -1992,7 +1993,7 @@ html[data-page=inicio] #chartTooltip[data-side=below]::after{border-top-color:tr
     </nav>
     <select id="month-select" style="display:none" onchange="onMonthChange()"></select>
     <div class="sidebar-footer pf-load-footer">
-      <span class="pf-sync-label">Última carga</span>
+      <span class="pf-sync-label">Última actualización</span>
       <time id="sidebar-ts" class="pf-sync-card">
         <span class="pf-sync-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 6l-3-3m0 6v-6h6"/></svg></span>
         <span data-sync-date>—</span><span data-sync-hour hidden></span>
@@ -2788,19 +2789,26 @@ async function pfCreditCardHistory(){
  if(!Array.isArray(data?.movements))throw Error('No se encontró el historial de Tarjeta de Crédito en Supabase.');
  return data.movements;
 }
-function pfLoadAge(ms){
-  const minutes=Math.max(0,Math.floor(ms/60000));
+const pfDayFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'});
+function pfLoadAge(loaded,now=Date.now()){
+  const days=(Date.parse(pfDayFormatter.format(now))-Date.parse(pfDayFormatter.format(loaded)))/86400000;
+  if(days===1)return 'Ayer';
+  if(days>1)return 'Hace '+days+' días';
+  const minutes=Math.max(0,Math.floor((now-loaded)/60000));
   if(minutes<1)return 'Ahora';
   if(minutes<60)return 'Hace '+minutes+' min';
-  if(minutes<1440)return 'Hace '+Math.floor(minutes/60)+' h';
-  const days=Math.floor(minutes/1440);
-  return 'Hace '+days+(days===1?' día':' días');
+  return 'Hace '+Math.floor(minutes/60)+' h'+(minutes%60?' '+minutes%60+' min':'');
 }
+let pfAgeTimer;
 function pfRefreshLoadAge(){
+  clearTimeout(pfAgeTimer);
   const stamp=document.getElementById('sidebar-ts');
-  if(stamp?.dateTime)stamp.querySelector('[data-sync-date]').textContent=pfLoadAge(Date.now()-Date.parse(stamp.dateTime));
+  if(!stamp?.dateTime)return;
+  const loaded=Date.parse(stamp.dateTime),now=Date.now();
+  if(!Number.isFinite(loaded))return;
+  stamp.querySelector('[data-sync-date]').textContent=pfLoadAge(loaded,now);
+  pfAgeTimer=setTimeout(pfRefreshLoadAge,60000-Math.max(0,now-loaded)%60000);
 }
-setInterval(pfRefreshLoadAge,60000);
 document.addEventListener('visibilitychange',pfRefreshLoadAge);
 async function loadData(){
   try{
@@ -2838,7 +2846,7 @@ async function loadData(){
     const hour=now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone});
     timestamp.dateTime=now.toISOString();
     timestamp.title=now.toLocaleDateString('es-CL',{dateStyle:'long',timeZone})+' · '+hour;
-    timestamp.setAttribute('aria-label','Última carga, '+date+' a las '+hour);
+    timestamp.setAttribute('aria-label','Última actualización, '+date+' a las '+hour);
     pfRefreshLoadAge();
     const hourLabel=timestamp.querySelector('[data-sync-hour]');
     hourLabel.textContent=hour;hourLabel.hidden=false;
