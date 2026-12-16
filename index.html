@@ -1409,6 +1409,21 @@ ol.tc-quota-list > li > button.tc-quota:focus-visible { outline:2px solid var(--
 #mama-detail .card-header .mama-add{margin:0 0 0 auto}.mama-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin:12px 0 6px}.mama-kpis small{display:block;color:var(--muted);font-size:12px}.mama-kpis strong{font-size:18px;letter-spacing:-.02em}.mama-summary{grid-template-columns:minmax(0,1fr)!important}.mama-sum{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;text-align:left}.mama-sum-m{display:grid;grid-template-columns:repeat(3,auto);gap:0 28px;padding-left:24px;border-left:1px solid var(--border);text-align:right}.mama-sum-m small{display:block;color:var(--muted);font-size:12px}.mama-sum-m strong{font-size:20px;letter-spacing:-.03em}.savings-row .sr-d{flex:1;text-align:left}.savings-rows .savings-row{justify-content:flex-start}.savings-rows .savings-row strong{margin-left:auto}@media(max-width:640px){.mama-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mama-sum{grid-template-columns:1fr}.mama-sum-m{padding:12px 0 0;border-left:0;border-top:1px solid var(--border);text-align:left;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}.mama-sum-m strong{font-size:16px}}
 
 /* ── Parámetros: estilo compacto y homogéneo ── */
+#pf-parameters section[aria-labelledby="pf-accounts-title"]{container:accounts / inline-size}
+#pf-parameters .pf-settings>section{min-width:0}
+#pf-parameters .pf-settings .pf-billing-actions{flex-wrap:wrap}
+#pf-parameters .pf-settings .pf-billing-actions button{flex:1 1 125px}
+@container accounts (min-width:740px){
+ #pf-parameters .pf-settings{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #pf-parameters .pf-settings .pf-field label,#pf-parameters .pf-settings section.pf-ipc>label{grid-template-columns:minmax(0,1fr) clamp(145px,46%,190px);gap:8px}
+}
+@container accounts (min-width:1120px){
+ #pf-parameters .pf-settings{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #pf-parameters .pf-settings>section.pf-ipc{grid-column:span 2}
+}
+@container accounts (max-width:739.99px){
+ #pf-parameters .pf-settings{grid-template-columns:minmax(0,1fr)!important}
+}
 .pf-settings{display:grid!important;column-count:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--gap);align-items:start}
 .pf-settings section{margin-bottom:0!important;padding:14px 18px!important}
 .pf-settings section[data-c][data-c],.pf-settings section.pf-ipc[data-c]{display:block!important}
