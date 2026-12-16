@@ -1849,17 +1849,20 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
  -webkit-backdrop-filter:blur(14px) saturate(125%);
  backdrop-filter:blur(14px) saturate(125%);
 }
-.sidebar .nav-item.active{
+.sidebar .nav-item.active,.sidebar .pf-sync-card{
+ border-radius:12px;
  background:linear-gradient(to bottom,#ffffee38,transparent 68%),linear-gradient(to bottom,#f7fbd390,#e6efab55 60%,#9aaa4733)!important;
  color:var(--glass-ink)!important;
  border:1px solid transparent!important;
  box-shadow:0 4px 12px #3547161c!important;
 }
-.sidebar .pf-sync-card{
- background:var(--glass-lime);border-color:var(--glass-edge);box-shadow:var(--glass-shadow);
-}
+.sidebar .pf-load-footer{margin:10px 0 0;padding:0;border:0}
+.sidebar .pf-load-footer .pf-sync-label{margin:0 9px 5px;font-size:11px}
+.sidebar .pf-load-footer .pf-sync-card{margin:0;display:flex;gap:7px;padding:8px 10px;min-height:36px;font-size:12px}
+html.silver-collapsed .sidebar .pf-load-footer{display:none}
+.sidebar #sidebar-ts [data-sync-hour]{margin-left:auto;border:0;padding:0;font-weight:600}
 .sidebar .pf-sync-icon,.sidebar .pf-sync-label,.sidebar #sidebar-ts,.sidebar #sidebar-ts [data-sync-hour]{color:var(--glass-ink)}
-.sidebar .pf-sync-icon{background:#ffffff47}
+.sidebar .pf-sync-icon{background:none;width:17px;height:17px}
 .sidebar #sidebar-ts [data-sync-hour]{border-color:#35471650}
 .silver-edge,.silver-edge:hover{
  background:var(--glass-light)!important;color:var(--glass-ink)!important;
@@ -1985,9 +1988,12 @@ html[data-page=inicio] #chartTooltip[data-side=below]::after{border-top-color:tr
 <button class="sidebar-action" id="pf-logout" type="button" onclick="pfLogout()" aria-label="Cerrar sesión" data-hint="Cerrar sesión"><svg class="sidebar-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m12-8h6v16h-6"/></svg><span class="sidebar-action-label">Cerrar sesión</span></button></div>
     </nav>
     <select id="month-select" style="display:none" onchange="onMonthChange()"></select>
-    <div class="sidebar-footer pf-sync-card">
-      <span class="pf-sync-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4l2.7 1.6"/></svg></span>
-      <div><span class="pf-sync-label">Última actualización</span><time id="sidebar-ts"><span data-sync-date>—</span><span data-sync-hour hidden></span></time></div>
+    <div class="sidebar-footer pf-load-footer">
+      <span class="pf-sync-label">Última carga</span>
+      <time id="sidebar-ts" class="pf-sync-card">
+        <span class="pf-sync-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 6l-3-3m0 6v-6h6"/></svg></span>
+        <span data-sync-date>—</span><span data-sync-hour hidden></span>
+      </time>
     </div>
   </aside>
   <button type="button" class="silver-collapse silver-edge" onclick="silverToggle()" aria-label="Contraer menú" data-hint="Contraer menú" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -2779,6 +2785,20 @@ async function pfCreditCardHistory(){
  if(!Array.isArray(data?.movements))throw Error('No se encontró el historial de Tarjeta de Crédito en Supabase.');
  return data.movements;
 }
+function pfLoadAge(ms){
+  const minutes=Math.max(0,Math.floor(ms/60000));
+  if(minutes<1)return 'Ahora';
+  if(minutes<60)return 'Hace '+minutes+' min';
+  if(minutes<1440)return 'Hace '+Math.floor(minutes/60)+' h';
+  const days=Math.floor(minutes/1440);
+  return 'Hace '+days+(days===1?' día':' días');
+}
+function pfRefreshLoadAge(){
+  const stamp=document.getElementById('sidebar-ts');
+  if(stamp?.dateTime)stamp.querySelector('[data-sync-date]').textContent=pfLoadAge(Date.now()-Date.parse(stamp.dateTime));
+}
+setInterval(pfRefreshLoadAge,60000);
+document.addEventListener('visibilitychange',pfRefreshLoadAge);
 async function loadData(){
   try{
     Object.keys(TIPO_COLOR_POOL).forEach(k=>delete TIPO_COLOR_POOL[k]);
@@ -2815,7 +2835,8 @@ async function loadData(){
     const hour=now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone});
     timestamp.dateTime=now.toISOString();
     timestamp.title=now.toLocaleDateString('es-CL',{dateStyle:'long',timeZone})+' · '+hour;
-    timestamp.querySelector('[data-sync-date]').textContent=date;
+    timestamp.setAttribute('aria-label','Última carga, '+date+' a las '+hour);
+    pfRefreshLoadAge();
     const hourLabel=timestamp.querySelector('[data-sync-hour]');
     hourLabel.textContent=hour;hourLabel.hidden=false;
     if(document.querySelector('.nav-item.active')?.dataset.tab!=='configuracion')portalRestore();else pfPlanRefreshIncome();
