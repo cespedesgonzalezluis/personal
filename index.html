@@ -3268,17 +3268,12 @@ function renderTC(){
   const dated=allMoves.map(m=>({...m,day:dateKey(m.fecha)})).filter(m=>m.day);
   const now=new Date(),current=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   const byMonth=tcSpendScale==='month';
-  const spendCount=byMonth?18:30;
-  const spendKeys=Array.from({length:spendCount},(_,i)=>{
-    const offset=i-spendCount+1;
-    const d=byMonth?new Date(now.getFullYear(),now.getMonth()+offset,1)
-                   :new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
-    const month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    return byMonth?month:month+'-'+String(d.getDate()).padStart(2,'0');
-  });
+  const firstDay=byMonth?new Date(now.getFullYear(),now.getMonth()-17,1)
+                        :new Date(now.getFullYear(),now.getMonth(),now.getDate()-29);
+  const startKey=firstDay.getFullYear()+'-'+String(firstDay.getMonth()+1).padStart(2,'0')+'-'+String(firstDay.getDate()).padStart(2,'0');
   const endKey=current+'-'+String(now.getDate()).padStart(2,'0');
-  const spendRows=dated.filter(m=>m.day<=endKey&&m.day>=spendKeys[0]);
-  const spendMap=Object.fromEntries(spendKeys.map(k=>[k,0]));
+  const spendRows=dated.filter(m=>m.day>=startKey&&m.day<=endKey);
+  const spendMap={};
   for(const m of spendRows){
     const k=byMonth?m.day.slice(0,7):m.day;
     spendMap[k]=(spendMap[k]||0)+m.total;
@@ -3318,7 +3313,7 @@ ${tcData.length?'':debugBox}
       const color=silverColor('--red');
       const scroll=canvas.closest('.month-scroll');
       if(scroll)scroll.scrollLeft=spendOffset??scroll.scrollWidth;
-      const tooltip=makeExternalTooltip(j=>byMonth?monthTitle(spendSeries[j][0]):spendLabel(spendSeries[j][0]),j=>byMonth||!spendRows.some(m=>m.day===spendSeries[j][0])?[{color,label:'Total de compras',val:fmtM(spendSeries[j][1])}]:spendRows.filter(m=>m.day.startsWith(spendSeries[j][0])).map(m=>({color,label:m.movimiento,val:fmtM(m.total)})));
+      const tooltip=makeExternalTooltip(j=>byMonth?monthTitle(spendSeries[j][0]):spendLabel(spendSeries[j][0]),j=>byMonth?[{color,label:'Total de compras',val:fmtM(spendSeries[j][1])}]:spendRows.filter(m=>m.day.startsWith(spendSeries[j][0])).map(m=>({color,label:m.movimiento,val:fmtM(m.total)})));
       const opts=stdBarOptions(tooltip);
       opts.layout={padding:{top:22,bottom:8}};
       opts.onClick=(event,_,chart)=>{
