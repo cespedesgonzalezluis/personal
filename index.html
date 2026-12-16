@@ -3197,7 +3197,7 @@ function setTcMes(v){tcFiltroMes=v;portalSave('tc-month',v);renderTC();}
 function setTcMov(v){tcFiltroMov=v;portalSave('tc-mov',v);renderTC();}
 function clearTcFiltros(){tcFiltroMes='';tcFiltroMov='';portalSave('tc-month','');portalSave('tc-mov','');renderTC();}
 // ── PÁGINA: TARJETA CRÉDITO ──
-let tcSearch='',tcQuick=portalRead('tc-quick')||'active',tcSort=portalRead('tc-sort')||'date',tcView=portalRead('tc-view')||'cards',tcPeriod='',tcAnalysis=portalRead('tc-analysis')||'gastos',tcSpendScale='30',tcSpendMonth='',tcSpendPoint='',tcFiltersOpen=false;
+let tcSearch='',tcQuick=portalRead('tc-quick')||'active',tcSort=portalRead('tc-sort')||'date',tcView=portalRead('tc-view')||'cards',tcPeriod='',tcAnalysis=portalRead('tc-analysis')||'gastos',tcSpendScale='30',tcSpendPoint='',tcFiltersOpen=false;
 function tcPreference(k,v){if(k==='quick')tcQuick=v;if(k==='sort')tcSort=v;if(k==='view')tcView=v;portalSave('tc-'+k,v);renderTC()}
 function tcSearchChange(v){tcSearch=v;renderTC();const el=document.getElementById('tc-search');if(el){el.focus();el.setSelectionRange(v.length,v.length)}}
 function renderTC(){
@@ -3267,11 +3267,18 @@ function renderTC(){
   const dateKey=f=>{if(!f)return '';const d=f.startsWith('Date(')?new Date(...f.slice(5,-1).split(',').map(Number)): /^\d{4}-\d{2}-\d{2}/.test(f)?new Date(f.slice(0,10)+'T12:00:00'):new Date(f);return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const dated=allMoves.map(m=>({...m,day:dateKey(m.fecha)})).filter(m=>m.day);
   const now=new Date(),current=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-  const monthKeys=[...new Set([current,...dated.map(m=>m.day.slice(0,7))])].sort().reverse();
-  if(!monthKeys.includes(tcSpendMonth))tcSpendMonth=current;
+  const byMonth=tcSpendScale==='month';
+  const monthKeys=byMonth?Array.from({length:30},(_,i)=>{
+    const d=new Date(now.getFullYear(),now.getMonth()-29+i,1);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  }):[];
   const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-29),startKey=start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-'+String(start.getDate()).padStart(2,'0'),endKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  const spendRows=dated.filter(m=>tcSpendScale==='30'?m.day>=startKey&&m.day<=endKey:tcSpendScale==='year'?m.day.slice(0,4)===tcSpendMonth.slice(0,4):m.day.slice(0,7)===tcSpendMonth);
-  const spendMap={};for(const m of spendRows){const k=tcSpendScale==='year'?m.day.slice(0,7):m.day;spendMap[k]=(spendMap[k]||0)+m.total}
+  const spendRows=dated.filter(m=>m.day<=endKey&&m.day>=(byMonth?monthKeys[0]+'-01':startKey));
+  const spendMap=Object.fromEntries(monthKeys.map(k=>[k,0]));
+  for(const m of spendRows){
+    const k=byMonth?m.day.slice(0,7):m.day;
+    spendMap[k]=(spendMap[k]||0)+m.total;
+  }
   const spendSeries=Object.entries(spendMap).sort((a,b)=>a[0].localeCompare(b[0]));
   if(!spendSeries.some(([k])=>k===tcSpendPoint))tcSpendPoint='';
   const spendTotal=spendRows.reduce((a,m)=>a+m.total,0),monthTotal=dated.filter(m=>m.day.startsWith(current)).reduce((a,m)=>a+m.total,0);
@@ -3279,13 +3286,15 @@ function renderTC(){
   const globalPeriods=Object.entries(globalMap).sort((a,b)=>monthKey(a[0])-monthKey(b[0]));
   const globalLast=todosMovsPend.filter(m=>m.pendientesCount===1);
   const spendDetail=spendRows.filter(m=>!tcSpendPoint||m.day.startsWith(tcSpendPoint));
-  const spendLabel=k=>tcSpendScale==='year'?k.slice(5,7)+'/'+k.slice(0,4):k.slice(8,10)+'/'+k.slice(5,7);
-  const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">${tcSpendScale==='30'?'Gastos de los últimos 30 días':'Gastos del mes'}</div><div class="loan-value">${fmtM(spendTotal)}</div></div><div class="tc-analysis-tabs" role="group" aria-label="Período de gastos"><button type="button" aria-pressed="${tcSpendScale==='30'}" onclick="tcSpendScale='30';tcSpendPoint='';renderTC()">Últimos 30 días</button><button type="button" aria-pressed="${tcSpendScale==='month'}" onclick="tcSpendScale='month';tcSpendPoint='';renderTC()">Por mes</button>${tcSpendScale==='month'?`<select aria-label="Mes de compra" onchange="tcSpendMonth=this.value;tcSpendPoint='';renderTC()">${options(monthKeys.map(k=>[k,k.slice(5)+'/'+k.slice(0,4)]),tcSpendMonth)}</select>`:''}</div></div><div class="month-scroll"><div class="x-chart" style="min-width:${Math.max(310,spendSeries.length*52)}px"><canvas id="tc-chart" role="img" aria-label="Gastos por fecha de compra"></canvas></div></div>${tcSpendPoint?`<div class="tc-chart-detail"><div class="tc-panel-head"><strong>Compras del ${spendLabel(tcSpendPoint)}</strong><button type="button" class="btn-neutral" onclick="tcSpendPoint='';renderTC()">Cerrar detalle</button></div>${spendDetail.map(m=>`<div class="v2-row"><span>${esc(m.movimiento)}</span><strong>${fmtM(m.total)}</strong></div>`).join('')}</div>`:''}`;
+  const monthTitle=k=>capFirst(MESES[Number(k.slice(5,7))-1])+' '+k.slice(0,4);
+  const spendLabel=k=>byMonth?monthTitle(k).slice(0,3)+' '+k.slice(2,4):k.slice(8,10)+'/'+k.slice(5,7);
+  const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">${tcSpendScale==='30'?'Gastos de los últimos 30 días':'Gastos de los últimos 30 meses'}</div><div class="loan-value">${fmtM(spendTotal)}</div></div><div class="tc-analysis-tabs" role="group" aria-label="Período de gastos"><button type="button" aria-pressed="${tcSpendScale==='30'}" onclick="tcSpendScale='30';tcSpendPoint='';renderTC()">Últimos 30 días</button><button type="button" aria-pressed="${tcSpendScale==='month'}" onclick="tcSpendScale='month';tcSpendPoint='';renderTC()">Por mes</button></div></div><div class="month-scroll" data-spend-months="${byMonth}"><div class="x-chart" style="min-width:${Math.max(310,spendSeries.length*52)}px"><canvas id="tc-chart" role="img" aria-label="Gastos por fecha de compra"></canvas></div></div>${tcSpendPoint?`<div class="tc-chart-detail"><div class="tc-panel-head"><strong>Compras ${byMonth?'de '+monthTitle(tcSpendPoint):'del '+spendLabel(tcSpendPoint)}</strong><button type="button" class="btn-neutral" onclick="tcSpendPoint='';renderTC()">Cerrar detalle</button></div>${!spendDetail.length?"Sin compras":spendDetail.map(m=>`<div class="v2-row"><span>${esc(m.movimiento)}</span><strong>${fmtM(m.total)}</strong></div>`).join('')}</div>`:''}`;
   const periodRows=pending.filter(r=>r.mes===tcPeriod);
   const cuotasHTML=`<div class="v2-muted">Proyección de Todas las Cuotas Pendientes</div><div class="loan-value">${fmtM(deudaTotal)}</div>${delta===null?'':`<div class="v2-muted">Variación siguiente período: ${delta<0?'−':'+'}${fmtM(Math.abs(delta))}</div>`}<div class="month-scroll"><div class="x-chart" style="min-width:${Math.max(310,proyMeses.length*67)}px"><canvas id="tc-chart" role="img" aria-label="Cuotas pendientes por mes"></canvas></div></div>`;
   const isFiltered=Boolean(tcSearch.trim()||tcQuick!=='active'||hasFiltro),activeF=(tcFiltroMes?1:0)+(tcFiltroMov?1:0);
   const quickTabs=[['active','Activos'],['last','Última Cuota'],['paid','Pagados'],['all','Todos']];
   const controls=`<div class="tc-controls tc-explorer-controls"><div class="smart-search">${smartIcon('search')}<input id="tc-search" type="search" aria-label="Buscar movimiento" placeholder="Buscar movimiento…" value="${esc(tcSearch)}" oninput="tcSearchChange(this.value)"></div><div class="tc-control-row"><div class="tc-analysis-tabs" role="group" aria-label="Estado">${quickTabs.map(([v,l])=>`<button type="button" aria-pressed="${tcQuick===v}" onclick="tcPreference('quick','${v}')">${l}</button>`).join('')}</div><select aria-label="Ordenar" onchange="tcPreference('sort',this.value)">${options([['date','Más Recientes'],['amount','Monto Pendiente'],['remaining','Cuotas Restantes']],tcSort)}</select><button type="button" class="tc-filters-btn" aria-expanded="${tcFiltersOpen}" onclick="tcFiltersOpen=!tcFiltersOpen;renderTC()">Filtros${activeF?`<span class="tc-filters-badge">${activeF}</span>`:''}</button>${isFiltered?`<button type="button" class="tc-clear-btn" onclick="tcSearch='';tcQuick='active';portalSave('tc-quick','active');clearTcFiltros()">Limpiar Filtros</button>`:''}</div><div class="tc-filter-pop"${tcFiltersOpen?'':' hidden'}>${filtrosHTML}</div></div>`;
+  const spendOffset=document.querySelector('#pf-card-report [data-spend-months="true"]')?.scrollLeft;
   document.getElementById('page-content').innerHTML=`
 <div id="pf-card-report" class="ti-home"><header class="app-page-header"><div><h1>Tarjeta de Crédito</h1></div><button type="button" class="pf-move-primary" onclick="tcPurchaseOpen()">+ Nueva Compra</button></header>
 <section class="x-kpis" aria-label="Resumen financiero">
@@ -3303,7 +3312,9 @@ ${tcData.length?'':debugBox}
       if(document.documentElement.dataset.page!=='tc'||tcAnalysis!=='gastos'||!chartReady(canvas,spendSeries.length>0))return;
       destroyChart('tc');
       const color=silverColor('--red');
-      const tooltip=makeExternalTooltip(j=>spendLabel(spendSeries[j][0]),j=>spendRows.filter(m=>m.day.startsWith(spendSeries[j][0])).map(m=>({color,label:m.movimiento,val:fmtM(m.total)})));
+      const scroll=canvas.closest('.month-scroll');
+      if(byMonth&&scroll)scroll.scrollLeft=spendOffset??scroll.scrollWidth;
+      const tooltip=makeExternalTooltip(j=>byMonth?monthTitle(spendSeries[j][0]):spendLabel(spendSeries[j][0]),j=>byMonth?[{color,label:'Total de compras',val:fmtM(spendSeries[j][1])}]:spendRows.filter(m=>m.day.startsWith(spendSeries[j][0])).map(m=>({color,label:m.movimiento,val:fmtM(m.total)})));
       const opts=stdBarOptions(tooltip);
       opts.layout={padding:{top:22,bottom:8}};
       opts.onClick=(event,_,chart)=>{
