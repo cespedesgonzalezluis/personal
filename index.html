@@ -3268,9 +3268,11 @@ function renderTC(){
   const dated=allMoves.map(m=>({...m,day:dateKey(m.fecha)})).filter(m=>m.day);
   const now=new Date(),current=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   const byMonth=tcSpendScale==='month';
-  const spendKeys=Array.from({length:30},(_,i)=>{
-    const d=byMonth?new Date(now.getFullYear(),now.getMonth()-29+i,1)
-                   :new Date(now.getFullYear(),now.getMonth(),now.getDate()-29+i);
+  const spendCount=byMonth?18:30;
+  const spendKeys=Array.from({length:spendCount},(_,i)=>{
+    const offset=i-spendCount+1;
+    const d=byMonth?new Date(now.getFullYear(),now.getMonth()+offset,1)
+                   :new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
     const month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
     return byMonth?month:month+'-'+String(d.getDate()).padStart(2,'0');
   });
@@ -3290,7 +3292,7 @@ function renderTC(){
   const spendDetail=spendRows.filter(m=>!tcSpendPoint||m.day.startsWith(tcSpendPoint));
   const monthTitle=k=>capFirst(MESES[Number(k.slice(5,7))-1])+' '+k.slice(0,4);
   const spendLabel=k=>byMonth?monthTitle(k).slice(0,3)+' '+k.slice(2,4):k.slice(8,10)+'/'+k.slice(5,7);
-  const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">${tcSpendScale==='30'?'Gastos de los últimos 30 días':'Gastos de los últimos 30 meses'}</div><div class="loan-value">${fmtM(spendTotal)}</div></div><div class="tc-analysis-tabs" role="group" aria-label="Período de gastos"><button type="button" aria-pressed="${tcSpendScale==='30'}" onclick="tcSpendScale='30';tcSpendPoint='';renderTC()">Últimos 30 días</button><button type="button" aria-pressed="${tcSpendScale==='month'}" onclick="tcSpendScale='month';tcSpendPoint='';renderTC()">Por mes</button></div></div><div class="month-scroll" data-spend-months="${byMonth}"><div class="x-chart" style="min-width:${Math.max(310,spendSeries.length*52)}px"><canvas id="tc-chart" role="img" aria-label="Gastos por fecha de compra"></canvas></div></div>${tcSpendPoint?`<div class="tc-chart-detail"><div class="tc-panel-head"><strong>Compras ${byMonth?'de '+monthTitle(tcSpendPoint):'del '+spendLabel(tcSpendPoint)}</strong><button type="button" class="btn-neutral" onclick="tcSpendPoint='';renderTC()">Cerrar detalle</button></div>${!spendDetail.length?"Sin compras":spendDetail.map(m=>`<div class="v2-row"><span>${esc(m.movimiento)}</span><strong>${fmtM(m.total)}</strong></div>`).join('')}</div>`:''}`;
+  const spendHTML=`<div class="tc-spend-header"><div><div class="v2-muted">${tcSpendScale==='30'?'Gastos de los últimos 30 días':'Gastos de los últimos 18 meses'}</div><div class="loan-value">${fmtM(spendTotal)}</div></div><div class="tc-analysis-tabs" role="group" aria-label="Período de gastos"><button type="button" aria-pressed="${tcSpendScale==='30'}" onclick="tcSpendScale='30';tcSpendPoint='';renderTC()">Últimos 30 días</button><button type="button" aria-pressed="${tcSpendScale==='month'}" onclick="tcSpendScale='month';tcSpendPoint='';renderTC()">Por mes</button></div></div><div class="month-scroll" data-spend-months="${byMonth}"><div class="x-chart" style="min-width:${Math.max(310,spendSeries.length*52)}px"><canvas id="tc-chart" role="img" aria-label="Gastos por fecha de compra"></canvas></div></div>${tcSpendPoint?`<div class="tc-chart-detail"><div class="tc-panel-head"><strong>Compras ${byMonth?'de '+monthTitle(tcSpendPoint):'del '+spendLabel(tcSpendPoint)}</strong><button type="button" class="btn-neutral" onclick="tcSpendPoint='';renderTC()">Cerrar detalle</button></div>${!spendDetail.length?"Sin compras":spendDetail.map(m=>`<div class="v2-row"><span>${esc(m.movimiento)}</span><strong>${fmtM(m.total)}</strong></div>`).join('')}</div>`:''}`;
   const periodRows=pending.filter(r=>r.mes===tcPeriod);
   const cuotasHTML=`<div class="v2-muted">Proyección de Todas las Cuotas Pendientes</div><div class="loan-value">${fmtM(deudaTotal)}</div>${delta===null?'':`<div class="v2-muted">Variación siguiente período: ${delta<0?'−':'+'}${fmtM(Math.abs(delta))}</div>`}<div class="month-scroll"><div class="x-chart" style="min-width:${Math.max(310,proyMeses.length*67)}px"><canvas id="tc-chart" role="img" aria-label="Cuotas pendientes por mes"></canvas></div></div>`;
   const isFiltered=Boolean(tcSearch.trim()||tcQuick!=='active'||hasFiltro),activeF=(tcFiltroMes?1:0)+(tcFiltroMov?1:0);
