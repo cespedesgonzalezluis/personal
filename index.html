@@ -1993,6 +1993,10 @@ html[data-page=inicio] #chartTooltip[data-side=below]::after{border-top-color:tr
  #pp-rows .pp-cat .pp-amt{display:block;grid-area:2/3/3/5;overflow-wrap:anywhere}
 }
 </style>
+<style>
+#v2-overview .budget-stat .daily-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+#v2-overview .budget-stat .daily-days{color:var(--muted);font-size:13px;font-weight:500;letter-spacing:normal;white-space:nowrap}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -4173,8 +4177,8 @@ function renderBudgetStat(daily,budget,amount){
  const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v10a2 2 0 002 2h14a1 1 0 001-1v-8a1 1 0 00-1-1H5a2 2 0 01-2-2z"/><circle cx="16" cy="14" r="1.2"/></svg>';
  if(!daily)return `<div class="x-stat bal budget-stat"><span class="x-ico">${ico}</span><div><span class="x-name">Presupuesto Diario</span><small class="salary-note">Sin presupuesto configurado</small></div></div>`;
  const increase=Math.round(budget.diarioManana)-Math.round(budget.diario);
- const note=budget.diasRest>1&&increase>0?homeDelta(increase,amount,true,'mañana'):`<small class="salary-note">${budget.diasRest===1?'Último día':budget.diasRest+' días restantes'}</small>`;
- return `<div class="x-stat bal budget-stat" data-hint="Saldo disponible dividido por los días restantes."><span class="x-ico">${ico}</span><div><span class="x-name">Presupuesto Diario</span><strong>${daily}</strong>${note}</div></div>`;
+ const note=budget.diasRest>1&&increase>0?homeDelta(increase,amount,true,'mañana'):budget.diasRest===1?'<small class="salary-note">Último día</small>':'';
+ return `<div class="x-stat bal budget-stat" data-hint="Saldo disponible dividido por los días restantes."><span class="x-ico">${ico}</span><div><span class="x-name">Presupuesto Diario</span><span class="daily-line"><strong>${daily}</strong><span class="daily-days">(x ${budget.diasRest} ${budget.diasRest===1?'día':'días'})</span></span>${note}</div></div>`;
 }
 function renderIpcCard(amount){
   const ipcRaw=utilityValue('ipc','valor ipc',null);
