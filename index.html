@@ -4344,7 +4344,8 @@ function tcMovementList(items){
 function commitmentCards(items,isTC){
  return '<div class="commit-list">'+(items.map(m=>{const name=isTC?m.movimiento:m.detalle, pending=isTC?m.pendientesMonto:m.montoPendiente, paid=m.total>0?m.total-pending:m.pagadas*m.valorCuota, count=isTC?m.pendientesCount:Math.max(0,m.cuotas-m.pagadas), pct=m.cuotas>0?Math.max(0,Math.min(100,m.pagadas/m.cuotas*100)):0;return `<details class="commit-item"><summary><div class="commit-main"><div class="commit-name">${esc(name)} ${count===1?UI.pillUltima():''}</div><div class="v2-muted">${esc(fmtFecha(m.fecha))} · Finaliza ${esc(fmtMesCorto(m.mesFin))}</div></div><div class="commit-money"><div class="v2-muted">Pendiente</div><strong>${fmtM(pending)}</strong></div><span class="commit-chevron">⌄</span><div class="commit-progress">${m.cuotas>0&&m.cuotas<=48?`<div class="quota-segments" aria-hidden="true">${Array.from({length:m.cuotas},(_,k)=>`<i class="${k<m.pagadas?'done':''}"></i>`).join('')}</div>`:`<div class="v2-track"><i style="width:${pct}%"></i></div>`}<span>${m.pagadas}/${m.cuotas} cuotas · ${fmtM(m.valorCuota)}/mes</span></div></summary><div class="commit-detail">${[['Monto original',fmtM(m.total)],['Pagado',fmtM(paid)],['Cuotas restantes',count],['Fecha registrada',fmtFecha(m.fecha)]].map(([k,v])=>`<div><div class="v2-muted">${k}</div><strong>${esc(v)}</strong></div>`).join('')}</div></details>`}).join('')||'<div class="v2-muted">Sin compromisos para esta selección.</div>')+'</div>';
 }
-const pfChristmasStates={pending:'⏳ Pendiente',bought:'🛍️ Comprado',delivered:'🎁 Recibido'};
+const pfChristmasDisplay=row=>({...row,missingAmount:row.status==='unknown'&&row.amount===0,status:row.status==='unknown'?(row.gift==='Sin definir'?'unset':'pending'):row.status});
+const pfChristmasStates={unset:'⚪ Sin definir',pending:'⏳ Pendiente',bought:'🛍️ Comprado',delivered:'🎁 Recibido'};
 const pfChristmasFields='id,person,gift,amount,status';
 const pfChristmasStateOptions=Object.entries(pfChristmasStates).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('');
 const pfChristmasNormalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
@@ -4362,7 +4363,7 @@ async function pfChristmasRender(){
      const {data,error}=await pfClient.from('christmas_gifts').select(pfChristmasFields).eq('user_id',pfUser.id).eq('year',year).order('created_at').order('id').range(offset,offset+249);
      if(error)throw error;
      if(request!==pfChristmasRequest||!page.isConnected)return;
-     rows.push(...data.map(row=>row.status==='unknown'?{...row,status:'pending'}:row));
+     rows.push(...data.map(pfChristmasDisplay));
      if(data.length<250)break;
    }
    page.querySelector('[data-new]').disabled=false;
@@ -4381,7 +4382,7 @@ function pfChristmasDraw(content,rows,year){
  const bought=rows.filter(r=>r.status==='bought'||r.status==='delivered').length;
  content.innerHTML='<section class="x-kpis xmas-summary" aria-label="Resumen de Navidad">'+
    tcOverviewStat('Total Registrado',fmtM(sum),'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>')+
-   tcOverviewStat('Comprados',bought+' de '+rows.length,'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+
+   tcOverviewStat('Comprados',bought+' de '+rows.filter(r=>r.status!=='unset').length,'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+
    '</section><section class="x-card pf-xmas-panel"><div class="pf-xmas-toolbar"><div class="tc-analysis-tabs"><button type="button" data-view="gifts">Regalos</button><button type="button" data-view="summary">Resumen por Persona</button></div><div class="pf-xmas-controls"><input type="search" aria-label="Buscar persona o regalo" placeholder="Buscar persona o regalo"><select aria-label="Filtrar por estado"><option value="">Todos los estados</option>'+pfChristmasStateOptions+'</select></div></div><div class="pf-xmas-table"></div></section>';
  const table=content.querySelector('.pf-xmas-table'),search=content.querySelector('input'),status=content.querySelector('select');
  function fill(){
@@ -4390,16 +4391,16 @@ function pfChristmasDraw(content,rows,year){
    const visible=rows.filter(row=>(!status.value||row.status===status.value)&&pfChristmasNormalize(row.person+' '+row.gift).includes(query));
    if(!visible.length){table.innerHTML='<p class="pf-xmas-empty">'+(rows.length?'Sin coincidencias.':'Aún no hay regalos registrados para '+year+'.')+'</p>';return;}
    if(pfChristmasView==='gifts'){
-     const order={pending:0,bought:1,delivered:2};
+     const order={unset:-1,pending:0,bought:1,delivered:2};
      visible.sort((a,b)=>(order[a.status]??1)-(order[b.status]??1));
-     table.innerHTML='<table><thead><tr><th>Persona</th><th>Regalo</th><th class="pf-xmas-num">Monto</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead><tbody>'+visible.map(row=>'<tr><td><strong>'+esc(row.person)+'</strong></td><td>'+esc(row.gift)+'</td><td class="pf-xmas-num private-amount">'+fmtM(row.amount)+'</td><td><span class="pf-xmas-chip '+esc(row.status)+'">'+esc(pfChristmasStates[row.status]||pfChristmasStates.pending)+'</span></td><td class="pf-xmas-num"><button type="button" class="btn-neutral pf-xmas-edit" data-edit="'+esc(row.id)+'">Editar</button></td></tr>').join('')+'</tbody></table>';
+     table.innerHTML='<table><thead><tr><th>Persona</th><th>Regalo</th><th class="pf-xmas-num">Monto</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead><tbody>'+visible.map(row=>'<tr><td><strong>'+esc(row.person)+'</strong></td><td>'+esc(row.status==='unset'?'—':row.gift)+'</td><td class="pf-xmas-num private-amount">'+(row.missingAmount?'Sin monto':fmtM(row.amount))+'</td><td><span class="pf-xmas-chip '+esc(row.status)+'">'+esc(pfChristmasStates[row.status]||pfChristmasStates.pending)+'</span></td><td class="pf-xmas-num"><button type="button" class="btn-neutral pf-xmas-edit" data-edit="'+esc(row.id)+'">Editar</button></td></tr>').join('')+'</tbody></table>';
      return;
    }
    const groups=new Map();
    for(const row of visible){
      const key=pfChristmasNormalize(row.person);
      if(!groups.has(key))groups.set(key,{person:row.person,count:0,amount:0});
-     const group=groups.get(key);group.count++;group.amount+=row.amount;
+     const group=groups.get(key);if(row.status!=='unset')group.count++;group.amount+=row.amount;
    }
    const ranked=[...groups.values()].sort((a,b)=>b.count-a.count||a.person.localeCompare(b.person,'es'));
    table.innerHTML='<table><thead><tr><th>Persona</th><th class="pf-xmas-num">Regalos</th><th class="pf-xmas-num">Total</th></tr></thead><tbody>'+ranked.map(row=>'<tr><td><strong>'+esc(row.person)+'</strong></td><td class="pf-xmas-num">'+row.count+'</td><td class="pf-xmas-num private-amount">'+fmtM(row.amount)+'</td></tr>').join('')+'</tbody></table>';
@@ -4413,12 +4414,16 @@ function pfChristmasEdit(year,row,rows){
  d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':'Nuevo regalo · '+year)+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" required></label><label>Monto en CLP<input name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required></label><label>Estado<select name="status">'+pfChristmasStateOptions+'</select></label><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
  const f=d.querySelector('form'),fields=f.elements,message=d.querySelector('[role=status]'),remove=d.querySelector('[data-action=delete]');
  pfSuggest(fields.person,()=>rows.map(r=>r.person),{showOnFocus:true});
- fields.person.value=row?.person??'';fields.gift.value=row?.gift??'';fields.amount.value=row?row.amount.toLocaleString('es-CL'):'';
+ fields.person.value=row?.person??'';fields.gift.value=row?.status==='unset'?'':row?.gift??'';fields.amount.value=row&&!row.missingAmount?row.amount.toLocaleString('es-CL'):'';
  fields.amount.oninput=()=>{
    const digits=fields.amount.value.replace(/[^0-9]/g,'');
    fields.amount.value=digits.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
  };
  fields.status.value=row?.status??'pending';
+ const syncGift=()=>{const unset=fields.status.value==='unset';fields.gift.required=!unset;fields.amount.required=!unset&&!row?.missingAmount;};
+ fields.status.onchange=syncGift;
+ fields.gift.oninput=()=>{if(fields.status.value==='unset'&&fields.gift.value.trim())fields.status.value='pending';syncGift()};
+ syncGift();
  remove.hidden=!row;
  let busy=false;
  function lock(value){busy=value;f.querySelectorAll('button,input,select').forEach(el=>el.disabled=value);}
@@ -4426,15 +4431,17 @@ function pfChristmasEdit(year,row,rows){
  d.oncancel=e=>{if(busy)e.preventDefault();};d.onclose=()=>d.remove();
  async function save(deleting=false){
    if(busy)return;
-   const person=fields.person.value.trim(),gift=fields.gift.value.trim();
+   const unset=fields.status.value==='unset';
+   if(!deleting&&unset&&(fields.gift.value.trim()||Number(fields.amount.value.replace(/\./g,'')))){message.textContent='Para conservar el regalo o el monto, elige otro estado.';return;}
+   const person=fields.person.value.trim(),gift=unset?'Sin definir':fields.gift.value.trim();
    if(!deleting&&(!person||!gift)){message.textContent='Completa la persona y el regalo.';return;}
-   const amountText=fields.amount.value.replace(/\./g,'');
+   const amountText=fields.amount.value.replace(/\./g,'')||(!fields.amount.required?'0':'');
    const amount=Number(amountText);
    if(!deleting&&(!/^\d+$/.test(amountText)||amount>999999999)){message.textContent='Ingresa un monto entre $0 y $999.999.999.';return;}
    lock(true);message.textContent=deleting?'Eliminando…':'Guardando…';
    try{
      const table=pfClient.from('christmas_gifts');
-     const values={person,gift,amount,status:fields.status.value};
+     const values={person,gift,amount,status:unset||(!fields.amount.value&&fields.status.value==='pending')?'unknown':fields.status.value};
      const filter=q=>q.eq('id',row.id).eq('user_id',pfUser.id).eq('year',year);
      const query=deleting?filter(table.delete()):row?filter(table.update(values)):table.insert({...values,year});
      const {error}=await query.select('id').single();
