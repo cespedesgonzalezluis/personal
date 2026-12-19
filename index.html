@@ -4841,7 +4841,7 @@ function renderOverview(){
    <div class="x-stat sav"><span class="x-ico">${ico('<path d="M19 12a7 7 0 0 0-7-7H8.5A4.5 4.5 0 0 0 4 9.5v1A4 4 0 0 0 6 14v5h3v-2h5v2h3v-4.2A7 7 0 0 0 19 12z"/><path d="M15.5 10.5h.01M2 10v2"/>')}</span><div><div class="home-saving-head"><span class="x-name">Ahorro del Mes</span>${salary?'<span class="chip home-saving-share" aria-label="Porcentaje del sueldo">'+share(saved)+'</span>':''}</div><strong>${amount(saved)}</strong>${compare(saved-previousSavings,true)}</div></div>
  </section>
  <section class="home-evolution">
-   <div class="x-card"><div class="x-head"><h2>Evolución Mensual</h2><div class="x-legend"><span><i style="background:var(--green)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span><span><i style="width:20px;height:0;border-radius:0;border-top:2px dashed #344b59"></i>Promedio de gastos <b class="private-amount" data-avg-expense></b></span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
+   <div class="x-card"><div class="x-head"><h2>Evolución Mensual</h2><div class="x-legend"><span><i style="background:var(--green)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span><span>Promedio de gastos <b class="private-amount" data-avg-expense></b></span></div><div class="tc-analysis-tabs">${[6,0].map(n=>`<button aria-pressed="${overviewRange===n}" onclick="overviewPref('range',${n})">${n===0?'Todo':'6 Meses'}</button>`).join('')}</div></div><div class="month-scroll" tabindex="0" aria-label="Historial mensual"><div class="x-chart" style="min-width:${periods.length*112+70}px"><canvas id="ti-chart" role="img" aria-label="Evolución de ingresos y gastos por mes"></canvas></div></div></div>
  </section>
  <section class="home-four">
    ${renderIpcCard(amount)}${renderLatamCard()}
@@ -4855,14 +4855,6 @@ function renderOverview(){
  const avgExpense=gas.reduce((sum,v)=>sum+v,0)/gas.length;
  const avgColor='#344b59';
  canvas.closest('.x-card').querySelector('[data-avg-expense]').textContent=amount(Math.round(avgExpense));
- const expenseGuide={id:'expenseGuide',afterDatasetsDraw(chart){
-   const {ctx,chartArea:{left,right,top,bottom}}=chart;
-   const y=Math.min(bottom-1,Math.max(top+1,chart.scales.y.getPixelForValue(avgExpense)));
-   ctx.save();
-   ctx.strokeStyle=avgColor;ctx.lineWidth=1.8;ctx.setLineDash([6,4]);
-   ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
-   ctx.restore();
- }};
  const tt=makeExternalTooltip(j=>fmtMesLabel(periods[j]),j=>{
    const difference=ing[j]-gas[j];
    return [
@@ -4877,7 +4869,7 @@ function renderOverview(){
  opts.scales.y.grace='12%';
  opts.layout={padding:{top:22,bottom:8}};
  opts.devicePixelRatio=Math.min(window.devicePixelRatio||1,Math.max(1,12000/(periods.length*112+70)));
- charts.overview=new Chart(canvas,{type:'bar',plugins:[expenseGuide,TI_LABELS],data:{labels:periods.map(fmtMesCorto),datasets:[mk('Ingresos',ing,cIng),mk('Gastos',gas,cGas)]},options:opts});
+ charts.overview=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],data:{labels:periods.map(fmtMesCorto),datasets:[mk('Ingresos',ing,cIng),mk('Gastos',gas,cGas)]},options:opts});
  const scroll=canvas.closest('.month-scroll');
  scroll.scrollLeft=scroll.scrollWidth;
 }
