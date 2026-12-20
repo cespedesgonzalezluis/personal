@@ -1824,7 +1824,7 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .pf-xmas-panel.v2-panel{padding:0;overflow:hidden}.pf-xmas-toolbar{justify-content:space-between;padding:9px 11px;border-bottom:1px solid var(--border)}
 .pf-xmas-toolbar input{width:min(175px,44vw)}.pf-xmas-controls :is(input,select){min-height:34px;padding:5px 8px;font-size:12px}.pf-xmas-controls select{padding-inline-end:34px}
 .pf-xmas-table{overflow:auto}.pf-xmas-table table{width:100%;border-collapse:collapse;text-align:left}.pf-xmas-table :is(td,th){padding:7px 11px;border-bottom:1px solid var(--border)}
-.pf-xmas-table th{background:var(--bg);color:var(--muted);font-size:12px}.pf-xmas-table tbody tr:last-child td{border-bottom:0}.pf-xmas-table tbody tr:hover{background:var(--surface-nested)}
+.pf-xmas-table th{background:var(--bg);color:var(--muted);font-size:12px}.pf-xmas-table tbody tr:last-child td{border-bottom:0}.pf-xmas-table tbody tr[data-edit]{cursor:pointer}.pf-xmas-table tbody tr:hover{background:var(--surface-nested)}
 .privacy-active .pf-xmas .private-amount{filter:blur(6px)}
 .pf-xmas-num{text-align:right;white-space:nowrap}.pf-xmas-edit{min-height:28px;padding:3px 7px;font-size:12px}.pf-xmas-empty{padding:20px;text-align:center;color:var(--muted)}
 #pf-xmas-report button.pf-xmas-chip{appearance:none;border:0;min-height:26px;cursor:pointer;font-family:inherit;box-shadow:none}
@@ -4607,7 +4607,7 @@ function pfChristmasDraw(content,rows,year){
    if(pfChristmasView==='gifts'){
      const order={unset:-1,pending:0,bought:1,delivered:2};
      visible.sort((a,b)=>(order[a.status]??1)-(order[b.status]??1)||a.person.trim().localeCompare(b.person.trim(),'es-CL',{sensitivity:'base'}));
-     table.innerHTML='<table><thead><tr><th>Persona</th><th>Regalo</th><th class="pf-xmas-num">Monto</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead><tbody>'+visible.map(row=>'<tr><td><strong>'+esc(row.person)+'</strong></td><td>'+esc(row.status==='unset'?'—':row.gift)+'</td><td class="pf-xmas-num private-amount">'+(row.missingAmount?'Sin monto':fmtM(row.amount))+'</td><td><button type="button" aria-haspopup="dialog" title="Editar regalo" data-edit="'+esc(row.id)+'" class="pf-xmas-chip '+esc(row.status)+'">'+esc(pfChristmasStates[row.status]||pfChristmasStates.pending)+'</button></td><td class="pf-xmas-num"><button type="button" class="btn-neutral pf-xmas-edit" data-edit="'+esc(row.id)+'">Editar</button></td></tr>').join('')+'</tbody></table>';
+     table.innerHTML='<table><thead><tr><th>Persona</th><th>Regalo</th><th class="pf-xmas-num">Monto</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead><tbody>'+visible.map(row=>'<tr data-edit="'+esc(row.id)+'"><td><strong>'+esc(row.person)+'</strong></td><td>'+esc(row.status==='unset'?'—':row.gift)+'</td><td class="pf-xmas-num private-amount">'+(row.missingAmount?'Sin monto':fmtM(row.amount))+'</td><td><button type="button" aria-haspopup="dialog" title="Editar regalo" data-edit="'+esc(row.id)+'" class="pf-xmas-chip '+esc(row.status)+'">'+esc(pfChristmasStates[row.status]||pfChristmasStates.pending)+'</button></td><td class="pf-xmas-num"><button type="button" class="btn-neutral pf-xmas-edit" data-edit="'+esc(row.id)+'">Editar</button></td></tr>').join('')+'</tbody></table>';
      return;
    }
    const groups=new Map();
