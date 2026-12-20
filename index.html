@@ -1824,6 +1824,9 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .pf-xmas-panel.v2-panel{padding:0;overflow:hidden}.pf-xmas-toolbar{justify-content:space-between;padding:9px 11px;border-bottom:1px solid var(--border)}
 .pf-xmas-toolbar input{width:min(175px,44vw)}.pf-xmas-controls :is(input,select){min-height:34px;padding:5px 8px;font-size:12px}.pf-xmas-controls select{padding-inline-end:34px}
 .pf-xmas-table{overflow:auto}.pf-xmas-table table{width:100%;border-collapse:collapse;text-align:left}.pf-xmas-table :is(td,th){padding:7px 11px;border-bottom:1px solid var(--border)}
+#pf-xmas-report [data-gift-sort]{font:inherit;color:inherit;background:transparent;border:0;padding:4px 0;cursor:pointer;white-space:nowrap}
+#pf-xmas-report [data-gift-sort] span{font-size:15px;margin-left:3px}
+#pf-xmas-report th[aria-sort] button,#pf-xmas-report [data-gift-sort]:hover{color:var(--accent)}
 .pf-xmas-table th{background:var(--bg);color:var(--muted);font-size:12px}.pf-xmas-table tbody tr:last-child td{border-bottom:0}.pf-xmas-table tbody tr[data-edit]{cursor:pointer}.pf-xmas-table tbody tr:hover{background:var(--surface-nested)}
 .privacy-active .pf-xmas .private-amount{filter:blur(6px)}
 .pf-xmas-num{text-align:right;white-space:nowrap}.pf-xmas-edit{min-height:28px;padding:3px 7px;font-size:12px}.pf-xmas-empty{padding:20px;text-align:center;color:var(--muted)}
@@ -4563,6 +4566,19 @@ const pfChristmasStates={unset:'⚪ Sin definir',pending:'⏳ Pendiente',bought:
 const pfChristmasFields='id,person,gift,amount,status';
 const pfChristmasStateOptions=Object.entries(pfChristmasStates).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('');
 const pfChristmasNormalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+let pfGiftSort='count',pfGiftDirection=-1;
+function pfGiftCompare(a,b){
+ const name=a.person.localeCompare(b.person,'es-CL',{sensitivity:'base'});
+ return pfGiftSort==='person'?name*pfGiftDirection:(a[pfGiftSort]-b[pfGiftSort])*pfGiftDirection||name;
+}
+function pfGiftHeader(key,label){
+ const active=key===pfGiftSort,asc=pfGiftDirection===1;
+ return '<th scope="col" class="'+(key==='person'?'':'pf-xmas-num')+'"'+(active?' aria-sort="'+(asc?'ascending':'descending')+'"':'')+'><button type="button" data-gift-sort="'+key+'">'+label+' <span aria-hidden="true">'+(active?(asc?'↑':'↓'):'↕')+'</span></button></th>';
+}
+function pfGiftToggle(key){
+ pfGiftDirection=key===pfGiftSort?-pfGiftDirection:key==='person'?1:-1;
+ pfGiftSort=key;
+}
 let pfChristmasYear=2026,pfChristmasView='gifts',pfChristmasRequest=0;
 async function pfChristmasRender(){
  hideTooltip();
@@ -4616,11 +4632,20 @@ function pfChristmasDraw(content,rows,year){
      if(!groups.has(key))groups.set(key,{person:row.person,count:0,amount:0});
      const group=groups.get(key);if(row.status!=='unset')group.count++;group.amount+=row.amount;
    }
-   const ranked=[...groups.values()].sort((a,b)=>b.count-a.count||a.person.localeCompare(b.person,'es'));
-   table.innerHTML='<table><thead><tr><th>Persona</th><th class="pf-xmas-num">Regalos</th><th class="pf-xmas-num">Total</th></tr></thead><tbody>'+ranked.map(row=>'<tr><td><strong>'+esc(row.person)+'</strong></td><td class="pf-xmas-num">'+row.count+'</td><td class="pf-xmas-num private-amount">'+fmtM(row.amount)+'</td></tr>').join('')+'</tbody></table>';
+   const ranked=[...groups.values()].sort(pfGiftCompare);
+   table.innerHTML='<table><thead><tr>'+pfGiftHeader('person','Persona')+pfGiftHeader('count','Regalos')+pfGiftHeader('amount','Total')+'</tr></thead><tbody>'+ranked.map(row=>'<tr><td><strong>'+esc(row.person)+'</strong></td><td class="pf-xmas-num">'+row.count+'</td><td class="pf-xmas-num private-amount">'+fmtM(row.amount)+'</td></tr>').join('')+'</tbody></table>';
  }
  content.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{pfChristmasView=button.dataset.view;fill();});
- table.onclick=event=>{const button=event.target.closest('[data-edit]');if(button)pfChristmasEdit(year,rows.find(row=>row.id===button.dataset.edit),rows);};
+ table.onclick=event=>{
+   const sort=event.target.closest('[data-gift-sort]');
+   if(sort){
+     const key=sort.dataset.giftSort;
+     pfGiftToggle(key);
+     fill();
+     table.querySelector('[data-gift-sort="'+key+'"]')?.focus({preventScroll:true});
+     return;
+   }
+   const button=event.target.closest('[data-edit]');if(button)pfChristmasEdit(year,rows.find(row=>row.id===button.dataset.edit),rows);};
  search.oninput=fill;status.onchange=fill;fill();
 }
 function pfChristmasEdit(year,row,rows){
