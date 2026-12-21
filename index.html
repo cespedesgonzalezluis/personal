@@ -1900,7 +1900,11 @@ html.silver-collapsed .sidebar .pf-load-footer{display:none}
 .sidebar #sidebar-ts [data-sync-date]{white-space:normal;line-height:1.15}
 .sidebar #sidebar-ts [data-sync-hour]{margin-left:auto;border:0;padding:0;font-weight:600}
 .sidebar .pf-sync-icon,.sidebar .pf-sync-label,.sidebar #sidebar-ts,.sidebar #sidebar-ts [data-sync-hour]{color:var(--glass-ink)}
-.sidebar .pf-sync-icon{background:none;width:17px;height:17px}
+.sidebar #sidebar-ts button.pf-sync-icon{background:transparent;width:32px;height:32px;min-height:32px;padding:0;border:0;margin:-7px -5px -7px -7px;cursor:pointer;flex:none;border-radius:9px}
+.sidebar #sidebar-ts button.pf-sync-icon:is(:hover,:focus-visible){background:#ffffff78}
+.sidebar #sidebar-ts button:disabled{cursor:progress;opacity:.65}
+@keyframes pfSyncTurn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){#sidebar-ts button:disabled svg{animation:pfSyncTurn .85s linear infinite}}
 .sidebar #sidebar-ts [data-sync-hour]{border-color:#35471650}
 .silver-edge,.silver-edge:hover{
  background:var(--glass-light)!important;color:var(--glass-ink)!important;
@@ -2297,7 +2301,7 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
     <div class="sidebar-footer pf-load-footer">
       <span class="pf-sync-label">Última actualización</span>
       <time id="sidebar-ts" class="pf-sync-card">
-        <span class="pf-sync-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 6l-3-3m0 6v-6h6"/></svg></span>
+        <button type="button" class="pf-sync-icon" aria-label="Actualizar datos" title="Actualizar datos" onclick="pfManualRefresh(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 6l-3-3m0 6v-6h6"/></svg></button>
         <span data-sync-date>—</span><span data-sync-hour hidden></span>
       </time>
     </div>
@@ -2785,9 +2789,9 @@ async function pfLoadModules(){
 let pfMonthlyVersion=null,pfMonthlyBusy=false;
 async function pfMonthlyLoad(){
  if(!pfUser)throw Error('Sesión requerida');
- const read=async()=>{const {data,error}=await pfClient.from('monthly_snapshot').select('movements,updated_at').eq('user_id',pfUser.id).maybeSingle();if(error)throw error;pfMonthlyVersion=data?.updated_at;return data?.movements;};
+ const read=async()=>{const {data,error}=await pfClient.from('monthly_snapshot').select('movements,updated_at').eq('user_id',pfUser.id).maybeSingle();if(error)throw error;return data;};
  const saved=await read();
- if(!Array.isArray(saved))throw Error('Faltan los movimientos mensuales en Supabase');
+ if(!Array.isArray(saved?.movements))throw Error('Faltan los movimientos mensuales en Supabase');
  return saved;
 }
 const tcPurchaseFields='id,description,purchase_date,total_clp,installments,first_due_month,pending_responsible,from_monthly_report';
@@ -3113,13 +3117,36 @@ function pfRefreshLoadAge(){
   pfAgeTimer=setTimeout(pfRefreshLoadAge,60000-Math.max(0,now-loaded)%60000);
 }
 document.addEventListener('visibilitychange',pfRefreshLoadAge);
-async function loadData(){
+async function pfManualRefresh(button){
+ if(button.disabled||!pfUser||pfBooting)return;
+ const user=pfUser.id,content=document.getElementById('page-content');
+ const wasInert=content.inert;
+ button.disabled=true;button.setAttribute('aria-busy','true');
+ content.inert=true;
+ try{
+   await pfFlush();await pfCalcFlush();
+   if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||pfMonthlyBusy){
+     pfToast('Cambios pendientes','error','Espera a que termine el guardado y vuelve a intentar.');return;
+   }
+   if(pfUser?.id!==user)return;
+   await pfCalcLoad();
+   await loadData(true);
+   if(pfUser?.id===user)pfToast('Datos actualizados','success');
+ }catch(e){
+   pfToast('No se pudo actualizar','error','Revisa la conexión e inténtalo de nuevo.');
+ }finally{
+   content.inert=wasInert;button.disabled=false;button.removeAttribute('aria-busy');
+ }
+}
+async function loadData(manual=false){
   try{
     Object.keys(TIPO_COLOR_POOL).forEach(k=>delete TIPO_COLOR_POOL[k]);
     const[monthlyMovements,rowsTC,[rowsCred,rowsMama,rowsNewMama,rowsPend],creditStatuses]=await Promise.all([
       pfMonthlyLoad(),pfCreditCardLoad(),pfLoadModules(),tcLoadStatuses()
     ]);
-    rawData=monthlyMovements;
+    await pfMergeSettings();
+    pfMonthlyVersion=monthlyMovements.updated_at;
+    rawData=monthlyMovements.movements;
 
     tcData=rowsTC;
 
@@ -3135,13 +3162,19 @@ async function loadData(){
     pfStatuses=creditStatuses;
     pendRebuild();
 
-    otrosData={};
-    await pfMergeSettings();
+
     creditApplyAdjustments();
     months=[...new Set(rawData.map(r=>r.mes))].sort((a,b)=>monthKey(a)-monthKey(b));
     selMonth=months.includes(portalRead('month'))?portalRead('month'):months[months.length-1];
     tcFiltroMes=portalRead('tc-month');tcFiltroMov=portalRead('tc-mov');pendDistFiltro=portalRead('pend-filter');
     document.getElementById('month-select').innerHTML=months.map(m=>`<option value="${m}"${m===selMonth?' selected':''}>${fmtMesLabel(m)}</option>`).join('');
+    if(manual){
+      const tab=document.documentElement.dataset.page;
+      if(tab==='peso'){if(await pfWeight()===false)throw Error('Peso');}
+      else if(tab==='navidad'){if(await pfChristmasRender()===false)throw Error('Navidad');}
+      else if(tab==='configuracion')pfRenderSettings();
+      else portalRestore();
+    }
     const now=new Date();
     const timestamp=document.getElementById('sidebar-ts');
     const timeZone='America/Santiago';
@@ -3153,8 +3186,11 @@ async function loadData(){
     pfRefreshLoadAge();
     const hourLabel=timestamp.querySelector('[data-sync-hour]');
     hourLabel.textContent=hour;hourLabel.hidden=false;
-    if(document.querySelector('.nav-item.active')?.dataset.tab!=='configuracion')portalRestore();else pfPlanRefreshIncome();
+    if(!manual){
+      if(document.querySelector('.nav-item.active')?.dataset.tab!=='configuracion')portalRestore();else pfPlanRefreshIncome();
+    }
   }catch(e){
+    if(manual)throw e;
     if(document.querySelector('.nav-item.active')?.dataset.tab==='configuracion')return;
     document.getElementById('page-content').innerHTML=`<div class="error-box">Error al cargar datos.<br><small style="opacity:.7">${esc(e.message)}</small><div><button class="v2-link" onclick="loadData()">Reintentar</button></div></div>`;
   }
@@ -4668,7 +4704,7 @@ async function pfChristmasRender(){
    if(!page.isConnected)return;
    content.textContent='No se pudieron cargar los regalos. ';
    const retry=document.createElement('button');retry.type='button';retry.textContent='Reintentar';retry.onclick=()=>pfChristmasRender();content.append(retry);
-   pfToast('No se pudieron cargar los regalos','error');
+   pfToast('No se pudieron cargar los regalos','error');return false;
  }
 }
 function pfChristmasDraw(content,rows,year){
@@ -4817,7 +4853,7 @@ async function pfWeight(initialRange=90){
    }
  }catch(e){
    page.innerHTML='<div class="x-card">No se pudo cargar el historial. <button class="btn-neutral">Reintentar</button></div>';
-   page.querySelector('button').onclick=()=>pfWeight();return;
+   page.querySelector('button').onclick=()=>pfWeight();return false;
  }
  const last=rows.at(-1),height=last?.height_cm??180;
  const kg=v=>wtNum(v)+' kg';
