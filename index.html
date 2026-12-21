@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Personal Finance</title>
+<title>Personal One</title>
 <meta name="theme-color" content="#bcca72">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Finance">
+<meta name="apple-mobile-web-app-title" content="Personal One">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -2060,7 +2060,7 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 @media(max-width:560px){#pf-bio-settings .pf-bio-actions{display:grid;grid-template-columns:1fr;width:100%}}
 </style>
 <script id="pf-biometric-js">
-/* Personal Finance: passkeys and opt-in local privacy lock. */
+/* Personal One: passkeys and opt-in local privacy lock. */
 (() => {
   'use strict';
   const KEY='personal-finance-biometric-lock-v1';
@@ -2242,7 +2242,7 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
  <section class="pf-l-panel" aria-labelledby="pf-l-title">
   <div class="pf-login-card">
    <span class="pf-login-mark pf-l-mark2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" opacity=".35"/><path d="M4.6 15.4a8.5 8.5 0 0 1 12.1-10.5M8.3 19.6A8.5 8.5 0 0 0 20 9.1"/></svg></span>
-   <h2 id="pf-l-title">Personal Finance</h2>
+   <h2 id="pf-l-title">Personal One</h2>
    <p class="pf-l-sub">Inicia sesión para acceder a tus finanzas.</p>
    <button id="pf-passkey" type="button" hidden disabled><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3M8 9h.01M16 9h.01M12 9v4h1M8 15c2 2 6 2 8 0"/></svg><span>Ingresar con clave de acceso</span></button>
    <p id="pf-passkey-note" hidden>Face ID, Touch ID o código del dispositivo.</p>
@@ -2267,7 +2267,7 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
     <div class="sidebar-logo">
       <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" opacity=".35"/><path d="M4.6 15.4a8.5 8.5 0 0 1 12.1-10.5M8.3 19.6A8.5 8.5 0 0 0 20 9.1"/></svg></div>
       <div>
-        <div class="sidebar-logo-title">Personal Finance</div>
+        <div class="sidebar-logo-title">Personal One</div>
         
       </div>
     </div>
@@ -4898,7 +4898,7 @@ function setTab(tab,btn,push=true){
   }
   document.getElementById('hamburger').classList.toggle('has-active-page',!mobileTabs.some(target=>target.dataset.mobileRoute===tab));
   if(push) window.scrollTo(0,0);
-  document.title=`Personal Finance · ${TAB_TITLES[tab]||tab}`;
+  document.title=`Personal One · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
   const pages={configuracion:pfRenderSettings,calculadoras:pfRenderSettings,inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMamaHub,pendientes:renderPendientes,navidad:pfChristmasRender,peso:pfWeight};
   if(pages[tab]) {
@@ -5205,4 +5205,4 @@ pfBoot();
 </body>
 </html>
 
-<!-- Personal Finance 2.9.4 -->
+<!-- Personal One 2.9.4 -->
