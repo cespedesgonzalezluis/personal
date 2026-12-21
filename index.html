@@ -2218,6 +2218,23 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
   window.PFBio={init,enabled,busy:()=>working||booting,setBooting:v=>{booting=v;sync();},authenticated,clearView,renderSettings,beginGoogle,cancelGoogle,consumeGoogleReturn};
 })();
 </script>
+<style>
+.privacy-active #pf-weight .private-amount{filter:blur(6px)}
+#pf-weight{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+#pf-weight .x-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#pf-weight .wt-plot{height:clamp(220px,32vh,340px);position:relative}
+#pf-weight .x-head,#pf-weight header,.wt-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#pf-weight .wt-foot{margin-top:12px;padding:12px;background:var(--surface-nested);border-radius:12px;font-size:14px}
+#pf-weight .wt-foot small{color:var(--muted)}
+#pf-weight .wt-row{display:grid;grid-template-columns:1.4fr 1fr .7fr 14px;gap:6px;align-items:center;text-align:left;width:100%;padding:12px 6px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:14px}
+#pf-weight .wt-row>*:not(:first-child){text-align:right}
+#pf-weight button.wt-row{cursor:pointer}
+#pf-weight button.wt-row:hover{background:var(--surface-nested)}
+#pf-weight .wt-label{color:var(--muted);font-size:12px;font-weight:600}
+#pf-weight .wt-empty{text-align:center;padding:38px 12px;background:var(--surface-nested);border-radius:12px}
+@media(max-width:900px){#pf-weight .x-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-width:540px){#pf-weight .x-stat{display:block;padding:10px;min-width:0}#pf-weight .x-ico{display:none}#pf-weight .x-stat strong{font-size:18px}#pf-weight .wt-row{font-size:12px;padding-inline:0}}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -2270,6 +2287,7 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="silver-nav-label">Mamá</span></button>
 
       <button class="nav-item" data-module="navidad" onclick="setTab('navidad',this)" aria-label="Navidad" data-hint="Navidad"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14m0-14S6 8 6 4c0-3 6 0 6 3zm0 0s6 1 6-3c0-3-6 0-6 3z"/></svg><span class="silver-nav-label">Navidad</span></button>
+      <button class="nav-item" data-module="peso" onclick="setTab('peso',this)" aria-label="Peso" data-hint="Peso"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 9q5-4 10 0M12 12l2-4"/></svg><span class="silver-nav-label">Peso</span></button>
       <div class="sidebar-nav-bottom"><button class="nav-item" data-module="configuracion" onclick="setTab('configuracion',this)" aria-label="Parámetros" data-hint="Parámetros"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg><span class="silver-nav-label">Parámetros</span></button>
 <button class="sidebar-action" id="pf-logout" type="button" onclick="pfLogout()" aria-label="Cerrar sesión" data-hint="Cerrar sesión"><svg class="sidebar-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m12-8h6v16h-6"/></svg><span class="sidebar-action-label">Cerrar sesión</span></button></div>
     </nav>
@@ -4544,7 +4562,7 @@ document.addEventListener('keydown',event=>{
   closeAllDropdowns();
   if(document.getElementById('sidebar').classList.contains('open'))closeSidebar(true);
 });
-const TAB_TITLES={navidad:'Navidad',configuracion:'Parámetros',calculadoras:'Parámetros',inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta de Crédito',creditos:'Créditos',pendientes:'Pendientes',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
+const TAB_TITLES={peso:'Peso',navidad:'Navidad',configuracion:'Parámetros',calculadoras:'Parámetros',inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta de Crédito',creditos:'Créditos',pendientes:'Pendientes',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
 function portalRead(k){try{return localStorage.getItem('personal-'+k)||''}catch(e){return ''}}
 function portalSave(k,v){try{localStorage.setItem('personal-'+k,v||'')}catch(e){}}
 function portalRoute(tab){return [...document.querySelectorAll('.nav-item')].find(b=>b.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"))}
@@ -4758,6 +4776,114 @@ function pfChristmasEdit(year,row,rows){
  document.body.append(d);d.showModal();fields.person.focus();
 }
 
+const wtDay=d=>Date.parse(d+'T00:00:00Z')/86400000;
+const wtDate=(x,full=false)=>new Date(x*86400000).toLocaleDateString('es-CL',{timeZone:'UTC',day:'numeric',month:'short',year:full?'numeric':undefined});
+const wtNum=n=>Number(n).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2});
+const wtBMI=r=>wtNum(r.kg/(r.height_cm/100)**2);
+function wtStats(rows){
+ const pts=rows.map(r=>({x:wtDay(r.measured_on),y:Number(r.kg)})),last=pts.at(-1);
+ const mean=pts.length?pts.reduce((s,p)=>s+p.y,0)/pts.length:null;
+ let estimate=null;
+ if(last){
+   const recent=pts.filter(p=>last.x-p.x<56);
+   if(recent.length>=4&&last.x-recent[0].x>=21){
+     const mx=recent.reduce((s,p)=>s+p.x,0)/recent.length,my=recent.reduce((s,p)=>s+p.y,0)/recent.length;
+     const slope=recent.reduce((s,p)=>s+(p.x-mx)*(p.y-my),0)/recent.reduce((s,p)=>s+(p.x-mx)**2,0);
+     const y=my+slope*(last.x+7-mx);
+     if(y>0&&y<1000)estimate={x:last.x+7,y};
+   }
+ }
+ return {pts,mean,estimate};
+}
+async function pfWeight(initialRange=90){
+ hideTooltip();destroyChart('weight');
+ const user=pfUser.id,root=document.getElementById('page-content');
+ root.innerHTML='<div id="pf-weight" class="workspace-stack"><p role="status">Cargando registros…</p></div>';
+ const page=root.firstElementChild,rows=[],today=tcToday();
+ let range=initialRange,forecast=false,limit=12;
+ const db=()=>pfClient.from('weight_entries');
+ try{
+   for(let offset=0;;offset+=250){
+     const {data,error}=await db().select('measured_on,kg,height_cm').eq('user_id',user).order('measured_on').range(offset,offset+249);
+     if(error)throw error;
+     if(!page.isConnected||pfUser?.id!==user)return;
+     rows.push(...data);if(data.length<250)break;
+   }
+ }catch(e){
+   page.innerHTML='<div class="x-card">No se pudo cargar el historial. <button class="btn-neutral">Reintentar</button></div>';
+   page.querySelector('button').onclick=()=>pfWeight();return;
+ }
+ const last=rows.at(-1),height=last?.height_cm??180;
+ const kg=v=>wtNum(v)+' kg';
+ function draw(){
+   destroyChart('weight');
+   const list=rows.filter(r=>!range||wtDay(r.measured_on)>wtDay(today)-range);
+   const {pts,mean,estimate}=wtStats(list);
+   const canProject=estimate&&estimate.x>wtDay(today);
+   const span=range?'Últimos '+range+' días':'Todo el historial';
+   const stat=(title,value,path,note)=>tcOverviewStat(title,'<span class="private-amount">'+value+'</span>',path,note);
+   page.innerHTML=`<header class="app-page-header"><div><h1>Peso</h1><div class="v2-muted">Altura · ${wtNum(height/100)} m</div></div><button class="pf-move-primary" data-new>+ Registrar peso</button></header>
+   <div class="x-kpis">
+   ${stat('Último peso',last?kg(last.kg):'—','<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 9q5-4 10 0M12 12l2-4"/>',last?wtDate(wtDay(last.measured_on),true):'Sin registros')}
+   ${stat('Peso promedio',mean==null?'—':kg(mean),'<path d="M4 18V9m8 9V4m8 14v-6M2 21h20"/>',span)}
+   ${stat('IMC',last?wtBMI(last):'—','<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>','Último registro · kg/m²')}
+   ${stat('Registros',list.length,'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/>',span)}
+   </div>
+   <section class="x-card"><div class="x-head"><h2>Evolución del peso</h2><div class="tc-analysis-tabs">${[30,90,365,0].map(n=>'<button data-range="'+n+'" aria-pressed="'+(n===range)+'">'+(n?n+' días':'Todo')+'</button>').join('')}</div></div>
+   ${pts.length?'<div class="wt-plot private-amount"><canvas aria-label="Peso en kilogramos por fecha" role="img"></canvas></div>':'<p class="wt-empty">'+(last?'No hay registros en este período. Prueba con «Todo».':'Registra tu primera medición para comenzar el historial.')+'</p>'}
+   <div class="wt-foot">${canProject?'<label><input type="checkbox" '+(forecast?'checked':'')+'> Proyección a 7 días</label> '+(forecast?'<b class="private-amount">'+wtDate(estimate.x)+' · '+kg(estimate.y)+'</b>':'')+'<small>Tendencia lineal de hasta 8 semanas del período. Es una estimación, no una meta.</small>':'<small>Proyección a 7 días disponible con 4 registros en al menos 3 semanas dentro de las últimas 8 semanas del período y una medición en los últimos 7 días.</small>'}</div></section>
+   <section class="x-card"><div class="x-head"><h2>Historial</h2><span class="v2-muted">${span}</span></div>
+   <div class="wt-row wt-label"><span>Fecha</span><span>Peso</span><span>IMC</span><span></span></div>
+   ${list.slice(-limit).reverse().map((r,i)=>`<button class="wt-row" data-index="${list.length-1-i}" aria-label="Editar registro del ${wtDate(wtDay(r.measured_on),true)}"><span>${wtDate(wtDay(r.measured_on),true)}</span><b class="private-amount">${kg(r.kg)}</b><span class="private-amount">${wtBMI(r)}</span><span>›</span></button>`).join('')}
+   ${list.length>limit?'<button class="btn-neutral" data-more>Ver más</button>':''}
+   <p class="v2-muted">El IMC se calcula con la altura de cada registro. Por sí solo no determina tu estado de salud.</p></section>`;
+   page.querySelector('[data-new]').onclick=()=>edit();
+   page.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>edit(list[+b.dataset.index]));
+   page.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{range=+b.dataset.range;limit=12;draw()});
+   const more=page.querySelector('[data-more]');if(more)more.onclick=()=>{limit+=12;draw()};
+   const toggle=page.querySelector('input');if(toggle)toggle.onchange=()=>{forecast=toggle.checked;draw()};
+   if(!pts.length)return;
+   const sets=[{label:'Peso',data:pts,borderColor:'#61751e',backgroundColor:'#becd7828',pointBackgroundColor:'#61751e',pointRadius:pts.length>80?2:4,fill:'start',borderWidth:2.5}];
+   if(canProject&&forecast)sets.push({label:'Estimación',data:[pts.at(-1),estimate],borderDash:[5,5],borderColor:'#607b85',pointRadius:[0,4],fill:false});
+   charts.weight=new Chart(page.querySelector('canvas'),{type:'line',data:{labels:pts.map(p=>p.x),datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'nearest',axis:'x'},scales:{x:{type:'linear',grid:{display:false},min:pts.length===1?pts[0].x-1:undefined,max:pts.length===1?pts[0].x+1:undefined,ticks:{precision:0,maxTicksLimit:page.clientWidth<560?4:9,callback:v=>wtDate(v,range===0)}},y:{grace:'12%',ticks:{maxTicksLimit:6,callback:v=>kg(v)}}},plugins:{legend:{display:false},tooltip:{filter:i=>!i.datasetIndex||i.dataIndex>0,callbacks:{title:a=>a.length?wtDate(a[0].parsed.x,true):'',label:i=>i.dataset.label+' · '+kg(i.parsed.y)}}}}});
+ }
+ function edit(row){
+   const d=document.createElement('dialog');d.className='pf-move-dialog';
+   d.setAttribute('aria-labelledby','wt-title');
+   d.innerHTML=`<form><h2 id="wt-title">${row?'Editar registro':'Registrar peso'}</h2>
+   <label>Fecha<input type="date" name="day" required max="${today}" value="${row?.measured_on||today}"></label>
+   <label>Peso (kg)<input type="text" inputmode="decimal" name="kg" data-private-amount required placeholder="0,00" value="${row?wtNum(row.kg):''}"></label>
+   <label>Altura (cm)<input type="text" inputmode="decimal" name="cm" required value="${String(row?.height_cm??height).replace('.',',')}"></label>
+   <small>Un registro por día. La altura se guarda con cada medición.</small><div class="pf-move-status" role="status"></div>
+   <div class="pf-move-actions">${row?'<button type="button" data-remove>Eliminar</button>':''}<span></span><button type="button" data-close>Cancelar</button><button type="submit">Guardar</button></div></form>`;
+   const f=d.querySelector('form'),el=f.elements,msg=f.querySelector('[role=status]');
+   let busy=false;
+   f.querySelector('[data-close]').onclick=()=>d.close();
+   d.oncancel=e=>{if(busy)e.preventDefault()};d.onclose=()=>d.remove();
+   async function submit(remove){
+     if(busy||pfUser?.id!==user)return;
+     const day=el.day.value,k=el.kg.value.trim().replace(',','.'),h=el.cm.value.trim().replace(',','.');
+     if(!remove){
+       if(!/^\d{1,3}(\.\d{1,2})?$/.test(k)||+k<=0){msg.textContent='Ingresa el peso en kg con hasta dos decimales.';return}
+       if(!/^\d{1,3}(\.\d)?$/.test(h)||+h<=0||+h>=300){msg.textContent='Revisa la altura en centímetros.';return}
+       if(day!==row?.measured_on&&rows.some(r=>r.measured_on===day)){msg.textContent='Ya hay un registro para esa fecha. Puedes editarlo en el historial.';return}
+     }else if(!await pfConfirm('¿Eliminar registro?',wtDate(wtDay(row.measured_on),true),'Eliminar'))return;
+     busy=true;f.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+     try{
+       const data={measured_on:day,kg:+k,height_cm:+h};
+       const q=row?(remove?db().delete():db().update(data)).eq('user_id',user).eq('measured_on',row.measured_on).eq('kg',row.kg).eq('height_cm',row.height_cm):db().insert({...data,user_id:user});
+       const {error}=await q.select('measured_on').single();if(error)throw error;
+       d.close();if(page.isConnected){if(!remove&&wtDay(day)<=wtDay(today)-range)range=0;await pfWeight(range);pfToast(remove?'Registro eliminado':'Registro guardado','success')}
+     }catch(err){msg.textContent=err.code==='23505'?'Ya existe una medición en esa fecha.':'No se pudo guardar. Recarga el historial e inténtalo de nuevo.'}
+     finally{busy=false;f.querySelectorAll('button,input').forEach(b=>b.disabled=false)}
+   }
+   f.onsubmit=e=>{e.preventDefault();submit(false)};
+   if(row)f.querySelector('[data-remove]').onclick=()=>submit(true);
+   document.body.append(d);d.showModal();el.kg.focus();
+ }
+ draw();
+}
+
 function setTab(tab,btn,push=true){
   if(tab==='calculadoras'){tab='configuracion';btn=portalRoute('configuracion')||btn;}
   if(tab==='ahorroMama'){mamaView='ahorro';portalSave('mama-view','ahorro');tab='mama';btn=portalRoute('mama')||btn;}
@@ -4774,7 +4900,7 @@ function setTab(tab,btn,push=true){
   if(push) window.scrollTo(0,0);
   document.title=`Personal Finance · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
-  const pages={configuracion:pfRenderSettings,calculadoras:pfRenderSettings,inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMamaHub,pendientes:renderPendientes,navidad:pfChristmasRender};
+  const pages={configuracion:pfRenderSettings,calculadoras:pfRenderSettings,inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMamaHub,pendientes:renderPendientes,navidad:pfChristmasRender,peso:pfWeight};
   if(pages[tab]) {
     pages[tab]();
     if(push)document.getElementById('page-content').focus({preventScroll:true});
