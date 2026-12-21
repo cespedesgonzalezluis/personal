@@ -1826,6 +1826,17 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 .pf-xmas-stats small,.pf-xmas-stats strong{display:block}.pf-xmas-stats small{opacity:.88}.pf-xmas-stats strong{font-size:clamp(16px,3vw,24px);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pf-xmas-panel.v2-panel{padding:0;overflow:hidden}.pf-xmas-toolbar{justify-content:space-between;padding:9px 11px;border-bottom:1px solid var(--border)}
 .pf-xmas-toolbar input{width:min(175px,44vw)}.pf-xmas-controls :is(input,select){min-height:34px;padding:5px 8px;font-size:12px}.pf-xmas-controls select{padding-inline-end:34px}
+.pf-xmas-table [data-person-row]{cursor:pointer}
+#pf-xmas-report :is(.pf-person-toggle,.pf-gift-item){display:flex;align-items:center;gap:10px;font:inherit;color:inherit;text-align:left;background:transparent;cursor:pointer;border:0;padding:4px 0;min-height:32px}
+#pf-xmas-report .pf-person-toggle{font-weight:700}
+.pf-person-toggle span{font-size:20px;line-height:1;color:var(--accent)}
+.pf-person-toggle[aria-expanded=true] span{transform:rotate(90deg)}
+#pf-xmas-report .pf-gift-detail td{background:var(--surface-nested);padding-block:4px}
+#pf-xmas-report .pf-gift-item{width:100%;justify-content:space-between;padding-left:20px;font-size:13px}
+#pf-xmas-report .pf-gift-item span{overflow-wrap:anywhere}
+#pf-xmas-report .pf-gift-item strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+#pf-xmas-report .pf-gift-item:hover span{text-decoration:underline}
+#pf-xmas-report .pf-gift-item+.pf-gift-item{border-top:1px solid var(--border)}
 .pf-xmas-table{overflow:auto}.pf-xmas-table table{width:100%;border-collapse:collapse;text-align:left}.pf-xmas-table :is(td,th){padding:7px 11px;border-bottom:1px solid var(--border)}
 #pf-xmas-report [data-gift-sort]{font:inherit;color:inherit;background:transparent;border:0;padding:4px 0;cursor:pointer;white-space:nowrap}
 #pf-xmas-report [data-gift-sort] span{font-size:15px;margin-left:3px}
@@ -4647,6 +4658,7 @@ function pfChristmasDraw(content,rows,year){
    tcOverviewStat('Total Registrado',fmtM(sum),'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>')+
    tcOverviewStat('Comprados',bought+' de '+rows.filter(r=>r.status!=='unset').length,'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+
    '</section><section class="x-card pf-xmas-panel"><div class="pf-xmas-toolbar"><div class="tc-analysis-tabs"><button type="button" data-view="gifts">Regalos</button><button type="button" data-view="summary">Resumen por Persona</button></div><div class="pf-xmas-controls"><input type="search" aria-label="Buscar persona o regalo" placeholder="Buscar persona o regalo"><select aria-label="Filtrar por estado"><option value="">Todos los estados</option>'+pfChristmasStateOptions+'</select></div></div><div class="pf-xmas-table"></div></section>';
+ const expanded=new Set();
  const table=content.querySelector('.pf-xmas-table'),search=content.querySelector('input'),status=content.querySelector('select');
  function fill(){
    content.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===pfChristmasView)));
@@ -4662,14 +4674,29 @@ function pfChristmasDraw(content,rows,year){
    const groups=new Map();
    for(const row of visible){
      const key=pfChristmasNormalize(row.person);
-     if(!groups.has(key))groups.set(key,{person:row.person,count:0,amount:0});
-     const group=groups.get(key);if(row.status!=='unset')group.count++;group.amount+=row.amount;
+     if(!groups.has(key))groups.set(key,{person:row.person,count:0,amount:0,items:[]});
+     const group=groups.get(key);group.items.push(row);if(row.status!=='unset')group.count++;group.amount+=row.amount;
    }
    const ranked=[...groups.values()].sort(pfGiftCompare);
-   table.innerHTML='<table><thead><tr>'+pfGiftHeader('person','Persona')+pfGiftHeader('count','Regalos')+pfGiftHeader('amount','Total')+'</tr></thead><tbody>'+ranked.map(row=>'<tr><td><strong>'+esc(row.person)+'</strong></td><td class="pf-xmas-num">'+row.count+'</td><td class="pf-xmas-num private-amount">'+fmtM(row.amount)+'</td></tr>').join('')+'</tbody></table>';
+   table.innerHTML='<table><thead><tr>'+pfGiftHeader('person','Persona')+pfGiftHeader('count','Regalos')+pfGiftHeader('amount','Total')+'</tr></thead><tbody>'+ranked.map((group,i)=>{
+     const id='pf-gifts-'+i,open=expanded.has(pfChristmasNormalize(group.person));
+     const items=group.items.map(item=>`<button type="button" class="pf-gift-item" data-edit="${esc(item.id)}" aria-haspopup="dialog">
+       <span>${item.status==='unset'?'Sin definir':esc(item.gift)}</span><strong class="private-amount">${item.missingAmount?'Sin monto':fmtM(item.amount)}</strong>
+     </button>`).join('');
+     return `<tr data-person-row><td><button type="button" class="pf-person-toggle" aria-expanded="${open}" aria-controls="${id}"><span aria-hidden="true">›</span>${esc(group.person)}</button></td><td class="pf-xmas-num">${group.count}</td><td class="pf-xmas-num private-amount">${fmtM(group.amount)}</td></tr>
+       <tr id="${id}" class="pf-gift-detail"${open?'':' hidden'}><td colspan="3">${items}</td></tr>`;
+   }).join('')+'</tbody></table>';
  }
  content.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{pfChristmasView=button.dataset.view;fill();});
  table.onclick=event=>{
+   const personRow=event.target.closest('[data-person-row]');
+   if(personRow){
+     const toggle=personRow.querySelector('button'),detail=personRow.nextElementSibling;
+     const key=pfChristmasNormalize(toggle.lastChild.textContent),open=detail.hidden;
+     if(open)expanded.add(key);else expanded.delete(key);
+     toggle.setAttribute('aria-expanded',String(open));detail.hidden=!open;
+     return;
+   }
    const sort=event.target.closest('[data-gift-sort]');
    if(sort){
      const key=sort.dataset.giftSort;
