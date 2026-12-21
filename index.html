@@ -3155,7 +3155,7 @@ function buildDistSegs(mes){
 }
 
 // ── PÁGINA: MENSUAL ──
-function onMonthChange(){selMonth=document.getElementById('month-select').value;portalSave('month',selMonth); const tab=document.querySelector('.nav-item.active')?.dataset?.tab||'mensual'; if(tab==='mensual') renderPage();else if(tab==='inicio')renderOverview();}
+function onMonthChange(){pfChartChoices.delete('monthly');selMonth=document.getElementById('month-select').value;portalSave('month',selMonth); const tab=document.querySelector('.nav-item.active')?.dataset?.tab||'mensual'; if(tab==='mensual') renderPage();else if(tab==='inicio')renderOverview();}
 function setEvoRange(n,btn){
   evoRange=n;
   document.querySelectorAll('[data-scope="evo"] .period-btn').forEach(b=>{
@@ -3168,6 +3168,21 @@ let monthlyMode=portalRead('monthly-mode')||'general',monthlySort=portalRead('mo
 function monthlyPref(k,v){if(k==='mode')monthlyMode=v;else if(k==='sort')monthlySort=v;portalSave('monthly-'+k,v);renderPage()}
 document.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.activeElement!==document.body||document.querySelector('dialog[open]'))return;if(document.querySelector('.nav-item.active')?.dataset?.module!=='mensual')return;monthlyStep(e.key==='ArrowLeft'?-1:1)});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.monthly-group')||!d.open)return;document.querySelectorAll('details.monthly-group[open]').forEach(o=>{if(o!==d)o.open=false})},true);
+const pfChartChoices=new Map();
+function pfChartPick(chart,event,keys,scope,current,select){
+ const hit=chart.getElementsAtEventForMode(event,'nearest',{intersect:true},false)[0];
+ const key=hit?keys[hit.index]:null;
+ const saved=pfChartChoices.get(scope);
+ const active=saved&&saved.selected===current;
+ if(!key||key===current){
+   pfChartChoices.delete(scope);
+   if(active){hideTooltip();select(saved.original);}
+   return;
+ }
+ pfChartChoices.set(scope,{original:active?saved.original:current,selected:key});
+ hideTooltip();
+ select(key);
+}
 function monthlyStep(n){const m=months[months.indexOf(selMonth)+n];if(m)v2ChangePeriod(m)}
 async function pfMonthlyWrite(next,version,target,card=null,removeIds=[]){
  if(pfMonthlyBusy)throw Error('Hay un guardado en curso. Intenta nuevamente.');
@@ -3484,7 +3499,7 @@ function renderEvoChart(){
  const green=getComputedStyle(document.documentElement).getPropertyValue('--green').trim()||silverColor('--green'),red=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||silverColor('--red');
  const specs=monthlyMode==='result'?[{label:'Resultado',color:green,data:values.map(v=>v.ing-v.gasto)}]:monthlyMode==='expenses'?[{label:'Gastos',color:red,data:values.map(v=>v.gasto)},{label:'Tarjeta de Crédito',color:silverColor('--tc'),data:values.map(v=>v.tc)}]:[{label:'Ingresos',color:green,data:values.map(v=>v.ing)},{label:'Gastos',color:red,data:values.map(v=>v.gasto)},{label:'Tarjeta de Crédito',color:silverColor('--tc'),data:values.map(v=>v.tc)}];
  const tt=makeExternalTooltip(j=>fmtMesLabel(slice[j]),j=>specs.map(d=>({color:monthlyMode==='result'&&d.data[j]<0?red:d.color,label:d.label,val:(d.data[j]<0?'−':'')+fmtM(Math.abs(d.data[j]))})));
- const opts=stdBarOptions(tt);opts.layout={padding:{top:25,bottom:12}};opts.scales.y.ticks.callback=v=>(v<0?'−':'')+fmtM(Math.abs(v),true);opts.onClick=(ev,els,ch)=>{const hit=ch.getElementsAtEventForMode(ev,'index',{intersect:false},false)[0];if(hit&&slice[hit.index]!==selMonth)v2ChangePeriod(slice[hit.index])};
+ const opts=stdBarOptions(tt);opts.layout={padding:{top:25,bottom:12}};opts.scales.y.ticks.callback=v=>(v<0?'−':'')+fmtM(Math.abs(v),true);opts.onClick=(ev,els,ch)=>pfChartPick(ch,ev,slice,'monthly',selMonth,m=>v2ChangePeriod(m,true));
  const chartSize=document.getElementById('monthly-chart-size');if(chartSize)chartSize.style.minWidth=Math.max(320,slice.length*(monthlyMode==='general'?150:monthlyMode==='expenses'?120:80))+'px';
  const canvas=document.getElementById('chartEvo');
  if(!chartReady(canvas,slice.length>0))return;
@@ -3618,11 +3633,13 @@ ${tcData.length?'':debugBox}
       const opts=stdBarOptions(tooltip);
       opts.layout={padding:{top:22,bottom:8}};
       opts.onClick=(event,_,chart)=>{
-        const hit=chart.getElementsAtEventForMode(event,'index',{intersect:false},false)[0];
-        if(!hit||!spendSeries[hit.index])return;
-        tcSpendPoint=spendSeries[hit.index][0];
+        const hit=chart.getElementsAtEventForMode(event,'nearest',{intersect:true},false)[0];
+        const key=hit?spendSeries[hit.index]?.[0]:'';
+        if(!key&&!tcSpendPoint)return;
+        tcSpendPoint=key&&key!==tcSpendPoint?key:'';
+        hideTooltip();
         renderTC();
-        document.querySelector('#pf-card-report .tc-chart-detail')?.scrollIntoView({block:'nearest'});
+        if(tcSpendPoint)document.querySelector('#pf-card-report .tc-chart-detail')?.scrollIntoView({block:'nearest'});
       };
       charts.tc=new Chart(canvas,{type:'bar',plugins:[TI_LABELS],data:{
         labels:spendSeries.map(([key])=>spendLabel(key)),
@@ -4189,7 +4206,7 @@ function mamaDrawChart(key,canvasId,range,saldoPorMes,view){
     ]},
     options:{...base,layout:{padding:{top:30,bottom:6}},
       onHover:(e,els)=>{canvas.style.cursor='pointer'},
-      onClick:(e,els,chart)=>{const pts=chart.getElementsAtEventForMode(e,'index',{intersect:false},true);if(pts.length)mamaPick(view,slice[pts[0].index].mes)},
+      onClick:(e,els,chart)=>pfChartPick(chart,e,slice.map(s=>s.mes),'mama-'+view,mamaSel[view],m=>mamaPick(view,m)),
       scales:{x:base.scales.x,y:{...base.scales.y,beginAtZero:true,ticks:{...base.scales.y.ticks,maxTicksLimit:5}},
         ySaldo:{position:'right',beginAtZero:true,border:{display:false},grid:{display:false},ticks:{font:{family:SF,size:11},color:VIOLET,maxTicksLimit:5,callback:v=>fmtM(v,true)}}}}});
 }
@@ -4780,7 +4797,7 @@ function applyPrivacy(){
 let v2ResponsibleLabels=[];
 function v2SelectResponsible(btn){const label=v2ResponsibleLabels[Number(btn.dataset.respIndex)];if(label!==undefined)setPendFiltro(label);}
 function v2Go(tab){const b=[...document.querySelectorAll('.nav-item')].find(el=>el.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"));if(b)setTab(tab,b);}
-function v2ChangePeriod(value){selMonth=value;portalSave('month',value);document.getElementById('month-select').value=value;const tab=document.querySelector('.nav-item.active')?.dataset.tab; if(tab==='inicio')renderOverview();else renderPage();}
+function v2ChangePeriod(value,viaChart=false){if(!viaChart)pfChartChoices.delete('monthly');selMonth=value;portalSave('month',value);document.getElementById('month-select').value=value;const tab=document.querySelector('.nav-item.active')?.dataset.tab; if(tab==='inicio')renderOverview();else renderPage();}
 function smartIcon(name){const paths={calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',off:'<path d="m3 3 18 18M10 5c7-1 12 7 12 7a18 18 0 0 1-4 5M6 6a20 20 0 0 0-4 6s4 7 10 7c2 0 3-.5 4-1"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>'};return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>'}
 function smartYear(d,y){const years=[...new Set(months.map(m=>Number(m.split('-')[1])))].filter(Number.isFinite).sort((a,b)=>a-b);if(!years.includes(y))y=years[years.length-1];const i=years.indexOf(y);d.dataset.year=y;d.querySelector('.smart-year').innerHTML='<button type="button" aria-label="Año anterior" '+(i<=0?'disabled':'')+' onclick="smartYear(this.closest(\'.smart-period\'),'+years[i-1]+')">'+smartIcon('left')+'</button><strong>'+y+'</strong><button type="button" aria-label="Año siguiente" '+(i>=years.length-1?'disabled':'')+' onclick="smartYear(this.closest(\'.smart-period\'),'+years[i+1]+')">'+smartIcon('right')+'</button>';d.querySelector('.smart-months').innerHTML=Array.from({length:12},(_,j)=>{const m=months.find(m=>monthKey(m)===y*12+j);return '<button type="button" '+(!m?'disabled':'')+' aria-pressed="'+(m===selMonth)+'" data-month="'+esc(m||'')+'" onclick="v2ChangePeriod(this.dataset.month)">'+['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][j]+'</button>'}).join('')}
 function smartOpen(b){const d=b.closest('.smart-period'),p=d.querySelector('.smart-pop');const open=p.hidden;document.querySelectorAll('.smart-pop').forEach(x=>{x.hidden=true;x.closest('.smart-period').querySelector('.smart-trigger').setAttribute('aria-expanded','false')});if(!open)return;smartYear(d,Number((selMonth||'').split('-')[1]));p.hidden=false;b.setAttribute('aria-expanded','true');p.querySelector('button:not(:disabled)')?.focus()}
