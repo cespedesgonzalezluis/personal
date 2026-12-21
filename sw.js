@@ -3,7 +3,7 @@
 // Supabase responses, OAuth callbacks, credentials or financial data.
 const scope = self.registration.scope;
 const prefix = 'personal-finance-offline:';
-const cacheName = prefix + scope + ':v1';
+const cacheName = prefix + scope + ':v2';
 const offlineURL = new URL('offline.html', scope).href;
 const rootURL = new URL(scope);
 const appURL = new URL('index.html', scope);
