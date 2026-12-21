@@ -1779,6 +1779,9 @@ html #graphiteHelp[data-side=below]::after{border-top-color:transparent!importan
 .pf-add-history li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 43px;align-items:center;gap:7px;padding-left:12px;min-height:28px}
 .pf-add-history li::before{content:"";position:absolute;left:-3px;top:11px;width:7px;height:7px;border-radius:50%;background:#168779}
 .pf-add-history .pf-add-base::before{background:var(--muted)}
+.pf-add-history .pf-history-info{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 10px;min-width:0;padding-block:4px}
+.pf-add-history .pf-history-name{font-weight:600;color:var(--text);overflow-wrap:anywhere;min-width:0}
+@media(max-width:640px){.pf-add-history .pf-history-name{flex-basis:100%}}
 .pf-add-history li strong{font-variant-numeric:tabular-nums;color:inherit}
 .pf-add-history li button{padding:0;min-width:24px;min-height:24px}
 .privacy-active .pf-add-history .private-amount,.privacy-active .pf-add-dialog :is([data-cur],[data-total],input[name="add"]){filter:blur(6px)}
@@ -3315,12 +3318,16 @@ function pfWithoutAddition(row,index){
  const entry=row.additions[index];
  return {...row,additions:row.additions.filter((_,i)=>i!==index),monto:row.sinMonto?null:row.monto-entry.amount};
 }
+function pfHistoryName(entry,row){
+ const purchase=entry.purchaseId?tcData.find(t=>t.purchaseId===entry.purchaseId):null;
+ return purchase?.movimiento?.trim()||entry.description?.trim()||row.detalle||'';
+}
 function pfAdditionHistory(row,index){
  const entries=row.additions||[];if(!entries.length)return '';
  const money=v=>(v<0?'−':'')+fmtM(Math.abs(v));
  const base=(row.sinMonto?0:row.monto)-entries.reduce((sum,e)=>sum+e.amount,0);
  return '<details class="pf-add-history" data-add-history="'+index+'"><summary>Historial · '+entries.length+(entries.length===1?' registro':' registros')+'</summary><ol>'+
- entries.map((e,i)=>'<li><time datetime="'+esc(e.date)+'">'+esc(pfAdditionDate.format(new Date(e.date)))+'</time><strong class="private-amount">'+(e.amount>0?'+':'')+money(e.amount)+'</strong><button type="button" class="btn-neutral" aria-label="Editar monto del '+esc(pfAdditionDate.format(new Date(e.date)))+'" onclick="pfAddOpen('+index+','+i+')">Editar</button></li>').join('')+
+ entries.map((e,i)=>'<li><span class="pf-history-info"><time datetime="'+esc(e.date)+'">'+esc(pfAdditionDate.format(new Date(e.date)))+'</time><span class="pf-history-name">'+esc(pfHistoryName(e,row))+'</span></span><strong class="private-amount">'+(e.amount>0?'+':'')+money(e.amount)+'</strong><button type="button" class="btn-neutral" aria-label="Editar monto del '+esc(pfAdditionDate.format(new Date(e.date)))+'" onclick="pfAddOpen('+index+','+i+')">Editar</button></li>').join('')+
  (row.sinMonto?'':'<li class="pf-add-base"><span>Monto base</span><strong class="private-amount">'+money(base)+'</strong></li>')+'</ol></details>';
 }
 function pfAddOpen(index,entryIndex=-1){
@@ -3370,7 +3377,7 @@ function pfAddOpen(index,entryIndex=-1){
   try{
    const updated=pfAdditionRow(row,n,new Date().toISOString(),entryIndex,purchaseId);
    const {due,date}=pfTcRegistrationPeriod(toTc.checked&&!linked?f.elements.tcDue.value:null);
-   const card=purchaseId?{p_purchase_id:purchaseId,p_amount:n,p_description:linked?row.detalle:description.value.trim()||pfTcDefaultDescription(row.tipo,row.detalle),p_purchase_date:date,p_due_month:due,p_edit:linked}:null;
+   const card=purchaseId?{p_purchase_id:purchaseId,p_amount:n,p_description:linked?pfHistoryName(entry,row):description.value.trim()||pfTcDefaultDescription(row.tipo,row.detalle),p_purchase_date:date,p_due_month:due,p_edit:linked}:null;
    const next=rawData.map((r,i)=>i===index?updated:r);
    const openCategories=new Set([...document.querySelectorAll('.monthly-group[open]')].map(g=>g.dataset.category));
    const openHistories=new Set([...document.querySelectorAll('.pf-add-history[open]')].map(g=>Number(g.dataset.addHistory)));
