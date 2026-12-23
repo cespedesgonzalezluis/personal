@@ -4728,7 +4728,7 @@ function pfChristmasDraw(content,rows,year){
    tcOverviewStat('Total Registrado',fmtM(sum),'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>')+
    tcOverviewStat('Comprados',bought+' de '+rows.filter(r=>r.status!=='unset').length,'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+
    '</section><section class="x-card pf-xmas-panel"><div class="pf-xmas-toolbar"><div class="tc-analysis-tabs"><button type="button" data-view="gifts">Regalos</button><button type="button" data-view="summary">Resumen por Persona</button></div><div class="pf-xmas-controls"><input type="search" aria-label="Buscar persona o regalo" placeholder="Buscar persona o regalo"><select aria-label="Filtrar por estado"><option value="">Todos los estados</option>'+pfChristmasStateOptions+'</select></div></div><div class="pf-xmas-table"></div></section>';
- const expanded=new Set(),collapsedStatus=new Set(['bought','delivered']),filteredCollapsedStatus=new Set();
+ const expanded=new Set(),collapsedStatus=new Set(),filteredCollapsedStatus=new Set();
  const table=content.querySelector('.pf-xmas-table'),search=content.querySelector('input'),status=content.querySelector('select');
  function fill(){
    content.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===pfChristmasView)));
