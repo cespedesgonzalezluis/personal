@@ -1848,6 +1848,20 @@ html.silver-collapsed .sidebar .pf-sync-card{display:none}
 #pf-xmas-report button.pf-xmas-chip:is(:hover,:focus-visible){outline:2px solid #60752b;outline-offset:2px}
 .pf-xmas-chip{display:inline-block;white-space:nowrap;padding:3px 7px;border-radius:6px;color:var(--muted);background:var(--surface-nested);font-size:12px;font-weight:650}
 .pf-xmas-chip.pending{background:#fff3d9;color:#785209}.pf-xmas-chip.bought,.pf-xmas-chip.delivered{background:#daeee5;color:#155f4e}
+#pf-xmas-report .pf-xmas-status-head>th{padding:0;border-block:1px solid var(--border);background:var(--surface-nested);color:var(--text);text-align:left}
+#pf-xmas-report .pf-xmas-status-toggle{display:flex;align-items:center;gap:10px;min-height:48px;width:100%;padding:8px 11px;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+#pf-xmas-report .pf-xmas-status-toggle:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+#pf-xmas-report .pf-xmas-status-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#pf-xmas-report .pf-xmas-status-chevron{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:1px solid var(--border);border-radius:7px;color:var(--accent);background:var(--card)}
+#pf-xmas-report .pf-xmas-status-chevron svg{width:16px;height:16px;transition:transform .18s ease}
+#pf-xmas-report .pf-xmas-status-toggle[aria-expanded=true] .pf-xmas-status-chevron svg{transform:rotate(90deg)}
+#pf-xmas-report .pf-xmas-status-count{display:inline-flex;align-items:center;justify-content:center;min-width:26px;padding:3px 8px;border-radius:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--card);color:var(--muted)}
+#pf-xmas-report .pf-xmas-status-count.pending{background:#e8efc8;color:#354716}
+#pf-xmas-report .pf-xmas-status-count.bought{background:#daeee5;color:#155f4e}
+#pf-xmas-report .pf-xmas-status-count.delivered{background:#d9efeb;color:#165c57}
+#pf-xmas-report .pf-xmas-status-count.unset{background:#e2e4e1;color:#464b45}
+#pf-xmas-report .pf-xmas-status-items tr:last-child td{border-bottom:1px solid var(--border)}
+@media(max-width:640px){#pf-xmas-report .pf-xmas-status-toggle{padding:7px 6px;min-height:44px;gap:8px}}
 @media(max-width:640px){.pf-xmas-stats>div{padding:7px}.pf-xmas-table :is(td,th){padding:6px}.pf-xmas-toolbar .pf-xmas-controls{width:100%}.pf-xmas-toolbar input{flex:1;min-width:0}}
 </style>
 <style>
@@ -4714,7 +4728,7 @@ function pfChristmasDraw(content,rows,year){
    tcOverviewStat('Total Registrado',fmtM(sum),'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>')+
    tcOverviewStat('Comprados',bought+' de '+rows.filter(r=>r.status!=='unset').length,'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+
    '</section><section class="x-card pf-xmas-panel"><div class="pf-xmas-toolbar"><div class="tc-analysis-tabs"><button type="button" data-view="gifts">Regalos</button><button type="button" data-view="summary">Resumen por Persona</button></div><div class="pf-xmas-controls"><input type="search" aria-label="Buscar persona o regalo" placeholder="Buscar persona o regalo"><select aria-label="Filtrar por estado"><option value="">Todos los estados</option>'+pfChristmasStateOptions+'</select></div></div><div class="pf-xmas-table"></div></section>';
- const expanded=new Set();
+ const expanded=new Set(),collapsedStatus=new Set(['bought','delivered']),filteredCollapsedStatus=new Set();
  const table=content.querySelector('.pf-xmas-table'),search=content.querySelector('input'),status=content.querySelector('select');
  function fill(){
    content.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===pfChristmasView)));
@@ -4722,9 +4736,18 @@ function pfChristmasDraw(content,rows,year){
    const visible=rows.filter(row=>(!status.value||row.status===status.value)&&pfChristmasNormalize(row.person+' '+row.gift).includes(query));
    if(!visible.length){table.innerHTML='<p class="pf-xmas-empty">'+(rows.length?'Sin coincidencias.':'Aún no hay regalos registrados para '+year+'.')+'</p>';return;}
    if(pfChristmasView==='gifts'){
-     const order={unset:-1,pending:0,bought:1,delivered:2};
-     visible.sort((a,b)=>(order[a.status]??1)-(order[b.status]??1)||a.person.trim().localeCompare(b.person.trim(),'es-CL',{sensitivity:'base'}));
-     table.innerHTML='<table><thead><tr><th>Persona</th><th>Regalo</th><th class="pf-xmas-num">Monto</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead><tbody>'+visible.map(row=>'<tr data-edit="'+esc(row.id)+'"><td><strong>'+esc(row.person)+'</strong></td><td>'+esc(row.status==='unset'?'—':row.gift)+'</td><td class="pf-xmas-num private-amount">'+(row.missingAmount?'Sin monto':fmtM(row.amount))+'</td><td><button type="button" aria-haspopup="dialog" title="Editar regalo" data-edit="'+esc(row.id)+'" class="pf-xmas-chip '+esc(row.status)+'">'+esc(pfChristmasStates[row.status]||pfChristmasStates.pending)+'</button></td><td class="pf-xmas-num"><button type="button" class="btn-neutral pf-xmas-edit" data-edit="'+esc(row.id)+'">Editar</button></td></tr>').join('')+'</tbody></table>';
+     const orderedStates=['pending','unset','bought','delivered'];
+     const stateNames={pending:'Pendiente',unset:'Sin definir',bought:'Comprado',delivered:'Recibido'};
+     const grouped=new Map(orderedStates.map(key=>[key,[]]));
+     for(const row of visible)grouped.get(grouped.has(row.status)?row.status:'pending').push(row);
+     const collapsed=(query||status.value)?filteredCollapsedStatus:collapsedStatus;
+     table.innerHTML='<table><thead><tr><th>Persona</th><th>Regalo</th><th class="pf-xmas-num">Monto</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead>'+orderedStates.map(key=>{
+       const items=grouped.get(key);
+       if(!items.length)return '';
+       items.sort((a,b)=>a.person.trim().localeCompare(b.person.trim(),'es-CL',{sensitivity:'base'}));
+       const id='pf-xmas-status-'+key,open=!collapsed.has(key);
+       return '<tbody class="pf-xmas-status-head"><tr><th colspan="5"><button type="button" class="pf-xmas-status-toggle" data-status-group="'+key+'" aria-expanded="'+open+'" aria-controls="'+id+'"><span class="pf-xmas-status-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span><span>'+stateNames[key]+'</span><span class="pf-xmas-status-count '+key+'" aria-label="'+items.length+' registros">'+items.length+'</span></button></th></tr></tbody><tbody id="'+id+'" class="pf-xmas-status-items"'+(open?'':' hidden')+'>'+items.map(row=>'<tr data-edit="'+esc(row.id)+'"><td><strong>'+esc(row.person)+'</strong></td><td>'+esc(row.status==='unset'?'—':row.gift)+'</td><td class="pf-xmas-num private-amount">'+(row.missingAmount?'Sin monto':fmtM(row.amount))+'</td><td><button type="button" aria-haspopup="dialog" title="Editar regalo" data-edit="'+esc(row.id)+'" class="pf-xmas-chip '+esc(row.status)+'">'+esc(pfChristmasStates[row.status]||pfChristmasStates.pending)+'</button></td><td class="pf-xmas-num"><button type="button" class="btn-neutral pf-xmas-edit" data-edit="'+esc(row.id)+'">Editar</button></td></tr>').join('')+'</tbody>';
+     }).join('')+'</table>';
      return;
    }
    const groups=new Map();
@@ -4745,6 +4768,15 @@ function pfChristmasDraw(content,rows,year){
  }
  content.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{pfChristmasView=button.dataset.view;fill();});
  table.onclick=event=>{
+   const statusToggle=event.target.closest('[data-status-group]');
+   if(statusToggle){
+     const key=statusToggle.dataset.statusGroup,body=table.querySelector('#'+statusToggle.getAttribute('aria-controls'));
+     if(!body)return;
+     const collapsed=(pfChristmasNormalize(search.value)||status.value)?filteredCollapsedStatus:collapsedStatus,open=body.hidden;
+     if(open)collapsed.delete(key);else collapsed.add(key);
+     body.hidden=!open;statusToggle.setAttribute('aria-expanded',String(open));
+     return;
+   }
    const personRow=event.target.closest('[data-person-row]');
    if(personRow){
      const toggle=personRow.querySelector('button'),detail=personRow.nextElementSibling;
@@ -4762,7 +4794,8 @@ function pfChristmasDraw(content,rows,year){
      return;
    }
    const button=event.target.closest('[data-edit]');if(button)pfChristmasEdit(year,rows.find(row=>row.id===button.dataset.edit),rows);};
- search.oninput=fill;status.onchange=fill;fill();
+ const filterChanged=()=>{filteredCollapsedStatus.clear();fill();};
+ search.oninput=filterChanged;status.onchange=filterChanged;fill();
 }
 function pfChristmasEdit(year,row,rows){
  const d=document.createElement('dialog');d.className='pf-move-dialog';d.setAttribute('aria-labelledby','pf-xmas-title');
