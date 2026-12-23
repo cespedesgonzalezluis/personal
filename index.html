@@ -2225,13 +2225,15 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 <style>
 .privacy-active #pf-weight .private-amount{filter:blur(6px)}
 #pf-weight{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
-#pf-weight .x-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#pf-weight .x-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #pf-weight .wt-plot{height:clamp(220px,32vh,340px);position:relative}
-#pf-weight .x-head,#pf-weight header,.wt-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-#pf-weight .wt-foot{margin-top:12px;padding:12px;background:var(--surface-nested);border-radius:12px;font-size:14px}
-#pf-weight .wt-foot details{width:100%;font-size:12px;color:var(--muted)}
-#pf-weight .wt-foot summary{cursor:pointer;font-weight:600}
-#pf-weight .wt-foot small{color:var(--muted)}
+#pf-weight .x-head,#pf-weight header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#pf-weight .wt-history>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;margin:0}
+#pf-weight .wt-history>summary h2{margin:0}
+#pf-weight .wt-history>summary .wt-history-chevron{flex:none;transition:transform .2s}
+#pf-weight .wt-history[open]>summary .wt-history-chevron{transform:rotate(180deg)}
+#pf-weight .wt-history[open]>summary{margin-bottom:12px}
+#pf-weight .wt-history>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 #pf-weight .wt-row{display:grid;grid-template-columns:1.4fr 1fr .7fr 14px;gap:6px;align-items:center;text-align:left;width:100%;padding:12px 6px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:14px}
 #pf-weight .wt-row>*:not(:first-child){text-align:right}
 #pf-weight button.wt-row{cursor:pointer}
@@ -4818,31 +4820,17 @@ const wtDay=d=>Date.parse(d+'T00:00:00Z')/86400000;
 const wtDate=(x,full=false)=>new Date(x*86400000).toLocaleDateString('es-CL',{timeZone:'UTC',day:'numeric',month:'short',year:full?'numeric':undefined});
 const wtNum=n=>Number(n).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2});
 const wtBMI=r=>wtNum(r.kg/(r.height_cm/100)**2);
-function wtStats(rows,asOf=wtDay(tcToday())){
- const pts=rows.map(r=>({x:wtDay(r.measured_on),y:Number(r.kg)})),last=pts.at(-1);
- const mean=pts.length?pts.reduce((s,p)=>s+p.y,0)/pts.length:null;
- const recent=pts.filter(p=>last.x-p.x<56);
- const sample=recent.length<2?pts.slice(-2):recent;
- const span=last?last.x-sample[0].x:0;
- const stale=!!last&&asOf-last.x>=7;
- const preliminary=recent.length<4||span<21||stale;
- let estimate=null;
- if(span>0){
-   const mx=sample.reduce((s,p)=>s+p.x,0)/sample.length,my=sample.reduce((s,p)=>s+p.y,0)/sample.length;
-   const slope=sample.reduce((s,p)=>s+(p.x-mx)*(p.y-my),0)/sample.reduce((s,p)=>s+(p.x-mx)**2,0);
-   const projected=my+slope*(last.x+7-mx);
-   // Atenuar la extrapolación cuando las mediciones están muy juntas.
-   const y=last.y+(projected-last.y)*Math.min(1,span/7);
-   if(y>0&&y<1000)estimate={x:last.x+7,y};
- }
- return {pts,mean,estimate,preliminary,stale,count:sample.length};
+function wtStats(rows){
+  const pts=rows.map(r=>({x:wtDay(r.measured_on),y:Number(r.kg)}));
+  const mean=pts.length?pts.reduce((s,p)=>s+p.y,0)/pts.length:null;
+  return {pts,mean};
 }
 async function pfWeight(initialRange=90){
  hideTooltip();destroyChart('weight');
  const user=pfUser.id,root=document.getElementById('page-content');
  root.innerHTML='<div id="pf-weight" class="workspace-stack"><p role="status">Cargando registros…</p></div>';
  const page=root.firstElementChild,rows=[],today=tcToday();
- let range=initialRange,forecast=true,limit=12;
+ let range=initialRange,historyOpen=false,limit=12;
  const db=()=>pfClient.from('weight_entries');
  try{
    for(let offset=0;;offset+=250){
@@ -4860,11 +4848,7 @@ async function pfWeight(initialRange=90){
  function draw(){
    destroyChart('weight');
    const list=rows.filter(r=>!range||wtDay(r.measured_on)>wtDay(today)-range);
-   const {pts,mean,estimate,preliminary,stale,count}=wtStats(list,wtDay(today));
-   const canProject=!!estimate;
-   const projectionNote=canProject?
-     (preliminary?'Preliminar':'Tendencia')+' · '+count+' registros · 7 días desde la última medición.'+(stale?' La fecha estimada ya llegó.':''):
-     pts.length===1?'Punto de partida. Con una segunda fecha verás la tendencia.':pts.length?'No se pudo estimar la tendencia con estos valores.':'La proyección se calculará con tus registros.';
+   const {pts,mean}=wtStats(list);
    const span=range?'Últimos '+range+' días':'Todo el historial';
    const stat=(title,value,path,note)=>tcOverviewStat(title,'<span class="private-amount">'+value+'</span>',path,note);
    page.innerHTML=`<header class="app-page-header"><div><h1>Peso</h1><div class="v2-muted">Altura · ${wtNum(height/100)} m</div></div><button class="pf-move-primary" data-new>+ Registrar peso</button></header>
@@ -4872,27 +4856,23 @@ async function pfWeight(initialRange=90){
    ${stat('Último peso',last?kg(last.kg):'—','<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 9q5-4 10 0M12 12l2-4"/>',last?wtDate(wtDay(last.measured_on),true):'Sin registros')}
    ${stat('Peso promedio',mean==null?'—':kg(mean),'<path d="M4 18V9m8 9V4m8 14v-6M2 21h20"/>',span)}
    ${stat('IMC',last?wtBMI(last):'—','<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>','Último registro · kg/m²')}
-   ${stat('Registros',list.length,'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/>',span)}
    </div>
    <section class="x-card"><div class="x-head"><h2>Evolución del peso</h2><div class="tc-analysis-tabs">${[30,90,365,0].map(n=>'<button data-range="'+n+'" aria-pressed="'+(n===range)+'">'+(n?n+' días':'Todo')+'</button>').join('')}</div></div>
    ${pts.length?'<div class="wt-plot private-amount"><canvas aria-label="Peso en kilogramos por fecha" role="img"></canvas></div>':'<p class="wt-empty">'+(last?'No hay registros en este período. Prueba con «Todo».':'Registra tu primera medición para comenzar el historial.')+'</p>'}
-   <div class="wt-foot"><label><input type="checkbox" ${forecast?'checked':''} ${canProject?'':'disabled'}> Proyección a 7 días</label>
-   ${canProject&&forecast?'<b class="private-amount">'+wtDate(estimate.x,true)+' · '+kg(estimate.y)+'</b>':''}
-   <small>${projectionNote}</small>
-   <details><summary>Cómo se calcula</summary><p>La estimación usa las mediciones del período dentro de las 8 semanas previas al último registro. Si solo hay una en esa ventana, usa las dos últimas del período. Con menos de 7 días entre la primera y la última, se suaviza la tendencia.</p><p>Se marca como preliminar hasta tener 4 registros en esas 8 semanas, separados en conjunto por al menos 21 días, y una medición en los últimos 7 días.</p></details></div></section>
-   <section class="x-card"><div class="x-head"><h2>Historial</h2><span class="v2-muted">${span}</span></div>
+   </section>
+   <details class="x-card wt-history" ${historyOpen?'open':''}><summary class="x-head"><h2>Historial</h2><svg class="wt-history-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+   <div class="v2-muted">${span}</div>
    <div class="wt-row wt-label"><span>Fecha</span><span>Peso</span><span>IMC</span><span></span></div>
    ${list.slice(-limit).reverse().map((r,i)=>`<button class="wt-row" data-index="${list.length-1-i}" aria-label="Editar registro del ${wtDate(wtDay(r.measured_on),true)}"><span>${wtDate(wtDay(r.measured_on),true)}</span><b class="private-amount">${kg(r.kg)}</b><span class="private-amount">${wtBMI(r)}</span><span>›</span></button>`).join('')}
    ${list.length>limit?'<button class="btn-neutral" data-more>Ver más</button>':''}
-   <p class="v2-muted">El IMC se calcula con la altura de cada registro. Por sí solo no determina tu estado de salud.</p></section>`;
+   <p class="v2-muted">El IMC se calcula con la altura de cada registro. Por sí solo no determina tu estado de salud.</p></details>`;
    page.querySelector('[data-new]').onclick=()=>edit();
    page.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>edit(list[+b.dataset.index]));
    page.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{range=+b.dataset.range;limit=12;draw()});
    const more=page.querySelector('[data-more]');if(more)more.onclick=()=>{limit+=12;draw()};
-   const toggle=page.querySelector('input');if(toggle)toggle.onchange=()=>{forecast=toggle.checked;draw()};
+   const history=page.querySelector('.wt-history');history.ontoggle=()=>{historyOpen=history.open};
    if(!pts.length)return;
    const sets=[{label:'Peso',data:pts,borderColor:'#61751e',backgroundColor:'#becd7828',pointBackgroundColor:'#61751e',pointRadius:pts.length>80?2:4,fill:'start',borderWidth:2.5}];
-   if(canProject&&forecast)sets.push({label:'Estimación',data:[pts.at(-1),estimate],borderDash:[5,5],borderColor:'#607b85',pointRadius:[0,4],fill:false});
    charts.weight=new Chart(page.querySelector('canvas'),{type:'line',data:{labels:pts.map(p=>p.x),datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'nearest',axis:'x'},scales:{x:{type:'linear',grid:{display:false},min:pts.length===1?pts[0].x-1:undefined,max:pts.length===1?pts[0].x+1:undefined,ticks:{precision:0,maxTicksLimit:page.clientWidth<560?4:9,callback:v=>wtDate(v,range===0)}},y:{grace:'12%',ticks:{maxTicksLimit:6,callback:v=>kg(v)}}},plugins:{legend:{display:false},tooltip:{filter:i=>!i.datasetIndex||i.dataIndex>0,callbacks:{title:a=>a.length?wtDate(a[0].parsed.x,true):'',label:i=>i.dataset.label+' · '+kg(i.parsed.y)}}}}});
  }
  function edit(row){
