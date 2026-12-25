@@ -2391,6 +2391,18 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 }
 
 </style>
+<style>
+
+/* Quick-create from upcoming occasions and custom occasions */
+#pf-xmas-report button.gift-upcoming-action{width:100%;background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:10px 0}
+#pf-xmas-report button.gift-upcoming-action:last-child{border-bottom:0}
+#pf-xmas-report button.gift-upcoming-action:hover{background:var(--surface-nested)}
+#pf-xmas-report button.gift-upcoming-action:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#pf-xmas-report .gift-occasion-name{flex:1;min-width:0;overflow-wrap:anywhere}
+#pf-xmas-report .gift-upcoming-plus{display:grid;place-items:center;flex:0 0 26px;height:26px;border:1px solid var(--border);border-radius:7px;color:var(--accent);font-size:18px;font-weight:600}
+.pf-gift-dialog [data-custom-occasion][hidden]{display:none!important}
+
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -4811,7 +4823,9 @@ function tcMovementList(items){
 function commitmentCards(items,isTC){
  return '<div class="commit-list">'+(items.map(m=>{const name=isTC?m.movimiento:m.detalle, pending=isTC?m.pendientesMonto:m.montoPendiente, paid=m.total>0?m.total-pending:m.pagadas*m.valorCuota, count=isTC?m.pendientesCount:Math.max(0,m.cuotas-m.pagadas), pct=m.cuotas>0?Math.max(0,Math.min(100,m.pagadas/m.cuotas*100)):0;return `<details class="commit-item"><summary><div class="commit-main"><div class="commit-name">${esc(name)} ${count===1?UI.pillUltima():''}</div><div class="v2-muted">${esc(fmtFecha(m.fecha))} · Finaliza ${esc(fmtMesCorto(m.mesFin))}</div></div><div class="commit-money"><div class="v2-muted">Pendiente</div><strong>${fmtM(pending)}</strong></div><span class="commit-chevron">⌄</span><div class="commit-progress">${m.cuotas>0&&m.cuotas<=48?`<div class="quota-segments" aria-hidden="true">${Array.from({length:m.cuotas},(_,k)=>`<i class="${k<m.pagadas?'done':''}"></i>`).join('')}</div>`:`<div class="v2-track"><i style="width:${pct}%"></i></div>`}<span>${m.pagadas}/${m.cuotas} cuotas · ${fmtM(m.valorCuota)}/mes</span></div></summary><div class="commit-detail">${[['Monto original',fmtM(m.total)],['Pagado',fmtM(paid)],['Cuotas restantes',count],['Fecha registrada',fmtFecha(m.fecha)]].map(([k,v])=>`<div><div class="v2-muted">${k}</div><strong>${esc(v)}</strong></div>`).join('')}</div></details>`}).join('')||'<div class="v2-muted">Sin compromisos para esta selección.</div>')+'</div>';
 }
-const pfChristmasDisplay=row=>({...row,year:Number(row.year),amount:Number(row.amount)||0,occasion:row.occasion||'Navidad',notes:row.notes||'',occasion_date:row.occasion_date||'',missingAmount:row.amount===0&&(row.amount_missing??(row.status==='unknown')),status:row.status==='unknown'?(row.gift==='Sin definir'?'unset':'pending'):row.status});
+const pfGiftChristmasDate=year=>year+'-12-24';
+const pfGiftNewOccasion='__personal_one_new_occasion__';
+const pfChristmasDisplay=row=>({...row,year:Number(row.year),amount:Number(row.amount)||0,occasion:row.occasion||'Navidad',notes:row.notes||'',occasion_date:(row.occasion||'Navidad')==='Navidad'&&(!row.occasion_date||row.occasion_date===row.year+'-12-25')?pfGiftChristmasDate(row.year):(row.occasion_date||''),missingAmount:row.amount===0&&(row.amount_missing??(row.status==='unknown')),status:row.status==='unknown'?(row.gift==='Sin definir'?'unset':'pending'):row.status});
 const pfChristmasStates={idea:'💡 Idea',pending:'⏳ Pendiente',bought:'🛍️ Comprado',delivered:'🎁 Entregado',unset:'⚪ Sin definir'};
 const pfGiftOccasions=['Navidad','Cumpleaños','Día de la Madre','Día del Padre','Aniversario','Otro'];
 const pfChristmasNormalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
@@ -4822,7 +4836,7 @@ const pfGiftMoney=r=>r.missingAmount?'Sin monto':fmtM(r.amount);
 const pfGiftOptions=(items,value='')=>items.map(v=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(v)+'</option>').join('');
 const pfGiftStateOptions=(value='')=>Object.entries(pfChristmasStates).map(([key,label])=>'<option value="'+key+'"'+(key===value?' selected':'')+'>'+esc(label)+'</option>').join('');
 const pfGiftDateLabel=date=>date?new Date(date+'T12:00:00Z').toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
-const pfGiftDateKey=(r)=>r.occasion_date||(r.occasion==='Navidad'?r.year+'-12-25':r.year+'-01-01');
+const pfGiftDateKey=(r)=>r.occasion_date||(r.occasion==='Navidad'?pfGiftChristmasDate(r.year):r.year+'-01-01');
 const pfGiftNewest=(a,b)=>pfGiftDateKey(b).localeCompare(pfGiftDateKey(a))||String(b.created_at).localeCompare(String(a.created_at));
 const pfGiftDays=(date,today=tcToday())=>Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000);
 const pfGiftContext=r=>r.occasion+' · '+(r.occasion_date?pfGiftDateLabel(r.occasion_date):r.year);
@@ -4855,8 +4869,8 @@ function pfGiftUpcoming(rows,people,today=tcToday()){
    const key=[pfGiftKey(name),pfGiftKey(occasion),date].join('|');
    if(!events.has(key))events.set(key,{name,occasion,date,days:pfGiftDays(date,today)});
  };
- const christmas=year+'-12-25';
- add('','Navidad',christmas<today?(year+1)+'-12-25':christmas);
+ const christmas=pfGiftChristmasDate(year);
+ add('','Navidad',christmas<today?pfGiftChristmasDate(year+1):christmas);
  for(const person of people){
    if(!person.birthday)continue;
    let date=pfGiftBirthdayDate(person.birthday,year);
@@ -4864,8 +4878,9 @@ function pfGiftUpcoming(rows,people,today=tcToday()){
    add(person.person,'Cumpleaños',date);
  }
  for(const r of rows){
-   if(r.status==='idea'||!r.occasion_date)continue;
-   add(r.occasion==='Navidad'?'':r.person,r.occasion,r.occasion_date);
+   if(r.status==='idea')continue;
+   if(r.occasion==='Navidad'){add('','Navidad',pfGiftChristmasDate(r.year));continue;}
+   if(r.occasion_date)add(r.person,r.occasion,r.occasion_date);
  }
  return [...events.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'es-CL'));
 }
@@ -4895,7 +4910,7 @@ function pfGiftRow(r,personView=false){
 }
 function pfGiftEmpty(text){return '<p class="pf-xmas-empty">'+esc(text)+'</p>';}
 function pfGiftUpcomingHTML(events){
- return events.length?events.slice(0,6).map(e=>'<div class="gift-occasion-row"><div class="gift-avatar" aria-hidden="true">'+(e.name?esc(e.name.slice(0,1)):'🎁')+'</div><div><strong>'+esc(e.name||e.occasion)+'</strong><small>'+esc((e.name?e.occasion+' · ':'')+pfGiftDateLabel(e.date))+'</small></div><span class="gift-count">'+(e.days===0?'Hoy':e.days===1?'Mañana':e.days+' días')+'</span></div>').join(''):pfGiftEmpty('No hay ocasiones próximas registradas.');
+ return events.length?events.slice(0,6).map((e,i)=>'<button type="button" class="gift-occasion-row gift-upcoming-action" data-upcoming="'+i+'" aria-label="'+esc('Agregar regalo para '+(e.name?e.name+' · ':'')+e.occasion+' · '+pfGiftDateLabel(e.date))+'"><span class="gift-avatar" aria-hidden="true">'+(e.name?esc(e.name.slice(0,1)):'🎁')+'</span><span class="gift-occasion-name"><strong>'+esc(e.name||e.occasion)+'</strong><small>'+esc((e.name?e.occasion+' · ':'')+pfGiftDateLabel(e.date))+'</small></span><span class="gift-count">'+(e.days===0?'Hoy':e.days===1?'Mañana':e.days+' días')+'</span><span class="gift-upcoming-plus" aria-hidden="true">+</span></button>').join(''):pfGiftEmpty('No hay ocasiones próximas registradas.');
 }
 function pfGiftDistribution(rows,by=pfGiftDistributionBy){
  const real=rows.filter(pfGiftPurchased),total=pfGiftSum(real);
@@ -4994,6 +5009,7 @@ function pfChristmasDraw(content,rows,people){
  content.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{pfChristmasView=b.dataset.view;pfChristmasDraw(content,rows,people)});
  content.querySelectorAll('[data-birthday-filter]').forEach(b=>b.onclick=()=>{filters.missing=b.dataset.birthdayFilter==='missing';pfChristmasDraw(content,rows,people)});
  content.querySelector('[data-show-missing]')?.addEventListener('click',()=>{pfChristmasView='people';pfGiftFilters.people.missing=true;pfGiftFilters.people.search='';pfChristmasDraw(content,rows,people)});
+ content.querySelectorAll('[data-upcoming]').forEach(btn=>btn.onclick=()=>{const e=events[Number(btn.dataset.upcoming)];if(e)pfChristmasEdit(Number(e.date.slice(0,4)),null,rows,people,{person:e.name,occasion:e.occasion,date:e.date})});
  list.onclick=e=>{
    const btn=e.target.closest('button');if(!btn)return;
    if(btn.dataset.personToggle!==undefined){
@@ -5010,20 +5026,29 @@ function pfChristmasEdit(year,row,rows,people,preset={}){
  const d=document.createElement('dialog');d.className='pf-move-dialog pf-gift-dialog';d.setAttribute('aria-labelledby','pf-xmas-title');
  const selectedOccasion=row?.occasion||preset.occasion||(tcToday().slice(5,7)==='12'?'Navidad':'Cumpleaños');
  const occasions=[...new Set([...pfGiftOccasions,...rows.map(r=>r.occasion),selectedOccasion])];
- d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':preset.status==='idea'?'Nueva idea':'Nuevo regalo')+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" placeholder="Nombre del regalo"></label><div class="gift-form-grid"><label>Ocasión<select name="occasion">'+pfGiftOptions(occasions,selectedOccasion)+'</select></label><label>Año<input name="year" type="number" min="1900" max="9999" step="1" required></label><label>Fecha (opcional)<input type="date" name="date" min="1900-01-01" max="9999-12-31"></label><label>Monto real en CLP (opcional)<input name="amount" inputmode="numeric" autocomplete="off" placeholder="Sin monto"></label><label>Estado<select name="status">'+pfGiftStateOptions(row?.status||preset.status||'pending')+'</select></label></div><label>Observaciones (opcional)<textarea name="notes" maxlength="1000" placeholder="Detalles, gustos o reacción"></textarea></label><div class="gift-duplicate" data-duplicate role="status" hidden></div><p class="pf-move-status" role="status" data-save-status></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
+ d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':preset.status==='idea'?'Nueva idea':'Nuevo regalo')+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" placeholder="Nombre del regalo"></label><div class="gift-form-grid"><label>Ocasión<select name="occasion">'+pfGiftOptions(occasions,selectedOccasion)+'<option value="'+pfGiftNewOccasion+'">+ Nueva ocasión</option></select></label><label>Año<input name="year" type="number" min="1900" max="9999" step="1" required></label><label>Fecha (opcional)<input type="date" name="date" min="1900-01-01" max="9999-12-31"></label><label>Monto real en CLP (opcional)<input name="amount" inputmode="numeric" autocomplete="off" placeholder="Sin monto"></label><label>Estado<select name="status">'+pfGiftStateOptions(row?.status||preset.status||'pending')+'</select></label></div><label data-custom-occasion hidden>Nombre de la nueva ocasión<input name="custom_occasion" maxlength="60" placeholder="Ej. Matrimonio, nacimiento, graduación"></label><label>Observaciones (opcional)<textarea name="notes" maxlength="1000" placeholder="Detalles, gustos o reacción"></textarea></label><div class="gift-duplicate" data-duplicate role="status" hidden></div><p class="pf-move-status" role="status" data-save-status></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
  const f=d.querySelector('form'),fields=f.elements,message=d.querySelector('[data-save-status]'),remove=d.querySelector('[data-action=delete]'),duplicate=d.querySelector('[data-duplicate]');
  pfSuggest(fields.person,()=>[...rows.map(r=>r.person),...people.map(p=>p.person)],{showOnFocus:true});
  fields.person.value=row?.person??preset.person??'';fields.gift.value=row?.status==='unset'?'':row?.gift??'';fields.year.value=row?.year??year;
  fields.date.value=row?.occasion_date??'';fields.amount.value=row&&!row.missingAmount?row.amount.toLocaleString('es-CL'):'';fields.notes.value=row?.notes||'';
  fields.amount.oninput=()=>{fields.amount.value=fields.amount.value.replace(/[^0-9]/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+ const customLabel=f.querySelector('[data-custom-occasion]');
+ function occasionValue(){
+   if(fields.occasion.value!==pfGiftNewOccasion)return fields.occasion.value;
+   const raw=fields.custom_occasion.value.trim();
+   return occasions.find(o=>pfGiftKey(o)===pfGiftKey(raw))||raw;
+ }
+ function syncCustom(){const custom=fields.occasion.value===pfGiftNewOccasion;customLabel.hidden=!custom;fields.custom_occasion.required=custom;}
  function suggestedDate(){
    const y=Number(fields.year.value);if(y<1900||y>9999)return '';
-   if(fields.occasion.value==='Navidad')return y+'-12-25';
-   if(fields.occasion.value==='Cumpleaños'){const person=people.find(p=>pfGiftKey(p.person)===pfGiftKey(fields.person.value));return pfGiftBirthdayDate(person?.birthday,y)}
+   if(occasionValue()==='Navidad')return pfGiftChristmasDate(y);
+   if(occasionValue()==='Cumpleaños'){const person=people.find(p=>pfGiftKey(p.person)===pfGiftKey(fields.person.value));return pfGiftBirthdayDate(person?.birthday,y)}
    return '';
  }
- if(!row)fields.date.value=suggestedDate();
- fields.occasion.onchange=()=>{fields.date.value=suggestedDate()};
+ syncCustom();
+ if(!row)fields.date.value=preset.date||suggestedDate();
+ fields.occasion.onchange=()=>{syncCustom();fields.date.value=suggestedDate();if(!customLabel.hidden)fields.custom_occasion.focus()};
+ fields.custom_occasion.onchange=()=>{const date=suggestedDate();if(date&&!fields.date.value)fields.date.value=date};
  fields.year.onchange=()=>{const suggested=suggestedDate();if(suggested)fields.date.value=suggested;else if(fields.date.value&&Number(fields.date.value.slice(0,4))!==Number(fields.year.value))fields.date.value=''};
  fields.date.onchange=()=>{if(fields.date.value)fields.year.value=Number(fields.date.value.slice(0,4))};
  const syncGift=()=>{
@@ -5034,7 +5059,7 @@ function pfChristmasEdit(year,row,rows,people,preset={}){
  };
  fields.status.onchange=syncGift;
  fields.gift.oninput=()=>{if(fields.status.value==='unset'&&fields.gift.value.trim())fields.status.value='pending';syncGift()};
- fields.person.addEventListener('input',()=>{if(fields.occasion.value==='Cumpleaños'&&!row)fields.date.value=suggestedDate();syncGift()});
+ fields.person.addEventListener('input',()=>{if(occasionValue()==='Cumpleaños'&&!row)fields.date.value=suggestedDate();syncGift()});
  syncGift();remove.hidden=!row;
  let busy=false;
  function lock(value){busy=value;f.querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=value)}
@@ -5044,21 +5069,22 @@ function pfChristmasEdit(year,row,rows,people,preset={}){
    if(busy)return;
    const amountText=fields.amount.value.replace(/\./g,'')||'0',amount=Number(amountText);
    const unset=fields.status.value==='unset'||(fields.status.value==='pending'&&!fields.gift.value.trim()&&!amount);
-   const person=fields.person.value.trim(),gift=unset?'Sin definir':fields.gift.value.trim(),newYear=Number(fields.year.value);
+   const person=fields.person.value.trim(),gift=unset?'Sin definir':fields.gift.value.trim(),newYear=Number(fields.year.value),occasion=occasionValue();
    if(!deleting){
      if(unset&&(fields.gift.value.trim()||amount)){message.textContent='Para conservar el regalo o monto, elige otro estado.';return}
      if(!person||!gift){message.textContent='Completa la persona y el regalo.';return}
+     if(!occasion||occasion.length>60){message.textContent='Ingresa el nombre de la ocasión (máximo 60 caracteres).';return}
      if(!/^\d+$/.test(amountText)||amount>999999999){message.textContent='Ingresa un monto entre $0 y $999.999.999.';return}
      if(!Number.isInteger(newYear)||newYear<1900||newYear>9999||(fields.date.value&&Number(fields.date.value.slice(0,4))!==newYear)){message.textContent='Revisa el año y la fecha.';return}
    }
    lock(true);message.textContent=deleting?'Eliminando…':'Guardando…';
    try{
      const table=pfClient.from('christmas_gifts');
-     const values={person,gift,year:newYear,amount,amount_missing:fields.amount.value.trim()==='',status:unset?'unknown':fields.status.value,occasion:fields.occasion.value,occasion_date:fields.date.value||null,notes:fields.notes.value.trim()};
+     const values={person,gift,year:newYear,amount,amount_missing:fields.amount.value.trim()==='',status:unset?'unknown':fields.status.value,occasion,occasion_date:fields.date.value||null,notes:fields.notes.value.trim()};
      const filter=q=>q.eq('id',row.id).eq('user_id',pfUser.id).eq('year',row.year);
      const query=deleting?filter(table.delete()):row?filter(table.update(values)):table.insert({...values,user_id:pfUser.id});
      const {error}=await query.select('id').single();if(error)throw error;
-     if(!deleting&&pfChristmasView==='summary')pfChristmasYear=newYear;
+     if(!deleting&&pfChristmasView==='summary'){pfChristmasYear=newYear;pfGiftOpen.summary.add(occasion);const filters=pfGiftFilters.summary;if(filters.occasion)filters.occasion=occasion;if(filters.status)filters.status=unset?'unset':values.status;filters.search='';}
      d.close();if(document.documentElement.dataset.page==='navidad')pfChristmasRender();
      pfToast(deleting?'Regalo eliminado':row?'Cambios guardados':'Regalo guardado');
    }catch(err){message.textContent='No se pudo guardar el cambio. Intenta nuevamente.';pfToast(deleting?'No se pudo eliminar el regalo':'No se pudo guardar el regalo','error')}
