@@ -2403,6 +2403,27 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 .pf-gift-dialog [data-custom-occasion][hidden]{display:none!important}
 
 </style>
+<style>
+
+/* Contextual gift history inside the new-gift dialog */
+.pf-gift-dialog .gift-past{display:grid;gap:5px;border:1px solid var(--border);background:var(--surface-nested);border-radius:12px;padding:10px 12px;min-width:0}
+.pf-gift-dialog .gift-past[hidden]{display:none!important}
+.pf-gift-dialog .gift-past-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf-gift-dialog .gift-past-heading strong{font-size:13px;font-weight:650;color:var(--text)}
+.pf-gift-dialog .gift-past-heading>span{font-size:12px;font-weight:650;color:var(--accent)}
+.pf-gift-dialog .gift-past-list{display:grid;gap:0;max-height:215px;overflow-y:auto;overscroll-behavior:contain}
+.pf-gift-dialog button.gift-past-choice{display:flex;align-items:center;gap:10px;justify-content:space-between;width:100%;text-align:left;min-height:44px;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--border);border-radius:0;padding:8px 0;box-shadow:none;font:inherit;cursor:pointer}
+.pf-gift-dialog button.gift-past-choice:last-child{border-bottom:0}
+.pf-gift-dialog button.gift-past-choice:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.pf-gift-dialog .gift-past-name{display:grid;gap:2px;min-width:0}
+.pf-gift-dialog .gift-past-name strong{font-size:14px;font-weight:650;overflow-wrap:anywhere;line-height:1.2}
+.pf-gift-dialog .gift-past-name small{font-size:11px;font-weight:500;color:var(--muted)}
+.pf-gift-dialog .gift-past-action{flex:none;font-size:12px;font-weight:650;color:var(--accent);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:5px 8px;white-space:nowrap}
+.pf-gift-dialog .gift-past-choice[aria-pressed=true] .gift-past-action{color:var(--btn-on);background:var(--btn-primary);border-color:var(--btn-primary)}
+.pf-gift-dialog button.gift-past-more{font:inherit;font-size:12px;font-weight:650;color:var(--accent);background:transparent;border:0;box-shadow:none;padding:5px 0;text-align:left;min-height:28px;cursor:pointer}
+.pf-gift-dialog .gift-duplicate.gift-repeat-confirm{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -5022,12 +5043,16 @@ function pfChristmasDraw(content,rows,people){
  };
  fill();
 }
+function pfGiftPastForPerson(rows,person,exclude){
+ const key=pfGiftKey(person);
+ return key?rows.filter(r=>r.id!==exclude&&pfGiftKey(r.person)===key&&pfGiftPurchased(r)&&r.gift&&r.gift!=='Sin definir').sort(pfGiftNewest):[];
+}
 function pfChristmasEdit(year,row,rows,people,preset={}){
  const d=document.createElement('dialog');d.className='pf-move-dialog pf-gift-dialog';d.setAttribute('aria-labelledby','pf-xmas-title');
  const selectedOccasion=row?.occasion||preset.occasion||(tcToday().slice(5,7)==='12'?'Navidad':'Cumpleaños');
  const occasions=[...new Set([...pfGiftOccasions,...rows.map(r=>r.occasion),selectedOccasion])];
- d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':preset.status==='idea'?'Nueva idea':'Nuevo regalo')+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" placeholder="Nombre del regalo"></label><div class="gift-form-grid"><label>Ocasión<select name="occasion">'+pfGiftOptions(occasions,selectedOccasion)+'<option value="'+pfGiftNewOccasion+'">+ Nueva ocasión</option></select></label><label>Año<input name="year" type="number" min="1900" max="9999" step="1" required></label><label>Fecha (opcional)<input type="date" name="date" min="1900-01-01" max="9999-12-31"></label><label>Monto real en CLP (opcional)<input name="amount" inputmode="numeric" autocomplete="off" placeholder="Sin monto"></label><label>Estado<select name="status">'+pfGiftStateOptions(row?.status||preset.status||'pending')+'</select></label></div><label data-custom-occasion hidden>Nombre de la nueva ocasión<input name="custom_occasion" maxlength="60" placeholder="Ej. Matrimonio, nacimiento, graduación"></label><label>Observaciones (opcional)<textarea name="notes" maxlength="1000" placeholder="Detalles, gustos o reacción"></textarea></label><div class="gift-duplicate" data-duplicate role="status" hidden></div><p class="pf-move-status" role="status" data-save-status></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
- const f=d.querySelector('form'),fields=f.elements,message=d.querySelector('[data-save-status]'),remove=d.querySelector('[data-action=delete]'),duplicate=d.querySelector('[data-duplicate]');
+ d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':preset.status==='idea'?'Nueva idea':'Nuevo regalo')+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" placeholder="Nombre del regalo"></label><section class="gift-past" data-gift-past aria-label="Regalos anteriores" hidden></section><div class="gift-form-grid"><label>Ocasión<select name="occasion">'+pfGiftOptions(occasions,selectedOccasion)+'<option value="'+pfGiftNewOccasion+'">+ Nueva ocasión</option></select></label><label>Año<input name="year" type="number" min="1900" max="9999" step="1" required></label><label>Fecha (opcional)<input type="date" name="date" min="1900-01-01" max="9999-12-31"></label><label>Monto real en CLP (opcional)<input name="amount" inputmode="numeric" autocomplete="off" placeholder="Sin monto"></label><label>Estado<select name="status">'+pfGiftStateOptions(row?.status||preset.status||'pending')+'</select></label></div><label data-custom-occasion hidden>Nombre de la nueva ocasión<input name="custom_occasion" maxlength="60" placeholder="Ej. Matrimonio, nacimiento, graduación"></label><label>Observaciones (opcional)<textarea name="notes" maxlength="1000" placeholder="Detalles, gustos o reacción"></textarea></label><div class="gift-duplicate" data-duplicate role="status" hidden></div><p class="pf-move-status" role="status" data-save-status></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
+ const f=d.querySelector('form'),fields=f.elements,message=d.querySelector('[data-save-status]'),remove=d.querySelector('[data-action=delete]'),duplicate=d.querySelector('[data-duplicate]'),past=d.querySelector('[data-gift-past]');
  pfSuggest(fields.person,()=>[...rows.map(r=>r.person),...people.map(p=>p.person)],{showOnFocus:true});
  fields.person.value=row?.person??preset.person??'';fields.gift.value=row?.status==='unset'?'':row?.gift??'';fields.year.value=row?.year??year;
  fields.date.value=row?.occasion_date??'';fields.amount.value=row&&!row.missingAmount?row.amount.toLocaleString('es-CL'):'';fields.notes.value=row?.notes||'';
@@ -5051,16 +5076,42 @@ function pfChristmasEdit(year,row,rows,people,preset={}){
  fields.custom_occasion.onchange=()=>{const date=suggestedDate();if(date&&!fields.date.value)fields.date.value=date};
  fields.year.onchange=()=>{const suggested=suggestedDate();if(suggested)fields.date.value=suggested;else if(fields.date.value&&Number(fields.date.value.slice(0,4))!==Number(fields.year.value))fields.date.value=''};
  fields.date.onchange=()=>{if(fields.date.value)fields.year.value=Number(fields.date.value.slice(0,4))};
+ let pastExpanded=false,pastPersonKey='',selectedPast=null;
+ const canRepeat=!row||['pending','unset','idea'].includes(row.status);
+ const repeatRows=()=>canRepeat?pfGiftPastForPerson(rows,fields.person.value,row?.id):[];
+ function renderPast(){
+   const key=pfGiftKey(fields.person.value);
+   if(key!==pastPersonKey){pastPersonKey=key;pastExpanded=false;selectedPast=null}
+   if(selectedPast&&fields.gift.value.trim()!==selectedPast.gift)selectedPast=null;
+   const previous=repeatRows();
+   past.hidden=!previous.length;
+   if(!previous.length){past.innerHTML='';return}
+   const shown=pastExpanded?previous:previous.slice(0,3);
+   past.innerHTML='<div class="gift-past-heading"><strong>Regalos anteriores</strong><span>'+previous.length+'</span></div><div class="gift-past-list">'+shown.map(item=>{
+     const selected=selectedPast?.id===item.id;
+     return '<button type="button" class="gift-past-choice" data-repeat-id="'+esc(item.id)+'" aria-pressed="'+selected+'" aria-label="'+esc('Repetir '+item.gift+' · '+pfGiftContext(item))+'"><span class="gift-past-name"><strong>'+esc(item.gift)+'</strong><small>'+esc(pfGiftContext(item))+'</small></span><span class="gift-past-action">'+(selected?'✓ Seleccionado':'Repetir')+'</span></button>';
+   }).join('')+'</div>'+(previous.length>3?'<button type="button" class="gift-past-more" data-past-more aria-expanded="'+pastExpanded+'">'+(pastExpanded?'Ver menos':'Ver '+(previous.length-3)+' más')+'</button>':'');
+ }
  const syncGift=()=>{
    fields.gift.required=['idea','bought','delivered'].includes(fields.status.value);
    const similar=pfGiftDuplicate(rows,fields.person.value,fields.gift.value,row?.id);
-   duplicate.hidden=!similar.length;
-   duplicate.textContent=similar.length?'Posible regalo repetido: '+similar.slice(0,3).map(r=>r.gift+' · '+pfGiftContext(r)).join('; ')+'. Puedes guardarlo igualmente.':'';
+   const intentional=!!selectedPast&&pfGiftKey(selectedPast.person)===pfGiftKey(fields.person.value)&&fields.gift.value.trim()===selectedPast.gift;
+   duplicate.hidden=!similar.length&&!intentional;
+   duplicate.classList.toggle('gift-repeat-confirm',intentional);
+   duplicate.textContent=intentional?'Regalo seleccionado del historial: '+pfGiftContext(selectedPast)+(row?'. Se aplicará al registro que estás editando.':'. Se guardará como un registro nuevo e independiente.'):similar.length?'Posible regalo repetido: '+similar.slice(0,3).map(r=>r.gift+' · '+pfGiftContext(r)).join('; ')+'. Puedes guardarlo igualmente.':'';
  };
  fields.status.onchange=syncGift;
- fields.gift.oninput=()=>{if(fields.status.value==='unset'&&fields.gift.value.trim())fields.status.value='pending';syncGift()};
- fields.person.addEventListener('input',()=>{if(occasionValue()==='Cumpleaños'&&!row)fields.date.value=suggestedDate();syncGift()});
- syncGift();remove.hidden=!row;
+ fields.gift.oninput=()=>{if(fields.status.value==='unset'&&fields.gift.value.trim())fields.status.value='pending';renderPast();syncGift()};
+ fields.person.addEventListener('input',()=>{if(occasionValue()==='Cumpleaños'&&!row)fields.date.value=suggestedDate();renderPast();syncGift()});
+ past.onclick=e=>{
+   const button=e.target.closest('button');if(!button)return;
+   if(button.hasAttribute('data-past-more')){pastExpanded=!pastExpanded;renderPast();past.querySelector('[data-past-more]')?.focus({preventScroll:true});return}
+   const previous=repeatRows().find(r=>String(r.id)===button.dataset.repeatId);if(!previous)return;
+   selectedPast=previous;fields.gift.value=previous.gift;
+   if(fields.status.value==='unset')fields.status.value='pending';
+   renderPast();syncGift();fields.gift.focus({preventScroll:true});
+ };
+ renderPast();syncGift();remove.hidden=!row;
  let busy=false;
  function lock(value){busy=value;f.querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=value)}
  d.querySelector('[data-action=cancel]').onclick=()=>d.close();
