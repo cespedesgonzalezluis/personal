@@ -5205,6 +5205,34 @@ function wtChartBounds(pts){
  const max=Math.ceil(Math.max(high+padding,min+5)/step)*step;
  return {min,max,step};
 }
+const wtPointLabels={
+ id:'wtPointLabels',
+ afterDatasetsDraw(chart){
+  const {ctx,chartArea}=chart,points=chart.getDatasetMeta(0).data,values=chart.data.datasets[0].data;
+  if(!chartArea||!points.length||!chart.isDatasetVisible(0))return;
+  const {left,right,top,bottom}=chartArea,placed=[],fontSize=12,labelHeight=15,gap=7;
+  const overlap=(a,b)=>a.left<b.right+4&&a.right+4>b.left&&a.top<b.bottom+3&&a.bottom+3>b.top;
+  ctx.save();
+  ctx.font='600 '+fontSize+'px "Sofia Sans", sans-serif';
+  ctx.fillStyle='#173d42';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineJoin='round';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  points.forEach((point,i)=>{
+   if(point.skip||!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
+   const label=wtNum(values[i].y)+' kg',w=ctx.measureText(label).width;
+   if(w+8>right-left)return;
+   const x=Math.max(left+w/2+4,Math.min(right-w/2-4,point.x));
+   for(const sign of [-1,1]){
+    const y=point.y+sign*(gap+(point.options?.radius||0)+labelHeight/2);
+    const box={left:x-w/2,right:x+w/2,top:y-labelHeight/2,bottom:y+labelHeight/2};
+    if(box.top<top+1||box.bottom>bottom-1||placed.some(b=>overlap(box,b)))continue;
+    ctx.strokeText(label,x,y);
+    ctx.fillText(label,x,y);
+    placed.push(box);break;
+   }
+  });
+  ctx.restore();
+ }
+};
 function wtChartConfig(pts,mean,range,width){
  const observedSpan=pts[pts.length-1].x-pts[0].x,xPadding=Math.max(.5,observedSpan*.035);
  const first=pts[0].x-xPadding,last=pts[pts.length-1].x+xPadding,kg=v=>wtNum(v)+' kg',tickLimit=width<560?4:9;
@@ -5213,7 +5241,7 @@ function wtChartConfig(pts,mean,range,width){
  return {type:'line',data:{datasets:[
    {type:'line',label:'Peso registrado',data:pts,borderColor:'#236d70',backgroundColor:'#236d70',borderWidth:2.5,pointRadius,pointHoverRadius:5,pointHitRadius:9,pointBackgroundColor:'#ffffff',pointBorderColor:'#236d70',pointBorderWidth:2,fill:false,tension:0,order:1},
    {type:'line',label:'Promedio del período',data:[{x:first,y:mean},{x:last,y:mean}],borderColor:'#64767b',borderWidth:1.5,borderDash:[6,5],pointRadius:0,pointHoverRadius:0,pointHitRadius:0,fill:false,tension:0,order:2}
- ]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:true,mode:'nearest',axis:'xy'},layout:{padding:{top:6,right:6}},scales:{x:{type:'linear',min:first,max:last,grid:{display:false},afterBuildTicks:scale=>{scale.ticks=tickDays.map(value=>({value}))},ticks:{precision:0,maxTicksLimit:tickLimit,maxRotation:0,callback:v=>wtDate(v,range===0)}},y:{min:bounds.min,max:bounds.max,beginAtZero:false,grid:{color:'rgba(83,99,107,.10)'},ticks:{stepSize:bounds.step,autoSkip:false,callback:v=>kg(v)}}},plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex===0,callbacks:{title:a=>a.length?wtDate(a[0].parsed.x,true):'',label:i=>i.dataset.label+' · '+kg(i.parsed.y),afterLabel:()=> 'Promedio del período · '+kg(mean)}}}}};
+ ]},plugins:[wtPointLabels],options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:true,mode:'nearest',axis:'xy'},layout:{padding:{top:6,right:6}},scales:{x:{type:'linear',min:first,max:last,grid:{display:false},afterBuildTicks:scale=>{scale.ticks=tickDays.map(value=>({value}))},ticks:{precision:0,maxTicksLimit:tickLimit,maxRotation:0,callback:v=>wtDate(v,range===0)}},y:{min:bounds.min,max:bounds.max,beginAtZero:false,grid:{color:'rgba(83,99,107,.10)'},ticks:{stepSize:bounds.step,autoSkip:false,callback:v=>kg(v)}}},plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex===0,callbacks:{title:a=>a.length?wtDate(a[0].parsed.x,true):'',label:i=>i.dataset.label+' · '+kg(i.parsed.y),afterLabel:()=> 'Promedio del período · '+kg(mean)}}}}};
 }
 async function pfWeight(initialRange=90){
  hideTooltip();destroyChart('weight');
