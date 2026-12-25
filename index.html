@@ -2244,6 +2244,7 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 #pf-weight .wt-plot{height:clamp(220px,32vh,340px);position:relative}
 #pf-weight .wt-chart-key{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 16px;margin:2px 0 9px;color:var(--muted);font-size:12px}
 #pf-weight .wt-chart-key span{display:inline-flex;align-items:center;gap:6px}
+#pf-weight .wt-chart-key .wt-detail-note{margin-right:auto;font-size:11px}
 #pf-weight .wt-key-bar{width:12px;height:9px;border-radius:2px;background:#236d70}
 #pf-weight .wt-key-average{width:22px;border-top:2px dashed #53636b}
 #pf-weight .x-head,#pf-weight header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
@@ -5194,13 +5195,21 @@ function wtStats(rows){
   const mean=pts.length?pts.reduce((s,p)=>s+p.y,0)/pts.length:null;
   return {pts,mean};
 }
+function wtChartBounds(pts){
+ const values=pts.map(p=>p.y),low=Math.min(...values),high=Math.max(...values),span=high-low;
+ const padding=Math.max(span*.1,(5-span)/2,0);
+ const min=Math.max(0,Math.floor((low-padding)*2)/2);
+ const max=Math.max(min+5,Math.ceil((high+padding)*2)/2);
+ return {min,max};
+}
 function wtChartConfig(pts,mean,range,width){
  const first=pts[0].x-.5,last=pts[pts.length-1].x+.5,kg=v=>wtNum(v)+' kg',tickLimit=width<560?4:9;
  const tickDays=pts.length<=tickLimit?pts.map(p=>p.x):Array.from({length:tickLimit},(_,i)=>pts[Math.round(i*(pts.length-1)/(tickLimit-1))].x);
+ const bounds=wtChartBounds(pts);
  return {type:'bar',data:{datasets:[
-   {type:'bar',label:'Peso registrado',data:pts,backgroundColor:'#236d70',borderColor:'#236d70',borderWidth:0,borderRadius:4,maxBarThickness:28,categoryPercentage:.8,barPercentage:.75,order:2},
+   {type:'bar',label:'Peso registrado',data:pts,base:bounds.min,backgroundColor:'#236d70',borderColor:'#236d70',borderWidth:0,borderRadius:4,maxBarThickness:28,categoryPercentage:.8,barPercentage:.75,order:2},
    {type:'line',label:'Promedio del período',data:[{x:first,y:mean},{x:last,y:mean}],borderColor:'#53636b',borderWidth:2,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,fill:false,tension:0,order:1}
- ]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'nearest',axis:'x'},scales:{x:{type:'linear',min:first,max:last,grid:{display:false},afterBuildTicks:scale=>{scale.ticks=tickDays.map(value=>({value}))},ticks:{precision:0,maxTicksLimit:tickLimit,maxRotation:0,callback:v=>wtDate(v,range===0)}},y:{beginAtZero:true,grace:'8%',ticks:{maxTicksLimit:6,callback:v=>kg(v)}}},plugins:{legend:{display:false},tooltip:{filter:i=>i.dataset.type==='bar',callbacks:{title:a=>a.length?wtDate(a[0].parsed.x,true):'',label:i=>i.dataset.label+' · '+kg(i.parsed.y)}}}}};
+ ]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'nearest',axis:'x'},scales:{x:{type:'linear',min:first,max:last,grid:{display:false},afterBuildTicks:scale=>{scale.ticks=tickDays.map(value=>({value}))},ticks:{precision:0,maxTicksLimit:tickLimit,maxRotation:0,callback:v=>wtDate(v,range===0)}},y:{min:bounds.min,max:bounds.max,beginAtZero:false,ticks:{maxTicksLimit:6,callback:v=>kg(v)}}},plugins:{legend:{display:false},tooltip:{filter:i=>i.dataset.type==='bar',callbacks:{title:a=>a.length?wtDate(a[0].parsed.x,true):'',label:i=>i.dataset.label+' · '+kg(i.parsed.y)}}}}};
 }
 async function pfWeight(initialRange=90){
  hideTooltip();destroyChart('weight');
@@ -5235,7 +5244,7 @@ async function pfWeight(initialRange=90){
    ${stat('IMC',last?wtBMI(last):'—','<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>','Último registro · kg/m²')}
    </div>
    <section class="x-card"><div class="x-head"><h2>Evolución del peso</h2><div class="tc-analysis-tabs">${[30,90,365,0].map(n=>'<button data-range="'+n+'" aria-pressed="'+(n===range)+'">'+(n?n+' días':'Todo')+'</button>').join('')}</div></div>
-   ${pts.length?'<div class="wt-chart-key" aria-hidden="true"><span><i class="wt-key-bar"></i>Peso registrado</span><span><i class="wt-key-average"></i>Promedio del período</span></div><div class="wt-plot private-amount"><canvas aria-label="Barras de mediciones registradas por fecha y línea del promedio del período" role="img"></canvas></div>':'<p class="wt-empty">'+(last?'No hay registros en este período. Prueba con «Todo».':'Registra tu primera medición para comenzar el historial.')+'</p>'}
+   ${pts.length?'<div class="wt-chart-key"><span class="wt-detail-note">Escala de detalle · eje vertical ajustado</span><span><i class="wt-key-bar"></i>Peso registrado</span><span><i class="wt-key-average"></i>Promedio del período</span></div><div class="wt-plot private-amount"><canvas aria-label="Barras de mediciones registradas por fecha y línea del promedio del período con eje vertical ajustado al rango visible" role="img"></canvas></div>':'<p class="wt-empty">'+(last?'No hay registros en este período. Prueba con «Todo».':'Registra tu primera medición para comenzar el historial.')+'</p>'}
    </section>
    <details class="x-card wt-history" ${historyOpen?'open':''}><summary class="x-head"><h2>Historial</h2><svg class="wt-history-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
    <div class="v2-muted">${span}</div>
