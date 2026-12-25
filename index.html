@@ -2279,8 +2279,9 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 #pf-xmas-report .gift-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 #pf-xmas-report .gift-row span,#pf-xmas-report .gift-row small{display:block;overflow-wrap:anywhere}
 #pf-xmas-report .gift-row small{color:var(--muted);font-size:12px;margin-top:2px;font-weight:500}
-#pf-xmas-report .gift-row .gift-row-money{text-align:right}
-#pf-xmas-report .gift-row .pf-xmas-chip{display:inline-block;font-size:11px;margin-top:4px}
+#pf-xmas-report .gift-row .gift-row-money{display:grid;grid-template-columns:minmax(90px,max-content) 100px;align-items:center;justify-content:end;gap:14px;text-align:right;white-space:nowrap}
+#pf-xmas-report .gift-row .gift-row-money>strong{display:block;justify-self:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pf-xmas-report .gift-row .pf-xmas-chip{display:inline-block;font-size:11px;margin-top:0;justify-self:end;white-space:nowrap}
 #pf-xmas-report .pf-xmas-chip.idea{background:#e9e4f5;color:#594784}
 #pf-xmas-report .gift-count{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pf-xmas-report .gift-panel{padding:16px;min-width:0;display:grid;gap:12px}
@@ -2318,7 +2319,7 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
  #pf-xmas-report .gift-panel{padding:12px}
  #pf-xmas-report .gift-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
  #pf-xmas-report .gift-row .gift-row-context{grid-column:1;grid-row:2}
- #pf-xmas-report .gift-row .gift-row-money{grid-column:2;grid-row:1/span 2}
+ #pf-xmas-report .gift-row .gift-row-money{grid-column:2;grid-row:1/span 2;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px}
  #pf-xmas-report .gift-filterbar input{flex-basis:100%}
  #pf-xmas-report .gift-filterbar select{flex:1;min-width:0}
  #pf-xmas-report .gift-group-summary{gap:4px;flex-wrap:wrap;justify-content:flex-end}
