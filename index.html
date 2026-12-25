@@ -2330,6 +2330,67 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 #pf-xmas-report .gift-chart-head select{min-height:32px;font-size:12px}
 
 </style>
+<style>
+/* Regalos: consolidated overview and person-first history */
+#pf-xmas-report .gift-tabs{width:max-content;grid-template-columns:repeat(2,minmax(0,1fr))}
+#pf-xmas-report .gift-tabs button{min-width:110px}
+#pf-xmas-report .gift-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#pf-xmas-report .gift-list-head .v2-muted{font-size:12px}
+#pf-xmas-report .gift-birthday-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 16px}
+#pf-xmas-report .gift-birthday-progress{flex:1;max-width:480px;display:grid;gap:8px;min-width:0}
+#pf-xmas-report .gift-birthday-progress>div:first-child{display:flex;gap:12px;justify-content:space-between;align-items:baseline}
+#pf-xmas-report .gift-birthday-progress strong{font-weight:650;font-size:15px}
+#pf-xmas-report .gift-birthday-progress .v2-muted{font-size:12px;white-space:nowrap}
+#pf-xmas-report .gift-birthday-track{height:5px;border-radius:5px;background:var(--surface-nested);overflow:hidden}
+#pf-xmas-report .gift-birthday-track i{display:block;height:100%;background:var(--accent);border-radius:5px}
+#pf-xmas-report .gift-birthday-filter{display:flex;align-items:center;gap:5px}
+#pf-xmas-report .gift-birthday-filter button{border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:8px;padding:7px 10px;min-height:34px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+#pf-xmas-report .gift-birthday-filter button span{font-weight:700;margin-left:3px}
+#pf-xmas-report .gift-birthday-filter button[aria-pressed=true]{color:var(--btn-on);background:var(--btn-primary);border-color:var(--btn-primary)}
+#pf-xmas-report .gift-missing-link{border:0;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:650;cursor:pointer;padding:3px}
+#pf-xmas-report .gift-person-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
+#pf-xmas-report .gift-person-row{display:flex;align-items:center;gap:12px;padding:0 12px 0 0}
+#pf-xmas-report .gift-person-toggle{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:13px 10px 13px 14px;text-align:left;color:var(--text);background:transparent;border:0;border-radius:0;font:inherit;cursor:pointer;min-height:66px}
+#pf-xmas-report .gift-person-toggle:hover{background:var(--surface-nested)}
+#pf-xmas-report .gift-person-chevron{font-size:23px;line-height:1;color:var(--accent);flex:0 0 12px;transition:transform .15s}
+#pf-xmas-report .gift-person-toggle[aria-expanded=true] .gift-person-chevron{transform:rotate(90deg)}
+#pf-xmas-report .gift-person-identity{flex:1;min-width:0;display:grid;gap:3px}
+#pf-xmas-report .gift-person-identity>strong{font-size:16px;font-weight:700;overflow-wrap:anywhere;line-height:1.15}
+#pf-xmas-report .gift-person-identity>small{font-size:12px;display:flex;align-items:center;gap:4px;font-weight:500;color:var(--muted);line-height:1.3}
+#pf-xmas-report .gift-person-identity>small svg{height:13px;width:13px;flex:none}
+#pf-xmas-report .gift-birthday-missing{color:#8a6a37!important}
+#pf-xmas-report .gift-person-meta{flex:none;display:grid;gap:3px;text-align:right;color:var(--muted);font-size:12px;white-space:nowrap}
+#pf-xmas-report .gift-person-meta>strong{color:var(--text);font-size:13px;font-weight:650}
+#pf-xmas-report .gift-person-meta>small{font-size:12px}
+#pf-xmas-report .gift-profile-btn{min-height:34px;padding:6px 10px;white-space:nowrap;font-size:12px;flex:none}
+#pf-xmas-report .gift-profile-missing{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+#pf-xmas-report .gift-person-history{padding:5px 14px 12px;border-top:1px solid var(--border)}
+#pf-xmas-report .gift-person-history[hidden]{display:none}
+#pf-xmas-report .gift-history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--border);font-size:13px;font-weight:650;color:var(--muted)}
+#pf-xmas-report .gift-history-head button{padding:5px 9px;font-size:12px;min-height:30px}
+#pf-xmas-report .gift-person-preferences{padding:10px 4px;border-bottom:1px solid var(--border)}
+#pf-xmas-report .gift-person-preferences small{font-size:12px;color:var(--muted);font-weight:600}
+#pf-xmas-report .gift-person-preferences p{margin:3px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #pf-xmas-report .gift-tabs{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pf-xmas-report .gift-tabs button{min-width:0}
+ #pf-xmas-report .gift-birthday-strip{flex-direction:column;align-items:stretch;gap:12px;padding:12px}
+ #pf-xmas-report .gift-birthday-progress{max-width:none}
+ #pf-xmas-report .gift-birthday-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pf-xmas-report .gift-person-row{gap:5px;padding:0 8px 0 0}
+ #pf-xmas-report .gift-person-toggle{gap:6px;padding:12px 5px 12px 8px;min-height:65px}
+ #pf-xmas-report .gift-person-identity>strong{font-size:14px}
+ #pf-xmas-report .gift-person-identity>small{font-size:11px;gap:3px}
+ #pf-xmas-report .gift-person-meta>strong,#pf-xmas-report .gift-person-meta>small{font-size:11px}
+ #pf-xmas-report .gift-profile-btn{font-size:11px;padding:5px 6px}
+ #pf-xmas-report .gift-person-history{padding:4px 8px 8px}
+}
+@media(max-width:365px){
+ #pf-xmas-report .gift-person-meta>small{display:none}
+ #pf-xmas-report .gift-person-toggle{gap:4px}
+}
+
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -4752,7 +4813,6 @@ function commitmentCards(items,isTC){
 }
 const pfChristmasDisplay=row=>({...row,year:Number(row.year),amount:Number(row.amount)||0,occasion:row.occasion||'Navidad',notes:row.notes||'',occasion_date:row.occasion_date||'',missingAmount:row.amount===0&&(row.amount_missing??(row.status==='unknown')),status:row.status==='unknown'?(row.gift==='Sin definir'?'unset':'pending'):row.status});
 const pfChristmasStates={idea:'💡 Idea',pending:'⏳ Pendiente',bought:'🛍️ Comprado',delivered:'🎁 Entregado',unset:'⚪ Sin definir'};
-const pfGiftStateOrder=['pending','unset','bought','delivered'];
 const pfGiftOccasions=['Navidad','Cumpleaños','Día de la Madre','Día del Padre','Aniversario','Otro'];
 const pfChristmasNormalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
 const pfGiftKey=pfChristmasNormalize;
@@ -4768,9 +4828,10 @@ const pfGiftDays=(date,today=tcToday())=>Math.round((Date.parse(date+'T00:00:00Z
 const pfGiftContext=r=>r.occasion+' · '+(r.occasion_date?pfGiftDateLabel(r.occasion_date):r.year);
 const pfGiftDisplayName=r=>r.status==='unset'?'Sin definir':r.gift;
 let pfChristmasYear=Number(tcToday().slice(0,4)),pfChristmasView='summary',pfChristmasRequest=0;
-let pfGiftPersonSort='count',pfGiftDistributionBy='occasion';
-const pfGiftFilters={summary:{search:'',status:'',occasion:''},occasions:{search:'',occasion:''},people:{search:''},ideas:{search:''}};
-const pfGiftOpen={summary:new Set(pfGiftStateOrder),occasions:new Set(),people:new Set(),ideas:new Set()};
+let pfGiftPersonSort='name',pfGiftDistributionBy='occasion';
+const pfGiftFilters={summary:{search:'',status:'',occasion:''},people:{search:'',missing:false}};
+const pfGiftOpen={summary:new Set(),people:new Set()};
+const pfGiftOpenedYears=new Set();
 async function pfGiftFetch(table,columns,order){
  const out=[];
  for(let offset=0;;offset+=250){
@@ -4830,7 +4891,7 @@ function pfGiftGroup(key,title,meta,body,openKeys,defaultOpen=false){
  return '<details class="gift-group" data-group="'+esc(key)+'"'+(open?' open':'')+'><summary><span>'+esc(title)+'</span><span class="gift-group-summary">'+meta+'</span></summary><div class="gift-group-body">'+body+'</div></details>';
 }
 function pfGiftRow(r,personView=false){
- return '<button type="button" class="gift-row" data-edit="'+esc(r.id)+'" aria-label="Editar '+esc(pfGiftDisplayName(r))+' · '+esc(r.person)+'"><span><strong>'+esc(pfGiftDisplayName(r))+'</strong><small>'+esc(personView?pfGiftContext(r):r.person)+'</small></span><span class="gift-row-context">'+(personView?'':'<small>'+esc(pfGiftContext(r))+'</small>')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+'</span><span class="gift-row-money"><strong class="private-amount">'+pfGiftMoney(r)+'</strong><span class="pf-xmas-chip '+esc(r.status)+'">'+esc(pfChristmasStates[r.status]||r.status)+'</span></span></button>';
+ return '<button type="button" class="gift-row" data-edit="'+esc(r.id)+'" aria-label="Editar '+esc(pfGiftDisplayName(r))+' · '+esc(r.person)+'"><span><strong>'+esc(pfGiftDisplayName(r))+'</strong><small>'+esc(personView?pfGiftContext(r):r.person)+'</small></span><span class="gift-row-context">'+(personView||!r.occasion_date?'':'<small>'+esc(pfGiftDateLabel(r.occasion_date))+'</small>')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+'</span><span class="gift-row-money"><strong class="private-amount">'+pfGiftMoney(r)+'</strong><span class="pf-xmas-chip '+esc(r.status)+'">'+esc(pfChristmasStates[r.status]||r.status)+'</span></span></button>';
 }
 function pfGiftEmpty(text){return '<p class="pf-xmas-empty">'+esc(text)+'</p>';}
 function pfGiftUpcomingHTML(events){
@@ -4845,7 +4906,7 @@ function pfGiftDistribution(rows,by=pfGiftDistributionBy){
 async function pfChristmasRender(){
  hideTooltip();
  const request=++pfChristmasRequest,root=document.getElementById('page-content');
- root.innerHTML='<div id="pf-xmas-report" class="workspace-stack pf-xmas"><header class="app-page-header"><div><h1>Regalos</h1><div class="gift-subtitle">Ocasiones e historial por persona</div></div><div class="pf-xmas-controls"><select aria-label="Año" data-year disabled><option>'+pfChristmasYear+'</option></select><button type="button" class="pf-move-primary" data-new disabled>+ Nuevo regalo</button></div></header><div data-xmas-content class="v2-muted" role="status">Cargando regalos…</div></div>';
+ root.innerHTML='<div id="pf-xmas-report" class="workspace-stack pf-xmas"><header class="app-page-header"><div><h1>Regalos</h1></div><div class="pf-xmas-controls"><select aria-label="Año" data-year disabled><option>'+pfChristmasYear+'</option></select><button type="button" class="pf-move-primary" data-new disabled>+ Nuevo regalo</button></div></header><div data-xmas-content class="v2-muted" role="status">Cargando regalos…</div></div>';
  const page=root.firstElementChild,content=page.querySelector('[data-xmas-content]');
  try{
    const [data,people]=await Promise.all([pfGiftFetch('christmas_gifts','id,year,person,gift,amount,status,amount_missing,occasion,occasion_date,notes,created_at',['created_at','id']),pfGiftFetch('gift_people','person_key,person,birthday,preferences',['person_key'])]);
@@ -4856,7 +4917,7 @@ async function pfChristmasRender(){
    yearSelect.innerHTML=pfGiftOptions(years,String(pfChristmasYear));yearSelect.disabled=false;
    const newButton=page.querySelector('[data-new]');
    newButton.disabled=false;
-   newButton.onclick=()=>pfChristmasEdit(pfChristmasYear,null,rows,people,{status:pfChristmasView==='ideas'?'idea':'pending'});
+   
    content.className='workspace-stack';content.removeAttribute('role');
    const render=()=>pfChristmasDraw(content,rows,people);
    yearSelect.onchange=e=>{pfChristmasYear=Number(e.target.value);render()};
@@ -4868,24 +4929,45 @@ async function pfChristmasRender(){
    pfToast('No se pudieron cargar los regalos','error');return false;
  }
 }
+function pfGiftPersonGroups(rows,people){
+ const groups=new Map();
+ const get=(name)=>{const key=pfGiftKey(name);if(!groups.has(key))groups.set(key,{key,name,items:[],profile:null});return groups.get(key)};
+ rows.forEach(r=>get(r.person).items.push(r));
+ people.forEach(p=>{const g=get(p.person);g.profile=p;g.name=p.person;});
+ return [...groups.values()].map(g=>({...g,count:g.items.filter(r=>r.status!=='unset'&&r.status!=='idea').length,amount:pfGiftSum(g.items.filter(pfGiftPurchased))}));
+}
+function pfGiftBirthdayLabel(birthday){
+ return birthday?new Date(birthday+'T12:00:00Z').toLocaleDateString('es-CL',{month:'long',day:'numeric',timeZone:'UTC'}):'Sin cumpleaños registrado';
+}
+function pfGiftPersonCard(g,index,open){
+ const id='pf-gift-history-'+index;
+ const birthday=g.profile?.birthday;
+ const items=g.items.slice().sort(pfGiftNewest);
+ const profile=g.profile?.preferences?'<div class="gift-person-preferences"><small>Preferencias y gustos</small><p>'+esc(g.profile.preferences)+'</p></div>':'';
+ return '<article class="gift-person-card"><div class="gift-person-row"><button type="button" class="gift-person-toggle" data-person-toggle="'+esc(g.key)+'" aria-expanded="'+open+'" aria-controls="'+id+'"><span class="gift-person-chevron" aria-hidden="true">›</span><span class="gift-person-identity"><strong>'+esc(g.name)+'</strong><small class="'+(birthday?'':'gift-birthday-missing')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>'+esc(birthday?'Cumpleaños · '+pfGiftBirthdayLabel(birthday):'Cumpleaños sin fecha')+'</small></span><span class="gift-person-meta"><strong>'+g.count+' '+(g.count===1?'regalo':'regalos')+'</strong><small class="private-amount">'+fmtM(g.amount)+'</small></span></button><button type="button" class="btn-neutral gift-profile-btn '+(birthday?'':'gift-profile-missing')+'" data-profile="'+esc(g.key)+'" aria-label="'+esc((birthday?'Editar perfil de ':'Registrar cumpleaños de ')+g.name)+'">'+(birthday?'Editar perfil':'+ Fecha')+'</button></div><div id="'+id+'" class="gift-person-history"'+(open?'':' hidden')+'>'+profile+'<div class="gift-history-head"><span>Historial de regalos</span><button type="button" class="btn-neutral" data-person-gift="'+esc(g.name)+'">+ Regalo</button></div>'+(items.length?items.map(r=>pfGiftRow(r,true)).join(''):pfGiftEmpty('Aún no hay regalos registrados.'))+'</div></article>';
+}
 function pfChristmasDraw(content,rows,people){
- const year=pfChristmasYear,yearRows=rows.filter(r=>r.year===year&&r.status!=='idea'),view=pfChristmasView,filters=pfGiftFilters[view],events=pfGiftUpcoming(rows,people);
+ const year=pfChristmasYear,yearRows=rows.filter(r=>r.year===year),view=pfChristmasView,filters=pfGiftFilters[view],events=pfGiftUpcoming(rows,people);
+ const groups=pfGiftPersonGroups(rows,people),missing=groups.filter(g=>!g.profile?.birthday).length,known=groups.length-missing;
  const page=content.closest('#pf-xmas-report');
- page.querySelector('[data-year]').hidden=['people','ideas'].includes(view);
+ page.querySelector('[data-year]').hidden=view==='people';
+ const newButton=page.querySelector('[data-new]');
+ newButton.textContent=view==='people'?'+ Persona':'+ Nuevo regalo';
+ newButton.onclick=()=>view==='people'?pfGiftPersonEdit(null,rows,people):pfChristmasEdit(year,null,rows,people,{status:filters.status==='idea'?'idea':'pending',occasion:filters.occasion||undefined});
  const purchased=yearRows.filter(pfGiftPurchased),pending=yearRows.filter(r=>['pending','unset'].includes(r.status)).length,delivered=yearRows.filter(r=>r.status==='delivered').length;
- const stats=tcOverviewStat('Gasto Anual','<span class="private-amount">'+fmtM(pfGiftSum(purchased))+'</span>','<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>','Comprados y entregados')+
+ const stats=view==='summary'?'<section class="x-kpis" aria-label="Resumen de regalos">'+
+   tcOverviewStat('Gasto Anual','<span class="private-amount">'+fmtM(pfGiftSum(purchased))+'</span>','<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>','Comprados y entregados')+
    tcOverviewStat('Próximas Ocasiones',String(events.length),'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/>','Desde hoy')+
    tcOverviewStat('Pendientes',String(pending),'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+
-   tcOverviewStat('Entregados',String(delivered),'<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14m0-14S6 8 6 4c0-3 6 0 6 3zm0 0s6 1 6-3c0-3-6 0-6 3z"/>');
- const tabs='<nav class="gift-tabs" aria-label="Vistas de regalos">'+[['summary','Resumen'],['occasions','Ocasiones'],['people','Personas'],['ideas','Ideas']].map(([v,label])=>'<button type="button" data-view="'+v+'" aria-pressed="'+(v===view)+'">'+label+'</button>').join('')+'</nav>';
- const overview=view==='summary'?'<section class="x-kpis" aria-label="Resumen de regalos">'+stats+'</section><div class="gift-overview-grid"><section class="x-card gift-panel"><h2>Próximas Ocasiones</h2><div class="gift-occasion-list">'+pfGiftUpcomingHTML(events)+'</div></section><section class="x-card gift-panel"><div class="gift-chart-head"><h2>Gastos · '+year+'</h2><select data-distribution aria-label="Distribución de gastos"><option value="occasion">Por ocasión</option><option value="person">Por persona</option></select></div><div class="gift-bars">'+pfGiftDistribution(yearRows)+'</div></section></div>':view==='occasions'?'<section class="x-card gift-panel"><h2>Próximas Ocasiones</h2><div class="gift-occasion-list">'+pfGiftUpcomingHTML(events)+'</div></section>':'';
- const title={summary:'Regalos · '+year,occasions:'Ocasiones · '+year,people:'Historial por Persona · Todos los años',ideas:'Banco de Ideas · Todos los años'}[view];
+   tcOverviewStat('Entregados',String(delivered),'<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14m0-14S6 8 6 4c0-3 6 0 6 3zm0 0s6 1 6-3c0-3-6 0-6 3z"/>')+'</section>':'';
+ const tabs='<nav class="gift-tabs" aria-label="Vistas de regalos">'+[['summary','Resumen'],['people','Personas']].map(([v,label])=>'<button type="button" data-view="'+v+'" aria-pressed="'+(v===view)+'">'+label+'</button>').join('')+'</nav>';
+ const overview=view==='summary'?'<div class="gift-overview-grid"><section class="x-card gift-panel"><div class="gift-chart-head"><h2>Próximas Ocasiones</h2>'+(missing?'<button type="button" class="gift-missing-link" data-show-missing>'+missing+' sin fecha de cumpleaños ›</button>':'')+'</div><div class="gift-occasion-list">'+pfGiftUpcomingHTML(events)+'</div></section><section class="x-card gift-panel"><div class="gift-chart-head"><h2>Gastos · '+year+'</h2><select data-distribution aria-label="Distribución de gastos"><option value="occasion">Por ocasión</option><option value="person">Por persona</option></select></div><div class="gift-bars">'+pfGiftDistribution(yearRows)+'</div></section></div>':'';
+ const peopleProgress=view==='people'?'<section class="x-card gift-birthday-strip"><div class="gift-birthday-progress"><div><strong>Cumpleaños</strong><span class="v2-muted">'+known+' de '+groups.length+' registrados</span></div><div class="gift-birthday-track" role="progressbar" aria-label="Cumpleaños registrados" aria-valuemin="0" aria-valuemax="'+Math.max(groups.length,1)+'" aria-valuenow="'+known+'"><i style="width:'+(groups.length?known/groups.length*100:0)+'%"></i></div></div><div class="gift-birthday-filter" aria-label="Filtrar personas"><button type="button" data-birthday-filter="all" aria-pressed="'+(!filters.missing)+'">Todas <span>'+groups.length+'</span></button><button type="button" data-birthday-filter="missing" aria-pressed="'+filters.missing+'">Sin fecha <span>'+missing+'</span></button></div></section>':'';
+ const title=view==='summary'?'Regalos por ocasión · '+year:'Personas';
  const occasions=[...new Set([...pfGiftOccasions,...rows.map(r=>r.occasion)])];
- const controls='<div class="gift-filterbar"><input type="search" data-filter="search" aria-label="Buscar regalos o personas" placeholder="Buscar persona o regalo" value="'+esc(filters.search||'')+'">'+
- (view==='summary'?'<select data-filter="status" aria-label="Estado"><option value="">Todos los estados</option>'+pfGiftStateOptions(filters.status).replace(/<option value="idea"[^>]*>.*?<\/option>/,'')+'</select>':'')+
- (['summary','occasions'].includes(view)?'<select data-filter="occasion" aria-label="Ocasión"><option value="">Todas las ocasiones</option>'+pfGiftOptions(occasions,filters.occasion)+'</select>':'')+
- (view==='people'?'<select data-person-sort aria-label="Ordenar personas"><option value="count">Más regalos</option><option value="amount">Mayor gasto</option><option value="name">Nombre A–Z</option></select><button type="button" data-new-person class="btn-neutral">+ Persona</button>':'')+'</div>';
- content.innerHTML=tabs+overview+'<section class="x-card gift-panel"><h2>'+title+'</h2>'+controls+'<div class="gift-list" data-gift-list></div></section>';
+ const controls='<div class="gift-filterbar"><input type="search" data-filter="search" aria-label="'+(view==='people'?'Buscar persona':'Buscar persona o regalo')+'" placeholder="'+(view==='people'?'Buscar persona':'Buscar persona o regalo')+'" value="'+esc(filters.search||'')+'">'+
+ (view==='summary'?'<select data-filter="occasion" aria-label="Ocasión"><option value="">Todas las ocasiones</option>'+pfGiftOptions(occasions,filters.occasion)+'</select><select data-filter="status" aria-label="Estado"><option value="">Todos los estados</option>'+pfGiftStateOptions(filters.status)+'</select>':'<select data-person-sort aria-label="Ordenar personas"><option value="name">Nombre A–Z</option><option value="count">Más regalos</option><option value="amount">Mayor gasto</option></select>')+'</div>';
+ content.innerHTML=tabs+stats+peopleProgress+'<section class="x-card gift-panel"><div class="gift-list-head"><h2>'+title+'</h2>'+(view==='people'?'<span class="v2-muted">Historial de todos los años</span>':'')+'</div>'+controls+'<div class="gift-list" data-gift-list></div></section>'+overview;
  const list=content.querySelector('[data-gift-list]');
  const distribution=content.querySelector('[data-distribution]');if(distribution){distribution.value=pfGiftDistributionBy;distribution.onchange=()=>{pfGiftDistributionBy=distribution.value;content.querySelector('.gift-bars').innerHTML=pfGiftDistribution(yearRows)}}
  const sorts=content.querySelector('[data-person-sort]');if(sorts){sorts.value=pfGiftPersonSort;sorts.onchange=()=>{pfGiftPersonSort=sorts.value;fill()};}
@@ -4894,41 +4976,33 @@ function pfChristmasDraw(content,rows,people){
    let html='';
    if(view==='summary'){
      const visible=yearRows.filter(r=>matches(r)&&(!filters.status||r.status===filters.status)&&(!filters.occasion||r.occasion===filters.occasion));
-     html=pfGiftStateOrder.map(state=>{
-       const items=visible.filter(r=>r.status===state).sort((a,b)=>a.person.localeCompare(b.person,'es-CL')||pfGiftNewest(a,b));
-       return items.length?pfGiftGroup(state,pfChristmasStates[state],'<b>'+items.length+'</b><span class="private-amount"> · '+fmtM(pfGiftSum(items))+'</span>',items.map(r=>pfGiftRow(r)).join(''),pfGiftOpen.summary):'';
+     const occasionGroups=[...pfGiftGroups(visible,r=>r.occasion)].sort((a,b)=>a[0].localeCompare(b[0],'es-CL'));
+     if(!pfGiftOpenedYears.has(year)&&!query&&!filters.occasion&&!filters.status){pfGiftOpenedYears.add(year);if(occasionGroups.length===1)pfGiftOpen.summary.add(occasionGroups[0][0]);}
+     html=occasionGroups.map(([occasion,items])=>{
+       const sorted=items.slice().sort((a,b)=>a.person.localeCompare(b.person,'es-CL',{sensitivity:'base'})||pfGiftNewest(a,b));
+       return pfGiftGroup(occasion,occasion,'<b>'+items.length+' '+(items.length===1?'regalo':'regalos')+'</b><span class="private-amount"> · '+fmtM(pfGiftSum(items.filter(pfGiftPurchased)))+'</span>',sorted.map(r=>pfGiftRow(r)).join(''),pfGiftOpen.summary,!!query||!!filters.occasion||!!filters.status);
      }).join('');
-   }else if(view==='occasions'){
-     const visible=yearRows.filter(r=>matches(r)&&(!filters.occasion||r.occasion===filters.occasion));
-     html=[...pfGiftGroups(visible,r=>r.occasion)].sort((a,b)=>a[0].localeCompare(b[0],'es-CL')).map(([occasion,items])=>pfGiftGroup(occasion,occasion,'<b>'+items.length+' regalos</b><span class="private-amount"> · '+fmtM(pfGiftSum(items.filter(pfGiftPurchased)))+'</span>',items.sort(pfGiftNewest).map(r=>pfGiftRow(r)).join(''),pfGiftOpen.occasions,!!query||!!filters.occasion)).join('');
-   }else if(view==='ideas'){
-     const visible=rows.filter(r=>r.status==='idea'&&matches(r)).sort(pfGiftNewest);
-     html=visible.map(r=>pfGiftRow(r)).join('');
    }else{
-     const groups=new Map();
-     const get=(name)=>{const key=pfGiftKey(name);if(!groups.has(key))groups.set(key,{key,name,items:[],profile:null});return groups.get(key)};
-     rows.forEach(r=>get(r.person).items.push(r));
-     people.forEach(p=>{const g=get(p.person);g.profile=p;g.name=p.person;});
-     const ranked=[...groups.values()].map(g=>({...g,count:g.items.filter(r=>r.status!=='unset'&&r.status!=='idea').length,amount:pfGiftSum(g.items.filter(pfGiftPurchased))})).filter(g=>!query||pfGiftKey(g.name+' '+(g.profile?.preferences||'')).includes(query)||g.items.some(matches));
-     ranked.sort((a,b)=>(pfGiftPersonSort==='name'?0:b[pfGiftPersonSort]-a[pfGiftPersonSort])||a.name.localeCompare(b.name,'es-CL'));
-     html=ranked.map(g=>{
-       const birthday=g.profile?.birthday?new Date(g.profile.birthday+'T12:00:00Z').toLocaleDateString('es-CL',{month:'long',day:'numeric',timeZone:'UTC'}):'Sin cumpleaños registrado';
-       const profile='<div class="gift-person-head"><div><strong>'+esc(birthday)+'</strong>'+(g.profile?.preferences?'<p>'+esc(g.profile.preferences)+'</p>':'')+'</div><button type="button" class="btn-neutral" data-profile="'+esc(g.key)+'">Editar perfil</button><button type="button" class="btn-neutral" data-person-gift="'+esc(g.name)+'">+ Regalo</button></div>';
-       const items=g.items.filter(r=>r.status!=='idea').sort(pfGiftNewest);
-       return pfGiftGroup(g.key,g.name,'<b>'+g.count+' regalos</b><span class="private-amount"> · '+fmtM(g.amount)+'</span>',profile+(items.length?items.map(r=>pfGiftRow(r,true)).join(''):pfGiftEmpty('Aún no hay regalos registrados.')),pfGiftOpen.people,!!query);
-     }).join('');
+     const ranked=groups.filter(g=>(!filters.missing||!g.profile?.birthday)&&(!query||pfGiftKey(g.name+' '+(g.profile?.preferences||'')).includes(query)||g.items.some(matches)));
+     ranked.sort((a,b)=>(pfGiftPersonSort==='name'?0:b[pfGiftPersonSort]-a[pfGiftPersonSort])||a.name.localeCompare(b.name,'es-CL',{sensitivity:'base'}));
+     html=ranked.map((g,index)=>pfGiftPersonCard(g,index,pfGiftOpen.people.has(g.key)||!!query)).join('');
    }
-   list.innerHTML=html||pfGiftEmpty(query?'Sin coincidencias.':view==='ideas'?'Guarda una idea con + Nuevo regalo.':view==='people'?'Agrega una persona o registra un regalo.':'No hay regalos para esta selección.');
-   list.querySelectorAll('details[data-group]').forEach(d=>d.addEventListener('toggle',()=>{if(!d.isConnected)return;if(d.open)pfGiftOpen[view].add(d.dataset.group);else pfGiftOpen[view].delete(d.dataset.group)}));
+   list.innerHTML=html||pfGiftEmpty(query?'Sin coincidencias.':view==='people'?(filters.missing?'Todos los cumpleaños están registrados.':'Agrega una persona o registra un regalo.'):'No hay regalos para esta selección.');
+   list.querySelectorAll('details[data-group]').forEach(d=>d.addEventListener('toggle',()=>{if(!d.isConnected||query||filters.occasion||filters.status)return;if(d.open)pfGiftOpen.summary.add(d.dataset.group);else pfGiftOpen.summary.delete(d.dataset.group)}));
  }
  content.querySelectorAll('[data-filter]').forEach(el=>{const change=()=>{filters[el.dataset.filter]=el.value;fill()};el.tagName==='INPUT'?el.addEventListener('input',change):el.addEventListener('change',change)});
  content.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{pfChristmasView=b.dataset.view;pfChristmasDraw(content,rows,people)});
- content.querySelector('[data-new-person]')?.addEventListener('click',()=>pfGiftPersonEdit(null,rows,people));
+ content.querySelectorAll('[data-birthday-filter]').forEach(b=>b.onclick=()=>{filters.missing=b.dataset.birthdayFilter==='missing';pfChristmasDraw(content,rows,people)});
+ content.querySelector('[data-show-missing]')?.addEventListener('click',()=>{pfChristmasView='people';pfGiftFilters.people.missing=true;pfGiftFilters.people.search='';pfChristmasDraw(content,rows,people)});
  list.onclick=e=>{
    const btn=e.target.closest('button');if(!btn)return;
+   if(btn.dataset.personToggle!==undefined){
+     const body=document.getElementById(btn.getAttribute('aria-controls'));if(!body)return;
+     const open=body.hidden;body.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(open)pfGiftOpen.people.add(btn.dataset.personToggle);else pfGiftOpen.people.delete(btn.dataset.personToggle);return;
+   }
    if(btn.dataset.edit){const row=rows.find(r=>String(r.id)===btn.dataset.edit);if(row)pfChristmasEdit(row.year,row,rows,people)}
-   if(btn.dataset.profile!==undefined){const profile=people.find(p=>pfGiftKey(p.person)===btn.dataset.profile),name=profile?.person||rows.find(r=>pfGiftKey(r.person)===btn.dataset.profile)?.person;if(name)pfGiftPersonEdit({person:name,...profile},rows,people)}
-   if(btn.dataset.personGift!==undefined)pfChristmasEdit(year,null,rows,people,{person:btn.dataset.personGift});
+   if(btn.dataset.profile!==undefined){const g=groups.find(p=>p.key===btn.dataset.profile);if(g)pfGiftPersonEdit({person:g.name,...g.profile},rows,people)}
+   if(btn.dataset.personGift!==undefined)pfChristmasEdit(Number(tcToday().slice(0,4)),null,rows,people,{person:btn.dataset.personGift});
  };
  fill();
 }
@@ -4984,8 +5058,7 @@ function pfChristmasEdit(year,row,rows,people,preset={}){
      const filter=q=>q.eq('id',row.id).eq('user_id',pfUser.id).eq('year',row.year);
      const query=deleting?filter(table.delete()):row?filter(table.update(values)):table.insert({...values,user_id:pfUser.id});
      const {error}=await query.select('id').single();if(error)throw error;
-     if(!deleting&&['summary','occasions'].includes(pfChristmasView))pfChristmasYear=newYear;
-     if(!deleting&&pfChristmasView==='ideas'&&values.status!=='idea'){pfChristmasView='summary';pfChristmasYear=newYear}
+     if(!deleting&&pfChristmasView==='summary')pfChristmasYear=newYear;
      d.close();if(document.documentElement.dataset.page==='navidad')pfChristmasRender();
      pfToast(deleting?'Regalo eliminado':row?'Cambios guardados':'Regalo guardado');
    }catch(err){message.textContent='No se pudo guardar el cambio. Intenta nuevamente.';pfToast(deleting?'No se pudo eliminar el regalo':'No se pudo guardar el regalo','error')}
