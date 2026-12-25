@@ -2241,12 +2241,13 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 .privacy-active #pf-weight .private-amount{filter:blur(6px)}
 #pf-weight{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
 #pf-weight .x-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#pf-weight .wt-plot{height:clamp(220px,32vh,340px);position:relative}
+#pf-weight .wt-plot{height:clamp(190px,26vh,280px);position:relative}
 #pf-weight .wt-chart-key{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 16px;margin:2px 0 9px;color:var(--muted);font-size:12px}
 #pf-weight .wt-chart-key span{display:inline-flex;align-items:center;gap:6px}
 #pf-weight .wt-chart-key .wt-detail-note{margin-right:auto;font-size:11px}
-#pf-weight .wt-key-bar{width:12px;height:9px;border-radius:2px;background:#236d70}
-#pf-weight .wt-key-average{width:22px;border-top:2px dashed #53636b}
+#pf-weight .wt-key-line{width:22px;height:0;border-top:2px solid #236d70;position:relative}
+#pf-weight .wt-key-line:after{content:"";position:absolute;top:-4px;left:8px;width:5px;height:5px;border:2px solid #236d70;border-radius:50%;background:#fff}
+#pf-weight .wt-key-average{width:22px;border-top:2px dashed #64767b}
 #pf-weight .x-head,#pf-weight header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 #pf-weight .wt-history>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;margin:0}
 #pf-weight .wt-history>summary h2{margin:0}
@@ -5198,18 +5199,21 @@ function wtStats(rows){
 function wtChartBounds(pts){
  const values=pts.map(p=>p.y),low=Math.min(...values),high=Math.max(...values),span=high-low;
  const padding=Math.max(span*.1,(5-span)/2,0);
- const min=Math.max(0,Math.floor((low-padding)*2)/2);
- const max=Math.max(min+5,Math.ceil((high+padding)*2)/2);
- return {min,max};
+ const target=(span+2*padding)/5,unit=10**Math.floor(Math.log10(target));
+ const step=([1,2,2.5,5,10].find(v=>v*unit>=target)||10)*unit;
+ const min=Math.max(0,Math.floor((low-padding)/step)*step);
+ const max=Math.ceil(Math.max(high+padding,min+5)/step)*step;
+ return {min,max,step};
 }
 function wtChartConfig(pts,mean,range,width){
- const first=pts[0].x-.5,last=pts[pts.length-1].x+.5,kg=v=>wtNum(v)+' kg',tickLimit=width<560?4:9;
+ const observedSpan=pts[pts.length-1].x-pts[0].x,xPadding=Math.max(.5,observedSpan*.035);
+ const first=pts[0].x-xPadding,last=pts[pts.length-1].x+xPadding,kg=v=>wtNum(v)+' kg',tickLimit=width<560?4:9;
  const tickDays=pts.length<=tickLimit?pts.map(p=>p.x):Array.from({length:tickLimit},(_,i)=>pts[Math.round(i*(pts.length-1)/(tickLimit-1))].x);
- const bounds=wtChartBounds(pts);
- return {type:'bar',data:{datasets:[
-   {type:'bar',label:'Peso registrado',data:pts,base:bounds.min,backgroundColor:'#236d70',borderColor:'#236d70',borderWidth:0,borderRadius:4,maxBarThickness:28,categoryPercentage:.8,barPercentage:.75,order:2},
-   {type:'line',label:'Promedio del período',data:[{x:first,y:mean},{x:last,y:mean}],borderColor:'#53636b',borderWidth:2,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,fill:false,tension:0,order:1}
- ]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'nearest',axis:'x'},scales:{x:{type:'linear',min:first,max:last,grid:{display:false},afterBuildTicks:scale=>{scale.ticks=tickDays.map(value=>({value}))},ticks:{precision:0,maxTicksLimit:tickLimit,maxRotation:0,callback:v=>wtDate(v,range===0)}},y:{min:bounds.min,max:bounds.max,beginAtZero:false,ticks:{maxTicksLimit:6,callback:v=>kg(v)}}},plugins:{legend:{display:false},tooltip:{filter:i=>i.dataset.type==='bar',callbacks:{title:a=>a.length?wtDate(a[0].parsed.x,true):'',label:i=>i.dataset.label+' · '+kg(i.parsed.y)}}}}};
+ const bounds=wtChartBounds(pts),pointRadius=pts.length<=12?4:pts.length<=60?2.5:1.5;
+ return {type:'line',data:{datasets:[
+   {type:'line',label:'Peso registrado',data:pts,borderColor:'#236d70',backgroundColor:'#236d70',borderWidth:2.5,pointRadius,pointHoverRadius:5,pointHitRadius:9,pointBackgroundColor:'#ffffff',pointBorderColor:'#236d70',pointBorderWidth:2,fill:false,tension:0,order:1},
+   {type:'line',label:'Promedio del período',data:[{x:first,y:mean},{x:last,y:mean}],borderColor:'#64767b',borderWidth:1.5,borderDash:[6,5],pointRadius:0,pointHoverRadius:0,pointHitRadius:0,fill:false,tension:0,order:2}
+ ]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:true,mode:'nearest',axis:'xy'},layout:{padding:{top:6,right:6}},scales:{x:{type:'linear',min:first,max:last,grid:{display:false},afterBuildTicks:scale=>{scale.ticks=tickDays.map(value=>({value}))},ticks:{precision:0,maxTicksLimit:tickLimit,maxRotation:0,callback:v=>wtDate(v,range===0)}},y:{min:bounds.min,max:bounds.max,beginAtZero:false,grid:{color:'rgba(83,99,107,.10)'},ticks:{stepSize:bounds.step,autoSkip:false,callback:v=>kg(v)}}},plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex===0,callbacks:{title:a=>a.length?wtDate(a[0].parsed.x,true):'',label:i=>i.dataset.label+' · '+kg(i.parsed.y),afterLabel:()=> 'Promedio del período · '+kg(mean)}}}}};
 }
 async function pfWeight(initialRange=90){
  hideTooltip();destroyChart('weight');
@@ -5244,7 +5248,7 @@ async function pfWeight(initialRange=90){
    ${stat('IMC',last?wtBMI(last):'—','<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>','Último registro · kg/m²')}
    </div>
    <section class="x-card"><div class="x-head"><h2>Evolución del peso</h2><div class="tc-analysis-tabs">${[30,90,365,0].map(n=>'<button data-range="'+n+'" aria-pressed="'+(n===range)+'">'+(n?n+' días':'Todo')+'</button>').join('')}</div></div>
-   ${pts.length?'<div class="wt-chart-key"><span class="wt-detail-note">Escala de detalle · eje vertical ajustado</span><span><i class="wt-key-bar"></i>Peso registrado</span><span><i class="wt-key-average"></i>Promedio del período</span></div><div class="wt-plot private-amount"><canvas aria-label="Barras de mediciones registradas por fecha y línea del promedio del período con eje vertical ajustado al rango visible" role="img"></canvas></div>':'<p class="wt-empty">'+(last?'No hay registros en este período. Prueba con «Todo».':'Registra tu primera medición para comenzar el historial.')+'</p>'}
+   ${pts.length?'<div class="wt-chart-key"><span class="wt-detail-note">Escala vertical ajustada</span><span><i class="wt-key-line"></i>Peso registrado</span><span><i class="wt-key-average"></i>Promedio del período</span></div><div class="wt-plot private-amount"><canvas aria-label="Mediciones registradas por fecha, unidas por segmentos, y línea horizontal del promedio del período. Eje vertical ajustado al rango visible." role="img"></canvas></div>':'<p class="wt-empty">'+(last?'No hay registros en este período. Prueba con «Todo».':'Registra tu primera medición para comenzar el historial.')+'</p>'}
    </section>
    <details class="x-card wt-history" ${historyOpen?'open':''}><summary class="x-head"><h2>Historial</h2><svg class="wt-history-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
    <div class="v2-muted">${span}</div>
