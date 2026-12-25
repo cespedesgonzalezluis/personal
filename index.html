@@ -4750,11 +4750,10 @@ function tcMovementList(items){
 function commitmentCards(items,isTC){
  return '<div class="commit-list">'+(items.map(m=>{const name=isTC?m.movimiento:m.detalle, pending=isTC?m.pendientesMonto:m.montoPendiente, paid=m.total>0?m.total-pending:m.pagadas*m.valorCuota, count=isTC?m.pendientesCount:Math.max(0,m.cuotas-m.pagadas), pct=m.cuotas>0?Math.max(0,Math.min(100,m.pagadas/m.cuotas*100)):0;return `<details class="commit-item"><summary><div class="commit-main"><div class="commit-name">${esc(name)} ${count===1?UI.pillUltima():''}</div><div class="v2-muted">${esc(fmtFecha(m.fecha))} · Finaliza ${esc(fmtMesCorto(m.mesFin))}</div></div><div class="commit-money"><div class="v2-muted">Pendiente</div><strong>${fmtM(pending)}</strong></div><span class="commit-chevron">⌄</span><div class="commit-progress">${m.cuotas>0&&m.cuotas<=48?`<div class="quota-segments" aria-hidden="true">${Array.from({length:m.cuotas},(_,k)=>`<i class="${k<m.pagadas?'done':''}"></i>`).join('')}</div>`:`<div class="v2-track"><i style="width:${pct}%"></i></div>`}<span>${m.pagadas}/${m.cuotas} cuotas · ${fmtM(m.valorCuota)}/mes</span></div></summary><div class="commit-detail">${[['Monto original',fmtM(m.total)],['Pagado',fmtM(paid)],['Cuotas restantes',count],['Fecha registrada',fmtFecha(m.fecha)]].map(([k,v])=>`<div><div class="v2-muted">${k}</div><strong>${esc(v)}</strong></div>`).join('')}</div></details>`}).join('')||'<div class="v2-muted">Sin compromisos para esta selección.</div>')+'</div>';
 }
-const pfChristmasDisplay=row=>({...row,year:Number(row.year),amount:Number(row.amount)||0,occasion:row.occasion||'Navidad',category:row.category||'',notes:row.notes||'',occasion_date:row.occasion_date||'',missingAmount:row.amount===0&&(row.amount_missing??(row.status==='unknown')),status:row.status==='unknown'?(row.gift==='Sin definir'?'unset':'pending'):row.status});
+const pfChristmasDisplay=row=>({...row,year:Number(row.year),amount:Number(row.amount)||0,occasion:row.occasion||'Navidad',notes:row.notes||'',occasion_date:row.occasion_date||'',missingAmount:row.amount===0&&(row.amount_missing??(row.status==='unknown')),status:row.status==='unknown'?(row.gift==='Sin definir'?'unset':'pending'):row.status});
 const pfChristmasStates={idea:'💡 Idea',pending:'⏳ Pendiente',bought:'🛍️ Comprado',delivered:'🎁 Entregado',unset:'⚪ Sin definir'};
 const pfGiftStateOrder=['pending','unset','bought','delivered'];
 const pfGiftOccasions=['Navidad','Cumpleaños','Día de la Madre','Día del Padre','Aniversario','Otro'];
-const pfGiftCategories=['Perfumería','Ropa y accesorios','Tecnología','Libros','Hogar','Experiencias','Cuidado personal','Juguetes','Otro'];
 const pfChristmasNormalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
 const pfGiftKey=pfChristmasNormalize;
 const pfGiftPurchased=r=>['bought','delivered'].includes(r.status);
@@ -4770,7 +4769,7 @@ const pfGiftContext=r=>r.occasion+' · '+(r.occasion_date?pfGiftDateLabel(r.occa
 const pfGiftDisplayName=r=>r.status==='unset'?'Sin definir':r.gift;
 let pfChristmasYear=Number(tcToday().slice(0,4)),pfChristmasView='summary',pfChristmasRequest=0;
 let pfGiftPersonSort='count',pfGiftDistributionBy='occasion';
-const pfGiftFilters={summary:{search:'',status:'',occasion:'',category:''},occasions:{search:'',occasion:''},people:{search:''},ideas:{search:''}};
+const pfGiftFilters={summary:{search:'',status:'',occasion:''},occasions:{search:'',occasion:''},people:{search:''},ideas:{search:''}};
 const pfGiftOpen={summary:new Set(pfGiftStateOrder),occasions:new Set(),people:new Set(),ideas:new Set()};
 async function pfGiftFetch(table,columns,order){
  const out=[];
@@ -4831,7 +4830,7 @@ function pfGiftGroup(key,title,meta,body,openKeys,defaultOpen=false){
  return '<details class="gift-group" data-group="'+esc(key)+'"'+(open?' open':'')+'><summary><span>'+esc(title)+'</span><span class="gift-group-summary">'+meta+'</span></summary><div class="gift-group-body">'+body+'</div></details>';
 }
 function pfGiftRow(r,personView=false){
- return '<button type="button" class="gift-row" data-edit="'+esc(r.id)+'" aria-label="Editar '+esc(pfGiftDisplayName(r))+' · '+esc(r.person)+'"><span><strong>'+esc(pfGiftDisplayName(r))+'</strong><small>'+esc(personView?pfGiftContext(r):r.person)+'</small></span><span class="gift-row-context"><small>'+esc(personView?(r.category||'Sin categoría'):(pfGiftContext(r)+(r.category?' · '+r.category:'')))+'</small>'+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+'</span><span class="gift-row-money"><strong class="private-amount">'+pfGiftMoney(r)+'</strong><span class="pf-xmas-chip '+esc(r.status)+'">'+esc(pfChristmasStates[r.status]||r.status)+'</span></span></button>';
+ return '<button type="button" class="gift-row" data-edit="'+esc(r.id)+'" aria-label="Editar '+esc(pfGiftDisplayName(r))+' · '+esc(r.person)+'"><span><strong>'+esc(pfGiftDisplayName(r))+'</strong><small>'+esc(personView?pfGiftContext(r):r.person)+'</small></span><span class="gift-row-context">'+(personView?'':'<small>'+esc(pfGiftContext(r))+'</small>')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+'</span><span class="gift-row-money"><strong class="private-amount">'+pfGiftMoney(r)+'</strong><span class="pf-xmas-chip '+esc(r.status)+'">'+esc(pfChristmasStates[r.status]||r.status)+'</span></span></button>';
 }
 function pfGiftEmpty(text){return '<p class="pf-xmas-empty">'+esc(text)+'</p>';}
 function pfGiftUpcomingHTML(events){
@@ -4839,7 +4838,7 @@ function pfGiftUpcomingHTML(events){
 }
 function pfGiftDistribution(rows,by=pfGiftDistributionBy){
  const real=rows.filter(pfGiftPurchased),total=pfGiftSum(real);
- const groups=[...pfGiftGroups(real,r=>by==='person'?r.person:by==='category'?(r.category||'Sin categoría'):r.occasion)].map(([name,items])=>[name,pfGiftSum(items)]).filter(([,amount])=>amount>0).sort((a,b)=>b[1]-a[1]);
+ const groups=[...pfGiftGroups(real,r=>by==='person'?r.person:r.occasion)].map(([name,items])=>[name,pfGiftSum(items)]).filter(([,amount])=>amount>0).sort((a,b)=>b[1]-a[1]);
  if(!groups.length)return pfGiftEmpty('Aún no hay montos de regalos comprados o entregados.');
  return groups.map(([name,amount])=>'<div><div class="gift-bar-head"><span>'+esc(name)+'</span><strong class="private-amount">'+fmtM(amount)+'</strong></div><div class="gift-bar-track private-amount"><i style="width:'+Math.round(amount/total*100)+'%"></i></div></div>').join('');
 }
@@ -4849,7 +4848,7 @@ async function pfChristmasRender(){
  root.innerHTML='<div id="pf-xmas-report" class="workspace-stack pf-xmas"><header class="app-page-header"><div><h1>Regalos</h1><div class="gift-subtitle">Ocasiones e historial por persona</div></div><div class="pf-xmas-controls"><select aria-label="Año" data-year disabled><option>'+pfChristmasYear+'</option></select><button type="button" class="pf-move-primary" data-new disabled>+ Nuevo regalo</button></div></header><div data-xmas-content class="v2-muted" role="status">Cargando regalos…</div></div>';
  const page=root.firstElementChild,content=page.querySelector('[data-xmas-content]');
  try{
-   const [data,people]=await Promise.all([pfGiftFetch('christmas_gifts','id,year,person,gift,amount,status,amount_missing,occasion,occasion_date,category,notes,created_at',['created_at','id']),pfGiftFetch('gift_people','person_key,person,birthday,preferences',['person_key'])]);
+   const [data,people]=await Promise.all([pfGiftFetch('christmas_gifts','id,year,person,gift,amount,status,amount_missing,occasion,occasion_date,notes,created_at',['created_at','id']),pfGiftFetch('gift_people','person_key,person,birthday,preferences',['person_key'])]);
    if(request!==pfChristmasRequest||!page.isConnected)return;
    const rows=data.map(pfChristmasDisplay);
    const yearSelect=page.querySelector('[data-year]'),current=Number(tcToday().slice(0,4));
@@ -4879,24 +4878,22 @@ function pfChristmasDraw(content,rows,people){
    tcOverviewStat('Pendientes',String(pending),'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+
    tcOverviewStat('Entregados',String(delivered),'<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14m0-14S6 8 6 4c0-3 6 0 6 3zm0 0s6 1 6-3c0-3-6 0-6 3z"/>');
  const tabs='<nav class="gift-tabs" aria-label="Vistas de regalos">'+[['summary','Resumen'],['occasions','Ocasiones'],['people','Personas'],['ideas','Ideas']].map(([v,label])=>'<button type="button" data-view="'+v+'" aria-pressed="'+(v===view)+'">'+label+'</button>').join('')+'</nav>';
- const overview=view==='summary'?'<section class="x-kpis" aria-label="Resumen de regalos">'+stats+'</section><div class="gift-overview-grid"><section class="x-card gift-panel"><h2>Próximas Ocasiones</h2><div class="gift-occasion-list">'+pfGiftUpcomingHTML(events)+'</div></section><section class="x-card gift-panel"><div class="gift-chart-head"><h2>Gastos · '+year+'</h2><select data-distribution aria-label="Distribución de gastos"><option value="occasion">Por ocasión</option><option value="person">Por persona</option><option value="category">Por categoría</option></select></div><div class="gift-bars">'+pfGiftDistribution(yearRows)+'</div></section></div>':view==='occasions'?'<section class="x-card gift-panel"><h2>Próximas Ocasiones</h2><div class="gift-occasion-list">'+pfGiftUpcomingHTML(events)+'</div></section>':'';
+ const overview=view==='summary'?'<section class="x-kpis" aria-label="Resumen de regalos">'+stats+'</section><div class="gift-overview-grid"><section class="x-card gift-panel"><h2>Próximas Ocasiones</h2><div class="gift-occasion-list">'+pfGiftUpcomingHTML(events)+'</div></section><section class="x-card gift-panel"><div class="gift-chart-head"><h2>Gastos · '+year+'</h2><select data-distribution aria-label="Distribución de gastos"><option value="occasion">Por ocasión</option><option value="person">Por persona</option></select></div><div class="gift-bars">'+pfGiftDistribution(yearRows)+'</div></section></div>':view==='occasions'?'<section class="x-card gift-panel"><h2>Próximas Ocasiones</h2><div class="gift-occasion-list">'+pfGiftUpcomingHTML(events)+'</div></section>':'';
  const title={summary:'Regalos · '+year,occasions:'Ocasiones · '+year,people:'Historial por Persona · Todos los años',ideas:'Banco de Ideas · Todos los años'}[view];
  const occasions=[...new Set([...pfGiftOccasions,...rows.map(r=>r.occasion)])];
- const categories=[...new Set([...pfGiftCategories,...rows.map(r=>r.category).filter(Boolean)])];
  const controls='<div class="gift-filterbar"><input type="search" data-filter="search" aria-label="Buscar regalos o personas" placeholder="Buscar persona o regalo" value="'+esc(filters.search||'')+'">'+
  (view==='summary'?'<select data-filter="status" aria-label="Estado"><option value="">Todos los estados</option>'+pfGiftStateOptions(filters.status).replace(/<option value="idea"[^>]*>.*?<\/option>/,'')+'</select>':'')+
  (['summary','occasions'].includes(view)?'<select data-filter="occasion" aria-label="Ocasión"><option value="">Todas las ocasiones</option>'+pfGiftOptions(occasions,filters.occasion)+'</select>':'')+
- (view==='summary'?'<select data-filter="category" aria-label="Categoría"><option value="">Todas las categorías</option>'+pfGiftOptions(categories,filters.category)+'</select>':'')+
  (view==='people'?'<select data-person-sort aria-label="Ordenar personas"><option value="count">Más regalos</option><option value="amount">Mayor gasto</option><option value="name">Nombre A–Z</option></select><button type="button" data-new-person class="btn-neutral">+ Persona</button>':'')+'</div>';
  content.innerHTML=tabs+overview+'<section class="x-card gift-panel"><h2>'+title+'</h2>'+controls+'<div class="gift-list" data-gift-list></div></section>';
  const list=content.querySelector('[data-gift-list]');
  const distribution=content.querySelector('[data-distribution]');if(distribution){distribution.value=pfGiftDistributionBy;distribution.onchange=()=>{pfGiftDistributionBy=distribution.value;content.querySelector('.gift-bars').innerHTML=pfGiftDistribution(yearRows)}}
  const sorts=content.querySelector('[data-person-sort]');if(sorts){sorts.value=pfGiftPersonSort;sorts.onchange=()=>{pfGiftPersonSort=sorts.value;fill()};}
  function fill(){
-   const query=pfGiftKey(filters.search),matches=r=>pfGiftKey([r.person,r.gift,r.category,r.occasion,r.notes].join(' ')).includes(query);
+   const query=pfGiftKey(filters.search),matches=r=>pfGiftKey([r.person,r.gift,r.occasion,r.notes].join(' ')).includes(query);
    let html='';
    if(view==='summary'){
-     const visible=yearRows.filter(r=>matches(r)&&(!filters.status||r.status===filters.status)&&(!filters.occasion||r.occasion===filters.occasion)&&(!filters.category||r.category===filters.category));
+     const visible=yearRows.filter(r=>matches(r)&&(!filters.status||r.status===filters.status)&&(!filters.occasion||r.occasion===filters.occasion));
      html=pfGiftStateOrder.map(state=>{
        const items=visible.filter(r=>r.status===state).sort((a,b)=>a.person.localeCompare(b.person,'es-CL')||pfGiftNewest(a,b));
        return items.length?pfGiftGroup(state,pfChristmasStates[state],'<b>'+items.length+'</b><span class="private-amount"> · '+fmtM(pfGiftSum(items))+'</span>',items.map(r=>pfGiftRow(r)).join(''),pfGiftOpen.summary):'';
@@ -4939,8 +4936,7 @@ function pfChristmasEdit(year,row,rows,people,preset={}){
  const d=document.createElement('dialog');d.className='pf-move-dialog pf-gift-dialog';d.setAttribute('aria-labelledby','pf-xmas-title');
  const selectedOccasion=row?.occasion||preset.occasion||(tcToday().slice(5,7)==='12'?'Navidad':'Cumpleaños');
  const occasions=[...new Set([...pfGiftOccasions,...rows.map(r=>r.occasion),selectedOccasion])];
- const categories=[...new Set([...pfGiftCategories,...rows.map(r=>r.category).filter(Boolean)])];
- d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':preset.status==='idea'?'Nueva idea':'Nuevo regalo')+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" placeholder="Nombre del regalo"></label><div class="gift-form-grid"><label>Ocasión<select name="occasion">'+pfGiftOptions(occasions,selectedOccasion)+'</select></label><label>Año<input name="year" type="number" min="1900" max="9999" step="1" required></label><label>Fecha (opcional)<input type="date" name="date" min="1900-01-01" max="9999-12-31"></label><label>Categoría<select name="category"><option value="">Sin categoría</option>'+pfGiftOptions(categories,row?.category||'')+'</select></label><label>Monto real en CLP (opcional)<input name="amount" inputmode="numeric" autocomplete="off" placeholder="Sin monto"></label><label>Estado<select name="status">'+pfGiftStateOptions(row?.status||preset.status||'pending')+'</select></label></div><label>Observaciones (opcional)<textarea name="notes" maxlength="1000" placeholder="Detalles, gustos o reacción"></textarea></label><div class="gift-duplicate" data-duplicate role="status" hidden></div><p class="pf-move-status" role="status" data-save-status></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
+ d.innerHTML='<form><h2 id="pf-xmas-title">'+(row?'Editar regalo':preset.status==='idea'?'Nueva idea':'Nuevo regalo')+'</h2><label>Persona<input name="person" maxlength="60" required></label><label>Regalo<input name="gift" maxlength="100" placeholder="Nombre del regalo"></label><div class="gift-form-grid"><label>Ocasión<select name="occasion">'+pfGiftOptions(occasions,selectedOccasion)+'</select></label><label>Año<input name="year" type="number" min="1900" max="9999" step="1" required></label><label>Fecha (opcional)<input type="date" name="date" min="1900-01-01" max="9999-12-31"></label><label>Monto real en CLP (opcional)<input name="amount" inputmode="numeric" autocomplete="off" placeholder="Sin monto"></label><label>Estado<select name="status">'+pfGiftStateOptions(row?.status||preset.status||'pending')+'</select></label></div><label>Observaciones (opcional)<textarea name="notes" maxlength="1000" placeholder="Detalles, gustos o reacción"></textarea></label><div class="gift-duplicate" data-duplicate role="status" hidden></div><p class="pf-move-status" role="status" data-save-status></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button type="submit" class="pf-move-primary">Guardar</button></div></form>';
  const f=d.querySelector('form'),fields=f.elements,message=d.querySelector('[data-save-status]'),remove=d.querySelector('[data-action=delete]'),duplicate=d.querySelector('[data-duplicate]');
  pfSuggest(fields.person,()=>[...rows.map(r=>r.person),...people.map(p=>p.person)],{showOnFocus:true});
  fields.person.value=row?.person??preset.person??'';fields.gift.value=row?.status==='unset'?'':row?.gift??'';fields.year.value=row?.year??year;
@@ -4984,7 +4980,7 @@ function pfChristmasEdit(year,row,rows,people,preset={}){
    lock(true);message.textContent=deleting?'Eliminando…':'Guardando…';
    try{
      const table=pfClient.from('christmas_gifts');
-     const values={person,gift,year:newYear,amount,amount_missing:fields.amount.value.trim()==='',status:unset?'unknown':fields.status.value,occasion:fields.occasion.value,occasion_date:fields.date.value||null,category:fields.category.value,notes:fields.notes.value.trim()};
+     const values={person,gift,year:newYear,amount,amount_missing:fields.amount.value.trim()==='',status:unset?'unknown':fields.status.value,occasion:fields.occasion.value,occasion_date:fields.date.value||null,notes:fields.notes.value.trim()};
      const filter=q=>q.eq('id',row.id).eq('user_id',pfUser.id).eq('year',row.year);
      const query=deleting?filter(table.delete()):row?filter(table.update(values)):table.insert({...values,user_id:pfUser.id});
      const {error}=await query.select('id').single();if(error)throw error;
