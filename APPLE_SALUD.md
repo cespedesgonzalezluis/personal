@@ -5,17 +5,21 @@ La PWA no consulta HealthKit directamente. El flujo es una importación revisabl
 ## Configuración en iPhone
 1. Instala/abre **Actions** de Sindre Sorhus (App Store, https://apps.apple.com/cl/app/actions/id1586435171), si aceptas usar esta app adicional. Su acción `Find Workout` consulta entrenamientos de Salud con permisos otorgados por el usuario. Si no aparece, sigue la documentación oficial del desarrollador (https://sindresorhus.com/actions).
 2. En Atajos crea un nuevo atajo personalizado llamado "Entrenamiento → Personal One". Agrega `Find Workout` y configura el último entrenamiento (fecha de inicio descendente, límite 1 si la versión permite esas opciones). Comprueba qué propiedades ofrece su resultado.
-3. Crea un diccionario con los nombres exactos de la tabla inferior. Usa la fecha de inicio en formato ISO 8601 con zona horaria. Convierte duración a minutos y distancia a kilómetros; los valores numéricos se transmiten sin unidad. Las frecuencias son opcionales y se dejan fuera si no están disponibles. No importes calorías ni otros campos.
+3. Crea un diccionario con los nombres exactos de la tabla inferior. El importador acepta el formato local de Actions (DD-MM-AAAA, HH:mm, interpretado en America/Santiago, y números chilenos con unidades) o el formato ISO 8601 con zona horaria y números normalizados. Si entrenaste en otra zona horaria, configura las fechas en ISO 8601. Las frecuencias son opcionales y se dejan fuera si no están disponibles. Solo se guardan los campos de actividad y bienestar mostrados en la revisión.
 4. Convierte el diccionario a texto JSON (por ejemplo, acción Texto con el diccionario como variable), luego "Copiar al portapapeles". Abre https://cespedesgonzalezluis.github.io/personal/#entrenamiento; el enlace no lleva datos.
 5. En Personal One, elige Importar Apple Salud, pega el texto, pulsa Revisar, Continuar al registro y Guardar. Comprueba el origen "Apple Salud".
 6. Tras probarlo manualmente, si lo deseas, crea una automatización personal de Apple Watch que ejecute el atajo al finalizar un entrenamiento. Es posible que Salud tarde en sincronizar y que algunas acciones necesiten que el dispositivo esté desbloqueado. La confirmación de importación sigue siendo manual.
 
 | Clave | Campo | Obligatoria |
 |---|---|---|
-| start | Fecha y hora ISO 8601 con zona horaria | Sí |
+| start | Fecha y hora de inicio, local chilena o ISO 8601 con zona horaria | Sí |
+| end | Fecha y hora de término, mismo formato | No |
 | activity | Nombre de la actividad | Sí |
-| duration_min | Duración numérica en minutos | Sí |
+| duration | Duración con unidad `s` (Actions) | Sí, o duration_min |
+| duration_min | Duración numérica en minutos | Sí, o duration |
+| distance | Distancia con unidad `m` (Actions) | No |
 | distance_km | Distancia numérica en km | No |
+| speed_avg | Velocidad media con unidad `km/h` (Actions) | No |
 | heart_rate_avg | FC media en ppm | No |
 | heart_rate_max | FC máxima en ppm | No |
 
