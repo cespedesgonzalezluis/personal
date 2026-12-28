@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../supabase/functions/shopping-product/index.ts'),'utf8').split('Deno.serve')[0];
+const f=new Function(src+';return {extract,productURL,imageURL}')();
+const p=f.extract(`<script type="application/ld+json">{"@type":"Product","name":"PERSILLADE","image":["https://www.ikea.com/cl/es/images/products/a.jpg"],"offers":{"price":"26990","priceCurrency":"CLP"}}</script>`);
+assert.equal(p.price,26990);assert.equal(p.name,'PERSILLADE');assert.ok(p.image);
+assert.equal(f.productURL('https://www.ikea.com.evil.com/cl/es/p/a-12345678/'),null);assert.equal(f.productURL('https://www.ikea.com/cl/es/p/a-12345678/?x=1').search,'');
+assert.equal(f.productURL('http://www.ikea.com/cl/es/p/a-12345678/'),null);assert.equal(f.productURL('https://www.ikea.com/cl/es/'),null);
+assert.equal(f.extract('<meta property="product:price:amount" content="99"><meta property="product:price:currency" content="USD">').price,null);
+console.log('OK: extracción JSON-LD, CLP, validación de URL y fotografía');
