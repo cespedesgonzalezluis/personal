@@ -19,9 +19,10 @@ const HOSTS={
  'www.unimarc.cl':['Unimarc','Supermercado'],'unimarc.cl':['Unimarc','Supermercado'],
  'www.santaisabel.cl':['Santa Isabel','Supermercado'],'santaisabel.cl':['Santa Isabel','Supermercado'],
  'www.maconline.com':['MacOnline','Tecnología'],'maconline.com':['MacOnline','Tecnología'],
- 'mistorechile.cl':['Mi Store','Tecnología'],'www.mistorechile.cl':['Mi Store','Tecnología']
+ 'mistorechile.cl':['Mi Store','Tecnología'],'www.mistorechile.cl':['Mi Store','Tecnología'],
+ 'www.botanicartificial.cl':['Botánica Artificial','Hogar'],'botanicartificial.cl':['Botánica Artificial','Hogar']
 };
-const IMAGE_HOSTS=new Set([...Object.keys(HOSTS),'www.ikea.cl','images.ikea.com','media.falabella.com','images.falabella.com','falabella.scene7.com','paris.scene7.com','images.ripley.com','ripleycl.imgix.net','http2.mlstatic.com']);
+const IMAGE_HOSTS=new Set([...Object.keys(HOSTS),'www.ikea.cl','images.ikea.com','media.falabella.com','images.falabella.com','falabella.scene7.com','paris.scene7.com','images.ripley.com','ripleycl.imgix.net','http2.mlstatic.com','cdn.shopify.com']);
 const merchant=u=>Object.hasOwn(HOSTS,u.hostname)?HOSTS[u.hostname]:null;
 function productURL(raw){
  try{if(typeof raw!=='string'||raw.length>2048)return null;const u=new URL(raw);
@@ -40,6 +41,7 @@ function clp(raw,currency){
  if(String(currency).toUpperCase()!=='CLP'||raw==null||String(raw).trim()==='')return null;
  let s=String(raw).trim().replace(/[\s$]/g,'');
  if(/^\d{1,3}(?:\.\d{3})+(?:,00)?$/.test(s))s=s.replace(/\./g,'').replace(/,00$/,'');
+ else if(/^\d{1,3}(?:,\d{3})+$/.test(s))s=s.replace(/,/g,'');
  else if(/^\d+,00$/.test(s))s=s.replace(/,00$/,'');
  else if(!/^\d+(?:\.0{1,2})?$/.test(s))return null;
  const n=Number(s);return Number.isSafeInteger(n)&&n>=0&&n<=999999999999?n:null;
@@ -82,6 +84,43 @@ function extract(html,base='https://www.ikea.com/cl/es/p/producto-12345678/'){
  const img=asArray(p.image).map(v=>imageURL(v,u.href)).find(Boolean)||imageURL(meta['og:image:secure_url']||meta['og:image'],u.href);
  return {name,price,image:img||'',store,category:categoryFor(name,rawCategory,fallback),sku:clean(String(p.sku||p.productID||meta['product:retailer_item_id']||'')).slice(0,60)};
 }
+// Shopify's public product endpoint supplements missing structured page metadata.
+function shopifyProductURL(base,html){
+ try{const u=productURL(base);if(!u||!/(?:cdn\/shop\/|cdn\.shopify\.com|Shopify\.(?:shop|currency|routes))/.test(html))return null;
+ const match=u.pathname.match(/^\/(?:collections\/[a-z0-9-]+\/)?products\/([a-z0-9-]+)\/?$/i);
+ if(!match)return null;return new URL('/products/'+match[1]+'.js',u.origin);
+ }catch{return null}
+}
+function shopifyCurrency(html){
+ const m=html.match(/Shopify\.currency\s*=\s*\{[^}]{0,250}["']active["']\s*:\s*["']([A-Z]{3})["']/);
+ if(m)return m[1];
+ for(const tag of html.matchAll(/<meta\b[^>]*>/gi)){
+  const attrs=Object.create(null);for(const a of tag[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g))attrs[a[1].toLowerCase()]=a[2]??a[3]??a[4];
+  if(['product:price:currency','og:price:currency','pricecurrency'].includes((attrs.property||attrs.name||attrs.itemprop||'').toLowerCase())&&/^[A-Z]{3}$/.test(attrs.content||''))return attrs.content;
+ }
+ return '';
+}
+function extractShopify(data,base,currency){
+ const u=productURL(base);if(!u||!data||typeof data.title!=='string')return null;
+ const [store,fallback]=merchant(u),name=clean(data.title).slice(0,150),category=clean(data.type);
+ if(restricted(name,category))return {restricted:true};
+ const variants=Array.isArray(data.variants)?data.variants:[];
+ const prices=variants.map(v=>v?.price).filter(v=>Number.isSafeInteger(v)&&v>=0);
+ const amount=variants.length&&prices.length===variants.length&&new Set(prices).size===1?prices[0]:null;
+ const price=currency==='CLP'&&amount!==null&&amount%100===0&&amount/100<=999999999999?amount/100:null;
+ const img=imageURL(data.featured_image,u.href)||asArray(data.images).map(v=>imageURL(v,u.href)).find(Boolean)||'';
+ return {name,price,image:img,store,category:categoryFor(name,category,fallback),sku:variants.length===1?clean(String(variants[0].sku||'')).slice(0,60):''};
+}
+async function tryShopify(base,html,result){
+ const endpoint=shopifyProductURL(base,html);if(!endpoint||result.restricted||result.name&&result.price!=null&&result.image)return result;
+ try{
+  const response=await fetch(endpoint,{redirect:'error',headers:{Accept:'application/json','Accept-Language':'es-CL,es;q=0.9'},signal:AbortSignal.timeout(4000)});
+  if(!response.ok||!response.headers.get('content-type')?.includes('json'))return result;
+  const extra=extractShopify(JSON.parse(await readLimited(response)),base,shopifyCurrency(html));
+  if(!extra)return result;if(extra.restricted)return extra;
+  return {...result,name:result.name||extra.name,price:result.price??extra.price,image:result.image||extra.image,store:result.store||extra.store,category:result.category||extra.category,sku:result.sku||extra.sku};
+ }catch{return result}
+}
 async function fetchProduct(url){
  const signal=AbortSignal.timeout(14000);let u=url;
  for(let i=0;i<4;i++){
@@ -111,7 +150,7 @@ Deno.serve(async req=>{
   const input=JSON.parse(body),u=productURL(input.url);if(!u)return send({error:'Tienda aún no incluida en la captura automática. Puedes guardar el enlace y completar los datos manualmente.'},400);
   const {response,url:finalURL}=await fetchProduct(u);
   if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))return send({error:'La tienda no entregó información. Puedes completar los datos manualmente.'},422);
-  const result=extract(await readLimited(response),finalURL.href);if(result.restricted)return send({error:'Este tipo de producto no admite captura automática.'},422);if(!result.name)return send({error:'No se encontró el producto. Puedes completar los datos manualmente.'},422);
+  const html=await readLimited(response);const initial=extract(html,finalURL.href);const result=await tryShopify(finalURL.href,html,initial);if(result.restricted)return send({error:'Este tipo de producto no admite captura automática.'},422);if(!result.name)return send({error:'No se encontró el producto. Puedes completar los datos manualmente.'},422);
   return send({...result,url:finalURL.href,checkedAt:new Date().toISOString()});
  }catch{return send({error:'No se pudo obtener el producto. Puedes completar los datos manualmente.'},422)}
 });
