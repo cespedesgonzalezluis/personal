@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+require('../shopping.js');
+const S=global.PFShopping;
+assert.equal(S.url('javascript:alert(1)'),'');
+assert.equal(S.url('https://user:password@example.com'),'');
+assert.equal(S.url('https://example.com/product'),'https://example.com/product');
+assert.equal(S.total({price:null,qty:2}),null);
+assert.equal(S.total({price:2000,qty:3}),6000);
+assert.equal(S.defaults().lists.length,5);
+assert.deepEqual(S.latestOffers({offers:[{store:'A',date:'2026-12-01',price:100},{store:'a',date:'2026-12-02',price:200},{store:'B',date:'2026-12-02',price:150}]}).map(x=>x.price),[150,200]);
+let row=null;
+const fake={from(table){assert.equal(table,'settings');let filter={},mode='read',payload;return{eq(k,v){filter[k]=v;return this},select(){return this},maybeSingle(){assert.equal(filter.user_id,'u');return Promise.resolve({data:row,error:null})},insert(v){mode='insert';payload=v;return this},update(v){mode='update';payload=v;return this},then(resolve){if(mode==='insert'){if(row)return resolve({error:{code:'23505'}});row=payload}else if(mode==='update'){if(filter.updated_at!==row.updated_at)return resolve({data:[],error:null});row={...row,...payload}}resolve({data:[{updated_at:row.updated_at}],error:null})}}}};
+(async()=>{const repo=S.repository(fake,'u');const a=await repo.read(),b=await repo.read();assert.equal(a.version,null);const v=await repo.write(a.doc,a.version);await assert.rejects(()=>repo.write(b.doc,b.version),/Otra sesión/);const newer=await repo.read();assert.equal(newer.version,v);const next=await repo.write(newer.doc,v);assert.notEqual(next,v);await assert.rejects(()=>repo.write(newer.doc,v),/Otra sesión/);console.log('OK: validación de enlaces, totales, ofertas y concurrencia en almacenamiento simulado.')})().catch(e=>{console.error(e);process.exitCode=1});

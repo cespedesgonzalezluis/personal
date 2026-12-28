@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personal One · Compras (prueba)</title><style>.shop-page{display:grid;gap:18px;color:var(--text);font-family:inherit}
+.shop-page *,.shop-dialog *{box-sizing:border-box}
+.shop-header,.shop-heading,.shop-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.shop-header h1{margin:0;font-size:clamp(25px,3vw,34px);letter-spacing:-.045em}
+.shop-header p{margin:5px 0 0;color:var(--muted);font-size:14px}
+.shop-page h2{font-size:19px;margin:0 0 12px;letter-spacing:-.025em}
+.shop-heading h2{margin:0}
+.shop-page button,.shop-dialog button,.shop-page input,.shop-page select,.shop-dialog input,.shop-dialog select,.shop-dialog textarea{font:inherit}
+.shop-btn,.shop-primary,.shop-dialog button{border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);padding:9px 13px;font-weight:650;cursor:pointer;min-height:38px}
+.shop-primary,.shop-dialog .shop-primary{background:var(--brand-primary,#236d70);border-color:transparent;color:white}
+.shop-page button:hover,.shop-dialog button:hover{filter:brightness(.97)}
+.shop-page button:focus-visible,.shop-page a:focus-visible,.shop-dialog button:focus-visible{outline:2px solid #2ba8a3;outline-offset:2px}
+.shop-tabs{display:flex;gap:4px;background:var(--surface-nested);padding:4px;border-radius:10px;overflow-x:auto}
+.shop-tabs button{flex:1;white-space:nowrap;border:0;padding:10px 14px;background:transparent;color:var(--muted);border-radius:7px;font-weight:700;cursor:pointer}
+.shop-tabs button[aria-pressed=true]{background:var(--card);color:var(--brand-deep,#16494c);box-shadow:0 1px 4px #10383e16}
+.shop-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px;min-width:0}
+.shop-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.shop-metrics:has(>.shop-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.shop-metric{display:grid;gap:7px;min-width:0}
+.shop-metric strong{font-size:clamp(19px,2.4vw,30px);font-weight:750;letter-spacing:-.04em;overflow-wrap:anywhere}
+.shop-metric:first-child{background:linear-gradient(130deg,#e4f3f1,var(--card));border-color:#c9e1df}
+.shop-page small,.shop-dialog p{color:var(--muted);font-size:12px}
+.shop-list-summary{display:grid;gap:4px}
+.shop-summary-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;text-align:left;padding:10px 0;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
+.shop-summary-row small,.shop-heading small,.shop-info small,.shop-row-value small{display:block;margin-top:3px}
+.shop-summary-row i,.shop-progress{grid-column:1/-1;height:5px;background:var(--surface-nested);border-radius:20px;overflow:hidden}
+.shop-summary-row i:after{content:'';display:block;width:var(--progress);height:100%;background:#2d9695;border-radius:20px}
+.shop-toolbar{display:grid;grid-template-columns: minmax(135px,1fr) minmax(135px,1fr);gap:10px;margin:10px 0}
+.shop-page label,.shop-dialog label{display:grid;gap:5px;font-weight:650;font-size:13px;min-width:0}
+.shop-page input:not([type=checkbox]),.shop-page select,.shop-dialog input:not([type=checkbox]),.shop-dialog select,.shop-dialog textarea{width:100%;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);padding:10px;min-width:0}
+.shop-page input[type=checkbox],.shop-dialog input[type=checkbox]{accent-color:#236d70;width:21px;height:21px}
+.shop-row{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(85px,auto) auto;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border)}
+.shop-row:last-child{border:0}
+.shop-glyph{display:grid;place-items:center;background:#e4f3f1;border-radius:8px;width:32px;height:32px;color:#236d70}
+.shop-info{min-width:0;overflow-wrap:anywhere}
+.shop-info strong{font-size:15px}
+.shop-row-value{text-align:right;min-width:0;overflow-wrap:anywhere}
+.shop-row-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.shop-row-actions .shop-btn{font-size:12px;min-height:34px;padding:6px 8px}
+.shop-page a{font-weight:600;color:#236d70;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.shop-list-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.shop-list-card{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;display:grid;gap:4px;padding:13px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.shop-list-card.selected{border-color:#2d9695;background:#e4f3f1}
+.shop-cart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shop-progress{margin:12px 0}
+.shop-progress i{display:block;background:#2d9695;height:100%;border-radius:20px}
+.shop-section{font-size:13px;margin:16px 0 0;color:var(--muted)}
+.shop-row.in-cart .shop-info strong{text-decoration:line-through;color:var(--muted)}
+.shop-compare{border-top:1px solid var(--border);padding:15px 0;display:grid;gap:10px}
+.shop-price-band{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surface-nested);padding:12px;border-radius:8px}
+.shop-price-band span{font-size:12px;color:var(--muted)}
+.shop-price-band b{display:block;color:var(--text);font-size:17px}
+.shop-offer{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.shop-chip{display:inline-flex;align-items:center;align-self:center;background:#ddf4eb;color:#175a43!important;font-size:12px;font-weight:650;padding:5px 8px;border-radius:5px}
+.shop-empty{color:var(--muted);padding:20px;text-align:center;font-size:14px;background:var(--surface-nested);border-radius:8px}
+.shop-feedback:empty,.shop-status:empty{display:none}
+.shop-feedback,.shop-status{color:var(--red,#b20f3b);margin:0;font-size:13px}
+.shop-dialog{width:min(580px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:14px;padding:20px;font-family:inherit}
+.shop-dialog::backdrop{background:#10383e86}
+.shop-dialog form{display:grid;gap:12px}
+.shop-dialog h2{margin:0;font-size:23px}
+.shop-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shop-dialog .shop-check{display:flex;align-items:center;gap:8px}
+.shop-dialog [hidden]{display:none!important}
+.shop-spacer{flex:1}
+.privacy-active .shop-page .private-amount{filter:blur(7px)}
+@media(max-width:760px){.shop-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-row{grid-template-columns:25px minmax(0,1fr) minmax(70px,auto)}.shop-row-actions{grid-column:2/-1;justify-content:flex-start}.shop-card{padding:13px}.shop-header .shop-actions{width:100%;justify-content:flex-end}.shop-tabs button{padding:9px 8px;font-size:13px}.shop-page{gap:12px}}
+@media(max-width:380px){.shop-toolbar,.shop-fields{grid-template-columns:1fr}.shop-tabs button{padding:8px 6px;font-size:12px}}
+</style><script>(function(root){
+'use strict';
+const defaults=()=>({schema:1,lists:[{id:'super',name:'Supermercado',grocery:true},{id:'home',name:'Hogar'},{id:'tech',name:'Tecnología'},{id:'personal',name:'Personal'},{id:'travel',name:'Viajes'}],items:[]});
+const clone=x=>JSON.parse(JSON.stringify(x));
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=x=>{try{const u=new URL(x);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}};
+const money=n=>n==null?'—':'$'+Number(n).toLocaleString('es-CL');
+const amount=n=>'<span class="private-amount">'+money(n)+'</span>';
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const total=x=>x.price==null?null:x.price*x.qty;
+const sum=xs=>xs.reduce((s,x)=>s+(total(x)||0),0);
+const dateLabel=d=>d?d.split('-').reverse().join('/'):'—';
+const id=()=>crypto.randomUUID();
+const opts=(values,selected)=>values.map(([v,l])=>'<option value="'+esc(v)+'" '+(v===selected?'selected':'')+'>'+esc(l)+'</option>').join('');
+const numeric=(v,optional=true)=>{if(String(v).trim()===''&&optional)return null;const n=Number(v);if(!Number.isSafeInteger(n)||n<0||n>999999999999)throw Error('Revisa el monto o cantidad.');return n};
+const empty=t=>'<div class="shop-empty">'+esc(t)+'</div>';
+let current=null,working=false;
+function repository(client,userId){
+ const query=()=>client.from('settings');
+ const key=q=>q.eq('user_id',userId).eq('category','system').eq('metric','shopping-v1');
+ return {
+  async read(){const {data,error}=await key(query().select('value,updated_at')).maybeSingle();if(error)throw error;if(data&&(!data.value||data.value.schema!==1||!Array.isArray(data.value.items)||!Array.isArray(data.value.lists)))throw Error('Formato desconocido. No se sobrescribirán los datos.');return {doc:data?data.value:defaults(),version:data?.updated_at??null}},
+  async write(doc,version){
+   const stamp=new Date(Math.max(Date.now(),version?Date.parse(version)+1:0)).toISOString();
+   const row={user_id:userId,category:'system',metric:'shopping-v1',value:doc,updated_at:stamp};
+   const q=version?key(query().update({value:doc,updated_at:stamp})).eq('updated_at',version).select('updated_at'):query().insert(row).select('updated_at');
+   const {data,error}=await q;
+   if(error){if(error.code==='23505')throw Error('Otra sesión guardó cambios. Actualiza y vuelve a intentarlo.');throw error}
+   if(!data?.length)throw Error('Otra sesión guardó cambios. Actualiza y vuelve a intentarlo.');
+   return data[0].updated_at;
+  }
+ };
+}
+function mount(config){
+ if(current&&working){config.host.innerHTML='<div class="shop-empty">Guardado en curso. Vuelve a abrir Compras al terminar.</div>';return}
+ const previous=current?.userId===config.userId?current:null;
+ const ctx={...config,repo:config.repo||repository(config.client,config.userId),tab:previous?.tab||'Resumen',list:previous?.list||'all',search:'',doc:null,version:null};
+ current=ctx;const host=config.host;
+ const active=()=>current===ctx&&config.isCurrent();
+ const render=()=>{if(active())draw(ctx)};
+ host.innerHTML='<div class="shop-empty" role="status">Cargando compras…</div>';
+ (async()=>{try{Object.assign(ctx,await ctx.repo.read());render()}catch(e){if(active()){host.innerHTML='<div class="shop-empty">No se pudieron cargar las compras. <button type="button" class="shop-btn">Reintentar</button></div>';host.querySelector('button').onclick=()=>mount(config)}}})();
+}
+function dialog(ctx,title,body,submit,extra){
+ const d=document.createElement('dialog');d.className='pf-move-dialog shop-dialog';d.innerHTML='<form><h2>'+esc(title)+'</h2>'+body+'<p role="status" class="shop-status"></p><div class="shop-actions">'+(extra||'')+'<span class="shop-spacer"></span><button type="button" data-close>Cancelar</button><button class="shop-primary" type="submit">Guardar</button></div></form>';
+ const f=d.querySelector('form'),status=d.querySelector('[role=status]');d.querySelector('[data-close]').onclick=()=>{if(!working)d.close()};d.oncancel=e=>{if(working)e.preventDefault()};d.onclose=()=>d.remove();
+ f.onsubmit=async e=>{e.preventDefault();if(working||!f.reportValidity())return;try{await submit(new FormData(f),f);d.close()}catch(err){status.textContent=err.message||'No se pudo guardar.'}};
+ document.body.append(d);d.showModal();return d;
+}
+async function mutate(ctx,change){
+ if(working||current!==ctx||!ctx.isCurrent())throw Error('Abre Compras y vuelve a intentarlo.');
+ working=true;const next=clone(ctx.doc);
+ try{change(next);ctx.version=await ctx.repo.write(next,ctx.version);ctx.doc=next;if(ctx.isCurrent())draw(ctx);ctx.toast?.('Cambios guardados')}
+ finally{working=false}
+}
+function listDialog(ctx,list){
+ dialog(ctx,list?'Editar lista':'Nueva lista','<label>Nombre<input name="name" required maxlength="60" value="'+esc(list?.name||'')+'"></label><label class="shop-check"><input type="checkbox" name="grocery" '+(list?.grocery?'checked':'')+'> Modo supermercado</label>',async data=>{
+  const name=String(data.get('name')).trim();if(!name)throw Error('Escribe un nombre.');await mutate(ctx,doc=>{if(doc.lists.some(l=>l.id!==list?.id&&l.name.toLowerCase()===name.toLowerCase()))throw Error('Ya existe una lista con ese nombre.');if(list)Object.assign(doc.lists.find(x=>x.id===list.id),{name,grocery:data.has('grocery')});else{const l={id:id(),name,grocery:data.has('grocery')};doc.lists.push(l);ctx.list=l.id;ctx.tab='Listas'}});
+ });
+}
+function itemDialog(ctx,item){
+ const x=item||{name:'',list:ctx.list==='all'?ctx.doc.lists[0]?.id:ctx.list,qty:1,unit:'',price:null,target:null,priority:'Normal',notes:'',link:'',store:'',section:''};
+ if(!ctx.doc.lists.length)return listDialog(ctx);
+ dialog(ctx,item?'Editar producto':'Nuevo producto','<label>Producto<input name="name" required maxlength="150" value="'+esc(x.name)+'"></label><div class="shop-fields"><label>Lista<select name="list">'+opts(ctx.doc.lists.map(l=>[l.id,l.name]),x.list)+'</select></label><label>Prioridad<select name="priority">'+opts(['Alta','Normal','Baja'].map(s=>[s,s]),x.priority)+'</select></label><label>Cantidad<input type="number" name="qty" min="1" max="9999" required value="'+x.qty+'"></label><label>Unidad / formato<input name="unit" maxlength="50" placeholder="ej. bolsa, paquete" value="'+esc(x.unit)+'"></label><label>Precio unitario · CLP<input type="number" min="0" max="999999999999" data-private-amount name="price" value="'+(x.price??'')+'"></label><label>Precio objetivo · CLP<input type="number" min="0" max="999999999999" data-private-amount name="target" value="'+(x.target??'')+'"></label><label>Tienda<input name="store" maxlength="100" value="'+esc(x.store)+'"></label><label>Sección del supermercado<input name="section" maxlength="60" placeholder="Verduras, limpieza…" value="'+esc(x.section)+'"></label></div><label>Enlace<input name="link" type="url" placeholder="https://…" value="'+esc(x.link)+'"></label><label>Notas<textarea name="notes" maxlength="1000">'+esc(x.notes)+'</textarea></label><label class="shop-check"><input type="checkbox" name="favorite" '+(x.favorite?'checked':'')+'> Producto recurrente</label>',async data=>{
+ const name=String(data.get('name')).trim(),link=String(data.get('link')).trim();if(!name||link&&!url(link))throw Error('Revisa el nombre y el enlace (http o https).');
+ const fields={name,link:link?url(link):'',list:String(data.get('list')),qty:numeric(data.get('qty'),false),price:numeric(data.get('price')),target:numeric(data.get('target')),priority:String(data.get('priority')),unit:String(data.get('unit')).trim(),store:String(data.get('store')).trim(),section:String(data.get('section')).trim(),notes:String(data.get('notes')).trim(),favorite:data.has('favorite')};
+ if(fields.qty<1||fields.qty>9999||fields.price!==null&&!Number.isSafeInteger(fields.price*fields.qty))throw Error('Cantidad o total inválido.');
+ await mutate(ctx,doc=>{if(item)Object.assign(doc.items.find(i=>i.id===item.id),fields);else doc.items.push({...fields,id:id(),status:'pending',offers:[],created:today()})});
+ });
+}
+function offerDialog(ctx,item){
+ dialog(ctx,'Registrar precio','<label>Tienda<input name="store" required maxlength="100" value="'+esc(item.store)+'"></label><label>Precio unitario · CLP<input name="price" type="number" required min="0" max="999999999999" data-private-amount></label><label>Fecha<input name="date" type="date" required max="'+today()+'" value="'+today()+'"></label><label>Enlace de la oferta<input name="link" type="url" placeholder="https://…"></label>',async data=>{
+ const store=String(data.get('store')).trim(),link=String(data.get('link')).trim();if(!store||link&&!url(link))throw Error('Revisa la tienda y el enlace.');
+ const offer={id:id(),store,price:numeric(data.get('price'),false),date:String(data.get('date')),link:url(link)};
+ await mutate(ctx,doc=>{const x=doc.items.find(x=>x.id===item.id);x.offers.push(offer)});
+ });
+}
+function latestOffers(x){const map=new Map();for(const o of [...(x.offers||[])].reverse().sort((a,b)=>b.date.localeCompare(a.date))){const k=o.store.trim().toLowerCase();if(!map.has(k))map.set(k,o)}return [...map.values()].sort((a,b)=>a.price-b.price)}
+function finishDialog(ctx,item){
+ dialog(ctx,'Confirmar compra','<label>Fecha de compra<input type="date" name="date" required max="'+today()+'" value="'+today()+'"></label><label>Total pagado · CLP<input name="paid" type="number" min="0" max="999999999999" data-private-amount required value="'+(total(item)??'')+'"></label><p>Guardar en el historial no crea un gasto financiero automáticamente.</p>',async data=>{await mutate(ctx,doc=>{const x=doc.items.find(x=>x.id===item.id);x.status='bought';x.paid=numeric(data.get('paid'),false);x.bought=String(data.get('date'));x.cart=false})});
+}
+function copyItem(ctx,x){return mutate(ctx,doc=>{const copy={...clone(x),id:id(),created:today(),status:'pending',cart:false};delete copy.finance;delete copy.paid;delete copy.bought;doc.items.push(copy);ctx.list=x.list;ctx.tab='Listas'})}
+async function transfer(ctx,item,request){
+ if(working||current!==ctx||!ctx.isCurrent())throw Error('Espera a que termine el guardado.');
+ if(!ctx.finance)throw Error('Integración no disponible.');
+ working=true;
+ try{
+  let doc=clone(ctx.doc),x=doc.items.find(x=>x.id===item.id);
+  if(x.finance?.done)return;
+  if(!x.finance){x.finance={...request,done:false};ctx.version=await ctx.repo.write(doc,ctx.version);ctx.doc=doc;}
+  await ctx.finance(x,x.finance);
+  doc=clone(ctx.doc);doc.items.find(x=>x.id===item.id).finance.done=true;ctx.version=await ctx.repo.write(doc,ctx.version);ctx.doc=doc;
+  ctx.toast?.('Gasto registrado');
+ }finally{working=false;if(ctx.isCurrent())draw(ctx)}
+}
+function financeDialog(ctx,x){
+ if(x.finance){return transfer(ctx,x,x.finance)}
+ const types=ctx.categories?.()||['compras'];const period=x.bought.slice(0,7),minDue=ctx.minDue?.()||period;
+ const d=dialog(ctx,'Registrar gasto','<label>Destino<select name="dest"><option value="monthly">Reporte Mensual</option><option value="card">Tarjeta de Crédito (registro de compra)</option></select></label><label data-monthly>Categoría<select name="category">'+opts(types.map(t=>[t,t]),types[0])+'</select></label><label data-card hidden>Mes de facturación<input name="due" type="month" min="'+esc(minDue)+'" value="'+esc(minDue)+'"></label><label data-card hidden>Cuotas registradas<input name="installments" type="number" min="1" max="60" value="1"></label><p>Se registra una sola vez en el destino elegido. No se crea un segundo gasto.</p>',async data=>{await transfer(ctx,x,{dest:String(data.get('dest')),category:String(data.get('category')),due:String(data.get('due')),installments:numeric(data.get('installments'),false)})});
+ const f=d.querySelector('form');f.elements.dest.onchange=()=>{f.querySelector('[data-monthly]').hidden=f.elements.dest.value!=='monthly';for(const label of f.querySelectorAll('[data-card]'))label.hidden=f.elements.dest.value!=='card'};
+}
+function draw(ctx){
+ const {host,doc}=ctx;if(!doc)return;
+ const selected=doc.lists.find(l=>l.id===ctx.list);if(ctx.list!=='all'&&!selected)ctx.list='all';
+ const pending=doc.items.filter(x=>x.status==='pending'),bought=doc.items.filter(x=>x.status==='bought');
+ const find=xs=>xs.filter(x=>(ctx.list==='all'||x.list===ctx.list)&&(!ctx.search||[x.name,x.store,x.notes,x.section].join(' ').toLowerCase().includes(ctx.search.toLowerCase())));
+ const shopping=ctx.tab==='Listas'&&selected?.grocery;
+ const label=x=>doc.lists.find(l=>l.id===x.list)?.name||'Sin lista';
+ const link=(u,t)=>url(u)?'<a href="'+esc(url(u))+'" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a>':'';
+ const action=(name,x,text)=>'<button type="button" class="shop-btn" data-action="'+name+'" data-id="'+esc(x.id)+'">'+esc(text)+'</button>';
+ const metric=(t,v,sub)=>'<div class="shop-card shop-metric"><small>'+esc(t)+'</small><strong>'+v+'</strong><small>'+esc(sub||'')+'</small></div>';
+ const toolbar='<div class="shop-toolbar"><label>Lista<select data-filter>'+opts([['all','Todas las listas'],...doc.lists.map(l=>[l.id,l.name])],ctx.list)+'</select></label><label>Buscar<input type="search" data-search placeholder="Producto o tienda" value="'+esc(ctx.search)+'"></label></div>';
+ const row=x=>'<article class="shop-row '+(x.cart?'in-cart':'')+'">'+(shopping?'<input type="checkbox" data-cart data-id="'+esc(x.id)+'" aria-label="En carro: '+esc(x.name)+'" '+(x.cart?'checked':'')+'>':'<span class="shop-glyph" aria-hidden="true">▣</span>')+'<div class="shop-info"><strong>'+esc(x.name)+(x.favorite?' <span title="Recurrente">★</span>':'')+'</strong><small>'+esc([label(x),x.store,x.qty+' '+(x.unit||'ud.'),x.section].filter(Boolean).join(' · '))+'</small>'+ (x.notes?'<small>'+esc(x.notes)+'</small>':'')+link(x.link,'Abrir enlace')+'</div><div class="shop-row-value"><strong>'+amount(x.status==='bought'?x.paid:total(x))+'</strong><small>'+esc(x.status==='bought'?dateLabel(x.bought):x.priority==='Alta'?'Prioridad alta':x.price==null?'Sin precio':'Estimado')+'</small></div><div class="shop-row-actions">'+(x.status==='pending'?action('edit',x,'Editar')+action('finish',x,'Comprado')+action('remove',x,'Eliminar'):action('repeat',x,'Volver a comprar')+(x.finance?.done?'<span class="shop-chip">Registrado</span>':x.paid>0?action('finance',x,x.finance?'Reintentar registro':'Registrar gasto'):'')+(!x.finance?action('remove',x,'Eliminar'):'') )+'</div></article>';
+ const gridRows=xs=>xs.length?xs.map(row).join(''):empty('No hay productos en esta vista.');
+ const tabContent=()=>{
+  if(ctx.tab==='Resumen'){
+    const gro=pending.filter(x=>doc.lists.find(l=>l.id===x.list)?.grocery);
+    return '<div class="shop-metrics">'+metric('Pendientes',pending.length,'Productos')+metric('Total estimado',amount(sum(pending)),pending.filter(x=>x.price==null).length+' sin precio')+metric('Supermercado',amount(sum(gro)),gro.length+' productos')+metric('Comprados',bought.length,'En historial')+'</div><div class="shop-card"><h2>Compras por lista</h2><div class="shop-list-summary">'+doc.lists.map(l=>{const a=pending.filter(x=>x.list===l.id),v=sum(a);return '<button class="shop-summary-row" type="button" data-open-list="'+esc(l.id)+'"><span>'+esc(l.name)+'<small>'+a.length+' pendientes</small></span><strong>'+amount(v)+'</strong><i style="--progress:'+Math.min(100,sum(pending)?100*v/sum(pending):0)+'%"></i></button>'}).join('')+'</div></div><div class="shop-card"><h2>Próximas compras</h2>'+toolbar+gridRows(find(pending).sort((a,b)=>Number(b.priority==='Alta')-Number(a.priority==='Alta')))+'</div>';
+  }
+  if(ctx.tab==='Listas'){
+   const xs=find(pending),cart=xs.filter(x=>x.cart);
+   const groups=shopping?[...new Set(xs.map(x=>x.section||'Otros'))].sort().map(s=>'<h3 class="shop-section">'+esc(s)+'</h3>'+gridRows(xs.filter(x=>(x.section||'Otros')===s))).join(''):gridRows(xs);
+   const cards='<div class="shop-list-grid">'+doc.lists.map(l=>'<button class="shop-list-card '+(ctx.list===l.id?'selected':'')+'" data-open-list="'+esc(l.id)+'"><strong>'+esc(l.name)+'</strong><small>'+pending.filter(x=>x.list===l.id).length+' pendientes'+(l.grocery?' · Supermercado':'')+'</small></button>').join('')+'</div>';
+   return cards+'<div class="shop-card"><div class="shop-heading"><h2>'+esc(selected?.name||'Todas las listas')+'</h2>'+(selected?action('listedit',selected,'Editar lista'):'')+'</div>'+toolbar+(shopping?'<div class="shop-cart">'+metric('En el carro',amount(sum(cart)),cart.length+' de '+xs.length)+metric('Pendiente',amount(sum(xs.filter(x=>!x.cart))),xs.length-cart.length+' productos')+'</div><div class="shop-progress"><i style="width:'+(xs.length?100*cart.length/xs.length:0)+'%"></i></div>':'')+(xs.length?groups:empty('Agrega productos para comenzar.'))+'</div>';
+  }
+  if(ctx.tab==='Seguimiento'){
+   return '<div class="shop-card"><h2>Comparador de tiendas</h2>'+toolbar+(find(pending).length?find(pending).map(x=>{const latest=latestOffers(x),best=latest[0],history=[...(x.offers||[])].sort((a,b)=>b.date.localeCompare(a.date));return '<article class="shop-compare"><div class="shop-heading"><div><strong>'+esc(x.name)+'</strong><small>'+esc(label(x))+'</small></div>'+action('offer',x,'+ Registrar precio')+'</div><div class="shop-price-band"><span>Menor precio registrado <b>'+amount(best?.price??null)+'</b></span><span>Objetivo <b>'+amount(x.target)+'</b></span>'+(best&&x.target!=null&&best.price<=x.target?'<span class="shop-chip">Objetivo alcanzado</span>':'')+'</div>'+(latest.length?latest.map(o=>'<div class="shop-offer"><span>'+esc(o.store)+' <small>'+dateLabel(o.date)+'</small> '+link(o.link,'Ver oferta')+'</span><strong>'+amount(o.price)+'</strong></div>').join(''):empty('Sin precios registrados.'))+(history.length?'<details><summary>Historial de precios ('+history.length+')</summary>'+history.map(o=>'<div class="shop-offer"><span>'+dateLabel(o.date)+' · '+esc(o.store)+'</span><strong>'+amount(o.price)+'</strong></div>').join('')+'</details>':'')+'</article>'}).join(''):empty('Agrega un producto para comparar precios.'))+'</div>';
+  }
+  return '<div class="shop-metrics">'+metric('Compras realizadas',bought.length,'Historial')+metric('Total pagado',amount(bought.reduce((s,x)=>s+(x.paid||0),0)),'Todos los registros')+'</div><div class="shop-card"><h2>Historial de compras</h2>'+toolbar+gridRows(find(bought).sort((a,b)=>b.bought.localeCompare(a.bought)))+'</div>';
+ };
+ host.innerHTML='<section class="shop-page"><header class="app-page-header shop-header"><div><h1>Compras</h1><p>Organiza y planifica tus próximas compras.</p></div><div class="shop-actions"><button class="shop-btn" data-action="refresh" aria-label="Actualizar compras">↻</button><button class="shop-btn" data-action="listnew">+ Lista</button><button class="shop-primary" data-action="new">+ Producto</button></div></header><nav class="shop-tabs" aria-label="Vistas de compras">'+['Resumen','Listas','Seguimiento','Historial'].map(t=>'<button type="button" data-tab="'+t+'" aria-pressed="'+(ctx.tab===t)+'">'+t+'</button>').join('')+'</nav><p class="shop-feedback" role="status"></p>'+tabContent()+'</section>';
+ host.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ctx.tab=b.dataset.tab;ctx.list='all';ctx.search='';draw(ctx)});
+ host.querySelectorAll('[data-open-list]').forEach(b=>b.onclick=()=>{ctx.list=b.dataset.openList;ctx.tab='Listas';ctx.search='';draw(ctx)});
+ host.querySelector('[data-filter]')?.addEventListener('change',e=>{ctx.list=e.target.value;draw(ctx)});
+ host.querySelector('[data-search]')?.addEventListener('input',e=>{ctx.search=e.target.value;const p=e.target.selectionStart;draw(ctx);const input=host.querySelector('[data-search]');input.focus();input.setSelectionRange(p,p)});
+ const run=async f=>{try{await f()}catch(e){const n=host.querySelector('.shop-feedback');if(n)n.textContent=e.message||'No se pudo guardar.';ctx.toast?.('No se pudo guardar','error',e.message)}};
+ host.querySelectorAll('[data-cart]').forEach(el=>el.onchange=()=>run(async()=>{try{await mutate(ctx,d=>{d.items.find(x=>x.id===el.dataset.id).cart=el.checked})}catch(e){if(ctx.isCurrent())draw(ctx);throw e}}));
+ host.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>run(async()=>{
+  if(working)return;const x=doc.items.find(i=>i.id===b.dataset.id),l=doc.lists.find(i=>i.id===b.dataset.id);
+  switch(b.dataset.action){
+   case 'refresh':mount(ctx);break;
+   case 'new':itemDialog(ctx);break;
+   case 'listnew':listDialog(ctx);break;
+   case 'listedit':listDialog(ctx,l);break;
+   case 'edit':itemDialog(ctx,x);break;
+   case 'finish':finishDialog(ctx,x);break;
+   case 'offer':offerDialog(ctx,x);break;
+   case 'repeat':await copyItem(ctx,x);break;
+   case 'finance':await financeDialog(ctx,x);break;
+   case 'remove':if(confirm('¿Eliminar '+x.name+'?'))await mutate(ctx,d=>{d.items=d.items.filter(i=>i.id!==x.id)});break;
+  }
+ }));
+}
+root.PFShopping={mount,busy:()=>working,repository,defaults,latestOffers,url,total};
+})(typeof window!=='undefined'?window:globalThis);
+</script><style>
+:root{--text:#10383e;--muted:#456467;--card:#fff;--border:#d7e4e5;--surface-nested:#e9f1f1;--brand-primary:#236d70;--brand-deep:#16494c;--red:#b20f3b;font-family:"Sofia Sans",system-ui,sans-serif;background:#f3f7f7;color:var(--text)}*{box-sizing:border-box}body{margin:0}aside{width:224px;background:linear-gradient(160deg,#236d70,#16494c);position:fixed;left:14px;top:14px;bottom:14px;border-radius:14px;padding:24px 18px;color:#fff}aside strong{font-size:23px}aside p{color:#cde9e6;font-size:12px;margin:4px 0 32px}aside div{background:#fff;color:#16494c;border-radius:8px;padding:11px;font-weight:700}main{margin-left:252px;max-width:1350px;padding:24px 22px}.demo-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e2f1ee;border:1px solid #c9e1df;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:17px}.demo-notice button{font:inherit;border:1px solid #a8cfca;background:white;color:#16494c;border-radius:6px;padding:6px 10px;cursor:pointer}@media(max-width:760px){aside{display:none}main{margin:0;padding:14px 12px}.demo-notice{align-items:flex-start}}
+</style></head><body><aside><strong>Personal One</strong><p>Versión de prueba</p><div>🛒 Compras</div></aside><main><div class="demo-notice"><span><b>Modo demostración.</b> Datos ficticios, sin conexión a Supabase ni a tus finanzas.</span><button id="reset">Reiniciar demo</button></div><div id="page-content"></div></main><script>
+const fresh=()=>{const d=PFShopping.defaults(),sample=[['Tiritas de pollo','super',5990,'Jumbo','Carnes'],['Papines','super',2990,'Jumbo','Verduras'],['Macetero decorativo','home',24990,'IKEA',''],['Botella térmica 1 L','personal',39990,'',''],['Smart TV 75″','tech',699990,'',''],['Lámpara de pie','home',49990,'IKEA','']];d.items=sample.map(([name,list,price,store,section],i)=>({id:crypto.randomUUID(),name,list,qty:1,unit:'',price,target:i===4?649990:null,priority:i===4?'Alta':'Normal',store,section,link:'',notes:'',favorite:i<2,cart:false,status:'pending',created:'2026-12-28',offers:i===4?[{id:'one',store:'Tienda A',price:749990,date:'2026-12-21',link:''},{id:'two',store:'Tienda B',price:699990,date:'2026-12-28',link:''}]:[]}));return d};
+let doc=fresh(),v=0;const transfers=new Set();const repo={read:async()=>({doc:structuredClone(doc),version:v}),write:async(data,version)=>{if(version!==v)throw Error('Conflicto de versión');doc=structuredClone(data);return ++v}};
+const config={host:document.getElementById('page-content'),repo,userId:'demo',isCurrent:()=>true,categories:()=>['compras','supermercado','hogar'],minDue:()=>new Date().toISOString().slice(0,7),finance:async(item,request)=>{transfers.add(item.id)},toast:(t)=>console.info(t)};
+PFShopping.mount(config);document.getElementById('reset').onclick=()=>{if(PFShopping.busy())return;doc=fresh();v++;transfers.clear();PFShopping.mount(config)};
+</script></body></html>

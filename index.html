@@ -17,6 +17,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="./training.js"></script>
+<link rel="stylesheet" href="./shopping.css">
+<script src="./shopping.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&amp;display=swap">
 <style>
 :root {
@@ -2483,6 +2485,7 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 <button class="nav-item" data-module="mama" onclick="setTab('mama',this)" aria-label="Mamá" data-hint="Mamá">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="silver-nav-label">Mamá</span></button>
 
+      <button class="nav-item" data-module="compras" onclick="setTab('compras',this)" aria-label="Compras" data-hint="Compras"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="silver-nav-label">Compras</span></button>
       <button class="nav-item" data-module="navidad" onclick="setTab('navidad',this)" aria-label="Regalos" data-hint="Regalos"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14m0-14S6 8 6 4c0-3 6 0 6 3zm0 0s6 1 6-3c0-3-6 0-6 3z"/></svg><span class="silver-nav-label">Regalos</span></button>
       <button class="nav-item" data-module="peso" onclick="setTab('peso',this)" aria-label="Peso" data-hint="Peso"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 9q5-4 10 0M12 12l2-4"/></svg><span class="silver-nav-label">Peso</span></button>
       <button class="nav-item" data-module="entrenamiento" onclick="setTab('entrenamiento',this)" aria-label="Entrenamiento" data-hint="Entrenamiento"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span class="silver-nav-label">Entrenamiento</span></button>
@@ -3317,7 +3320,7 @@ async function pfManualRefresh(button){
  content.inert=true;
  try{
    await pfFlush();await pfCalcFlush();
-   if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||window.PFTraining?.busy()||pfMonthlyBusy){
+   if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||(window.PFTraining?.busy()||window.PFShopping?.busy())||pfMonthlyBusy){
      pfToast('Cambios pendientes','error','Espera a que termine el guardado y vuelve a intentar.');return;
    }
    if(pfUser?.id!==user)return;
@@ -3474,7 +3477,7 @@ function pfPrepareMonth(){
  const f=d.querySelector('form'),source=f.elements.source,target=f.elements.target,status=d.querySelector('p');for(const m of months.slice().reverse()){const o=document.createElement('option');o.value=m;o.textContent=fmtMesLabel(m);source.append(o);}source.value=selMonth;
  function suggest(){const k=monthKey(source.value)+1;target.value=Math.floor(k/12)+'-'+String(k%12+1).padStart(2,'0');}suggest();source.onchange=suggest;
  let busy=false;d.querySelector('button[type=button]').onclick=()=>{if(!busy)d.close();};d.oncancel=e=>{if(busy)e.preventDefault();};d.onclose=()=>d.remove();
- f.onsubmit=async e=>{e.preventDefault();if(busy)return;const [y,m]=target.value.split('-'),key=MESES[Number(m)-1]+'-'+y;if(!target.value||!MESES[Number(m)-1]||months.includes(key)){status.textContent='Selecciona un período que todavía no exista.';return;}const copies=rawData.filter(r=>r.mes===source.value).map(({additions,...r})=>({...r,mes:key,monto:null,sinMonto:true}));if(!copies.length)return;busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Creando '+copies.length+' movimientos…';try{await pfMonthlyWrite([...rawData,...copies],version,key);d.close();renderPage();pfQuickOpen();pfToast('Nuevo mes preparado');}catch(err){status.textContent='';pfToast('No se pudo preparar el mes','error',err.message);busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}};
+ f.onsubmit=async e=>{e.preventDefault();if(busy)return;const [y,m]=target.value.split('-'),key=MESES[Number(m)-1]+'-'+y;if(!target.value||!MESES[Number(m)-1]||months.includes(key)){status.textContent='Selecciona un período que todavía no exista.';return;}const copies=rawData.filter(r=>r.mes===source.value).map(({additions,shoppingId,...r})=>({...r,mes:key,monto:null,sinMonto:true}));if(!copies.length)return;busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Creando '+copies.length+' movimientos…';try{await pfMonthlyWrite([...rawData,...copies],version,key);d.close();renderPage();pfQuickOpen();pfToast('Nuevo mes preparado');}catch(err){status.textContent='';pfToast('No se pudo preparar el mes','error',err.message);busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}};
  document.body.append(d);
  d.setAttribute('aria-labelledby','movement-dialog-title');
  d.querySelector('h2').id='movement-dialog-title';
@@ -4792,7 +4795,7 @@ document.addEventListener('keydown',event=>{
   closeAllDropdowns();
   if(document.getElementById('sidebar').classList.contains('open'))closeSidebar(true);
 });
-const TAB_TITLES={entrenamiento:'Entrenamiento',peso:'Peso',navidad:'Regalos',configuracion:'Parámetros',calculadoras:'Parámetros',inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta de Crédito',creditos:'Créditos',pendientes:'Pendientes',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
+const TAB_TITLES={compras:'Compras',entrenamiento:'Entrenamiento',peso:'Peso',navidad:'Regalos',configuracion:'Parámetros',calculadoras:'Parámetros',inicio:'Inicio',mensual:'Mensual',tc:'Tarjeta de Crédito',creditos:'Créditos',pendientes:'Pendientes',ahorroMama:'Ahorro Mamá',mama:'Mamá'};
 function portalRead(k){try{return localStorage.getItem('personal-'+k)||''}catch(e){return ''}}
 function portalSave(k,v){try{localStorage.setItem('personal-'+k,v||'')}catch(e){}}
 function portalRoute(tab){return [...document.querySelectorAll('.nav-item')].find(b=>b.getAttribute('onclick')?.startsWith("setTab('"+tab+"',"))}
@@ -5331,6 +5334,34 @@ async function pfWeight(initialRange=90){
  draw();
 }
 
+async function pfShoppingFinance(item,request){
+ if(!pfUser||item.status!=='bought'||!Number.isSafeInteger(item.paid)||item.paid<=0)throw Error('Compra inválida.');
+ if(request.dest==='monthly'){
+   const snapshot=await pfMonthlyLoad();
+   if(snapshot.movements.some(r=>r.shoppingId===item.id))return;
+   const [y,m]=item.bought.split('-'),target=MESES[Number(m)-1]+'-'+y;
+   if(!request.category||request.category==='ingreso'||request.category==='tarjeta credito')throw Error('Categoría de gasto inválida.');
+   const movement={detalle:item.name,tipo:request.category,mes:target,monto:item.paid,sinMonto:false,shoppingId:item.id};
+   await pfMonthlyWrite([...snapshot.movements,movement],snapshot.updated_at,target);
+ }else if(request.dest==='card'){
+   const due=request.due+'-01',installments=request.installments;
+   const existing=await pfClient.from('credit_card_purchases').select(tcPurchaseFields).eq('user_id',pfUser.id).eq('id',item.id).maybeSingle();
+   if(existing.error)throw existing.error;
+   if(!existing.data){
+     if(!/^\d{4}-\d{2}-01$/.test(due)||!Number.isInteger(installments)||installments<1||installments>60)throw Error('Revisa el mes y las cuotas registradas.');
+     const purchase={id:item.id,user_id:pfUser.id,description:item.name.slice(0,160),purchase_date:item.bought,total_clp:item.paid,installments,first_due_month:due,pending_responsible:null,from_monthly_report:false};
+     const {error}=await pfClient.from('credit_card_purchases').upsert(purchase,{onConflict:'id',ignoreDuplicates:true});if(error)throw error;
+   }
+   const {data,error}=await pfClient.from('credit_card_purchases').select(tcPurchaseFields).eq('user_id',pfUser.id).eq('id',item.id).single();
+   if(error)throw error;
+   if(!tcData.some(r=>r.purchaseId===item.id))tcData=tcData.concat(tcPurchaseRows(data));
+ }else throw Error('Destino inválido.');
+}
+function pfShoppingRender(){
+ const host=document.getElementById('page-content'),userId=pfUser?.id;
+ if(!userId||!window.PFShopping){host.innerHTML='<div class="loading-state"><div class="loading-text">Compras no disponible. Actualiza la página.</div></div>';return;}
+ window.PFShopping.mount({host,client:pfClient,userId,isCurrent:()=>pfUser?.id===userId&&document.documentElement.dataset.page==='compras',toast:pfToast,finance:pfShoppingFinance,categories:()=>[...new Set(['compras',...rawData.map(r=>r.tipo).filter(t=>t&&t!=='ingreso'&&t!=='tarjeta credito')])],minDue:()=>pfTcRegistrationPeriod().due.slice(0,7)});
+}
 function pfTrainingRender(){
  const host=document.getElementById('page-content'),userId=pfUser?.id;
  if(!userId||!window.PFTraining){host.innerHTML='<div class="loading-state"><div class="loading-text">Entrenamiento no disponible. Actualiza la página.</div></div>';return;}
@@ -5352,7 +5383,7 @@ function setTab(tab,btn,push=true){
   if(push) window.scrollTo(0,0);
   document.title=`Personal One · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
-  const pages={configuracion:pfRenderSettings,calculadoras:pfRenderSettings,inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMamaHub,pendientes:renderPendientes,navidad:pfChristmasRender,peso:pfWeight,entrenamiento:pfTrainingRender};
+  const pages={configuracion:pfRenderSettings,calculadoras:pfRenderSettings,inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMamaHub,pendientes:renderPendientes,navidad:pfChristmasRender,peso:pfWeight,entrenamiento:pfTrainingRender,compras:pfShoppingRender};
   if(pages[tab]) {
     pages[tab]();
     if(push)document.getElementById('page-content').focus({preventScroll:true});
@@ -5629,8 +5660,8 @@ function pfCalcQueue(v){if(!pfCalcValid(v))return;pfCalcDraft=v;pfCalcError=fals
 async function pfCalcFlush(){clearTimeout(pfCalcTimer);if(pfCalcBusy||!pfCalcDraft)return;pfCalcBusy=true;pfCalcError=false;const v=pfCalcDraft;pfCalcStatus();try{const {error}=await pfClient.from('savings_config').upsert({user_id:pfUser.id,config:v,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;pfCalcCloud=v;if(pfCalcDraft===v)pfCalcDraft=null;pfToast('Cambios guardados');}catch(e){pfToast('No se pudieron guardar los cambios','error');pfCalcError=true;}finally{pfCalcBusy=false;pfCalcStatus();if(pfCalcDraft&&!pfCalcError)pfCalcTimer=setTimeout(pfCalcFlush,100);}}
 
 const pfStatus=t=>document.getElementById('pf-auth-status').textContent=t;
-async function pfLogin(){if(!pfClient||PFBio.busy())return;document.getElementById('pf-google').disabled=true;try{if(pfStarted){await pfFlush();await pfCalcFlush();if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||window.PFTraining?.busy())throw Error('Hay cambios pendientes. Desbloquea con tu clave para guardarlos antes de continuar.');}await PFBio.beginGoogle();const {error}=await pfClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(e){PFBio.cancelGoogle();pfStatus(e.message);document.getElementById('pf-google').disabled=false;}}
-async function pfLogout(){await pfFlush();await pfCalcFlush();if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||window.PFTraining?.busy()){pfToast('Cambios pendientes de sincronización','error','Reintenta antes de cerrar sesión.');return;}const {error}=await pfClient.auth.signOut({scope:'local'});if(error){pfToast('No se pudo cerrar sesión','error','Intenta nuevamente.');return;}location.replace(location.origin+location.pathname);}
+async function pfLogin(){if(!pfClient||PFBio.busy())return;document.getElementById('pf-google').disabled=true;try{if(pfStarted){await pfFlush();await pfCalcFlush();if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||(window.PFTraining?.busy()||window.PFShopping?.busy()))throw Error('Hay cambios pendientes. Desbloquea con tu clave para guardarlos antes de continuar.');}await PFBio.beginGoogle();const {error}=await pfClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(e){PFBio.cancelGoogle();pfStatus(e.message);document.getElementById('pf-google').disabled=false;}}
+async function pfLogout(){await pfFlush();await pfCalcFlush();if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||(window.PFTraining?.busy()||window.PFShopping?.busy())){pfToast('Cambios pendientes de sincronización','error','Reintenta antes de cerrar sesión.');return;}const {error}=await pfClient.auth.signOut({scope:'local'});if(error){pfToast('No se pudo cerrar sesión','error','Intenta nuevamente.');return;}location.replace(location.origin+location.pathname);}
 function pfAllowedUser(user){return !!user?.id&&user.email?.toLowerCase()==='cespedesluis.gonzalez@gmail.com'&&(user.app_metadata?.provider==='google'||(Array.isArray(user.identities)&&user.identities.some(i=>i.provider==='google')));}
 let pfBooting=false;
 async function pfBoot(verifiedPasskey=false){if(pfBooting||pfStarted)return;pfBooting=true;PFBio.setBooting(true);try{if(!pfClient)throw Error('No se pudo conectar con Supabase');const {data,error}=await pfClient.auth.getSession();if(error)throw error;if(!data.session){pfStatus('Ingresa con tu cuenta autorizada');return;}const u=await pfClient.auth.getUser();if(u.error)throw u.error;if(!pfAllowedUser(u.data.user)){await pfClient.auth.signOut({scope:'local'});pfStatus('Cuenta no autorizada');return;}const googleReturn=PFBio.consumeGoogleReturn(data.session);if(PFBio.enabled()&&!verifiedPasskey&&!googleReturn){pfStatus('Confirma tu identidad para acceder a tus finanzas.');return;}pfUser=u.data.user;await pfCalcLoad();document.documentElement.classList.add('pf-authenticated');pfStarted=true;PFBio.authenticated(pfUser.id);pfClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==pfUser?.id)){document.documentElement.classList.remove('pf-authenticated');PFBio.clearView();location.replace(location.origin+location.pathname);}});await loadData();}catch(e){pfStatus(e.message);}finally{pfBooting=false;PFBio.setBooting(false);document.getElementById('pf-google').disabled=!pfClient;}}
@@ -5639,7 +5670,7 @@ const pfPending=new Map();let pfTimer=null,pfSaving=false,pfFailed=false;
 function pfSyncStatus(){const n=document.getElementById('pf-settings-status');if(!n)return;n.textContent=pfFailed?'Sin sincronizar · Reintentar':pfSaving?'Sincronizando…':pfPending.size?'Cambios pendientes…':'';n.hidden=!n.textContent;n.dataset.state=pfFailed?'error':pfSaving||pfPending.size?'pending':'ok';n.disabled=!pfFailed;}
 async function pfFlush(){clearTimeout(pfTimer);if(pfSaving||!pfPending.size||!pfUser)return;pfSaving=true;pfFailed=false;pfSyncStatus();const batch=[...pfPending.entries()];try{const {error}=await pfClient.from('settings').upsert(batch.map(([k,v])=>v),{onConflict:'user_id,category,metric'});if(error)throw error;for(const [k,v] of batch){pfCloud[k]=v.value;if(pfPending.get(k)===v){pfPending.delete(k);otrosData[k]=v.value;}}pfToast('Configuración guardada','success','Tus cambios se sincronizaron.');}catch(e){pfToast('No se pudo guardar la configuración','error','Puedes reintentar desde Configuración.');pfFailed=true;console.warn('Autosave:',e.message);}finally{pfSaving=false;pfSyncStatus();if(pfPending.size&&!pfFailed)pfTimer=setTimeout(pfFlush,100);}}
 function pfQueue(k,c,m,v){pfPending.set(k,{user_id:pfUser.id,category:c,metric:m,value:v,updated_at:new Date().toISOString()});pfFailed=false;clearTimeout(pfTimer);pfTimer=setTimeout(pfFlush,800);pfSyncStatus();}
-window.addEventListener('beforeunload',e=>{if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||window.PFTraining?.busy()){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(pfPending.size||pfSaving||pfCalcDraft||pfCalcBusy||(window.PFTraining?.busy()||window.PFShopping?.busy())){e.preventDefault();e.returnValue='';}});
 function pfPercent(v){const str=String(v??'').trim();const n=Number(str.replace('%','').replace(',','.'));return str.includes('%')?n:Math.abs(n)<1?n*100:n;}
 function pfPctText(n){return Number(n.toFixed(6)).toLocaleString('es-CL',{maximumFractionDigits:6})+'%';}
 function pfIpcField(r,c,label,section){section.classList.add('pf-ipc');const k=r.k;const input=document.createElement('input');input.inputMode='decimal';input.setAttribute('aria-label',r.m);
