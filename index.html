@@ -3567,13 +3567,14 @@ function pfToast(message,kind='success',detail='',undo=null){
  pfToastTimer=setTimeout(dismiss,kind==='error'||undo?6500:4200);
 }
 const pfAdditionDate=new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Santiago'});
-function pfAdditionRow(row,amount,date,entryIndex=-1,purchaseId=null){
+function pfAdditionRow(row,amount,date,entryIndex=-1,purchaseId=null,movementName=null){
  const additions=[...(row.additions||[])],previous=additions[entryIndex];
  const current=row.sinMonto?0:Number(row.monto)||0;
  if(!previous&&amount===null)return additions.length?row:{...row,monto:null,sinMonto:true};
  const entry={...previous,amount,date:previous?.date??date};
  if(purchaseId)entry.purchaseId=purchaseId;
  else if(previous?.purchaseId){entry.description=pfHistoryName(previous,row);delete entry.purchaseId;}
+ if(movementName!==null)entry.description=movementName;
  if(previous)additions[entryIndex]=entry;
  else additions.unshift(entry);
  const total=current+(amount??0)-(previous?.amount??0);
@@ -3593,7 +3594,7 @@ function pfAdditionHistory(row,index){
  const money=v=>(v<0?'−':'')+fmtM(Math.abs(v));
  const base=(row.sinMonto?0:row.monto)-entries.reduce((sum,e)=>sum+e.amount,0);
  return '<details class="pf-add-history" data-add-history="'+index+'"><summary>Historial · '+entries.length+(entries.length===1?' registro':' registros')+'</summary><ol>'+
- entries.map((e,i)=>'<li><span class="pf-history-info"><time datetime="'+esc(e.date)+'">'+esc(pfAdditionDate.format(new Date(e.date)))+'</time><span class="pf-history-name">'+esc(pfHistoryName(e,row))+'</span></span><strong class="private-amount">'+(e.amount==null?'Sin monto':(e.amount>0?'+':'')+money(e.amount))+'</strong><button type="button" class="btn-neutral" aria-label="Editar monto del '+esc(pfAdditionDate.format(new Date(e.date)))+'" onclick="pfAddOpen('+index+','+i+')">Editar</button></li>').join('')+
+ entries.map((e,i)=>'<li><span class="pf-history-info"><time datetime="'+esc(e.date)+'">'+esc(pfAdditionDate.format(new Date(e.date)))+'</time><span class="pf-history-name">'+esc(pfHistoryName(e,row))+'</span></span><strong class="private-amount">'+(e.amount==null?'Sin monto':(e.amount>0?'+':'')+money(e.amount))+'</strong><button type="button" class="btn-neutral" aria-label="Editar movimiento del '+esc(pfAdditionDate.format(new Date(e.date)))+'" onclick="pfAddOpen('+index+','+i+')">Editar</button></li>').join('')+
  (row.sinMonto?'':'<li class="pf-add-base"><span>Monto base</span><strong class="private-amount">'+money(base)+'</strong></li>')+'</ol></details>';
 }
 function pfAddOpen(index,entryIndex=-1){
@@ -3601,23 +3602,25 @@ function pfAddOpen(index,entryIndex=-1){
  const entry=row.additions?.[entryIndex],previous=entry?.amount??0;
  const version=pfMonthlyVersion,d=document.createElement('dialog'),current=row.sinMonto?0:Number(row.monto)||0,money=v=>(v<0?'−':'')+fmtM(Math.abs(v));let busy=false;
  d.className='pf-move-dialog pf-add-dialog';d.setAttribute('aria-labelledby','pf-add-title');
- d.innerHTML='<form><h2 id="pf-add-title"></h2><div class="pf-add-line"><span>Monto actual</span><strong data-cur></strong></div><label>Sumar<input name="add" inputmode="numeric" autocomplete="off" placeholder="Sin monto"></label><small>Escribe un signo - antes del número para restar.</small><label class="tc-link-check"><input type="checkbox" name="toTc">Registrar también en Tarjeta de Crédito</label><small data-card-help></small><label hidden>Descripción en Tarjeta de Crédito<input name="tcDescription" maxlength="200"></label><div class="pf-add-line pf-add-total"><span>Nuevo total</span><strong data-total></strong></div><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><span></span><button type="button" data-action="remove" hidden>Eliminar</button><button type="button" data-action="cancel">Cancelar</button><button type="submit">Sumar</button></div></form>';
- d.querySelector('h2').textContent=entry?'Editar monto · '+row.detalle:row.detalle;
- const f=d.querySelector('form'),input=f.elements.add,toTc=f.elements.toTc,cardHelp=f.querySelector('[data-card-help]'),status=d.querySelector('.pf-move-status'),total=d.querySelector('[data-total]');
+ d.innerHTML='<form><h2 id="pf-add-title"></h2>'+(entry?'<label>Nombre del movimiento<input name="movementName" maxlength="'+(entry.purchaseId?160:200)+'" required></label>':'')+'<div class="pf-add-line"><span>Monto actual</span><strong data-cur></strong></div><label>Sumar<input name="add" inputmode="numeric" autocomplete="off" placeholder="Sin monto"></label><small>Escribe un signo - antes del número para restar.</small><label class="tc-link-check"><input type="checkbox" name="toTc">Registrar también en Tarjeta de Crédito</label><small data-card-help></small><label hidden>Descripción en Tarjeta de Crédito<input name="tcDescription" maxlength="200"></label><div class="pf-add-line pf-add-total"><span>Nuevo total</span><strong data-total></strong></div><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><span></span><button type="button" data-action="remove" hidden>Eliminar</button><button type="button" data-action="cancel">Cancelar</button><button type="submit">Sumar</button></div></form>';
+ d.querySelector('h2').textContent=entry?'Editar movimiento · '+row.detalle:row.detalle;
+ const f=d.querySelector('form'),input=f.elements.add,toTc=f.elements.toTc,cardHelp=f.querySelector('[data-card-help]'),status=d.querySelector('.pf-move-status'),total=d.querySelector('[data-total]'),nameField=f.elements.namedItem('movementName');
+ if(nameField)nameField.value=pfHistoryName(entry,row);
  d.querySelector('[data-cur]').textContent=row.sinMonto?'Sin monto':money(current);
  const amount=()=>{const raw=input.value.replace(/\./g,'');return /^-?\d+$/.test(raw)?Number(raw):null};
  if(entry){input.value=entry.amount==null?'':previous.toLocaleString('es-CL');input.parentElement.firstChild.textContent='Monto registrado';f.querySelector('[type=submit]').textContent='Guardar cambios';}
  const linked=Boolean(entry?.purchaseId);
  toTc.checked=linked;
- const description=f.elements.tcDescription,syncDescription=pfTcRegistrationDescription(description,toTc,()=>pfTcDefaultDescription(row.tipo,row.detalle),()=>!linked);
+ const description=f.elements.tcDescription,syncDescription=pfTcRegistrationDescription(description,toTc,()=>pfTcDefaultDescription(row.tipo,nameField?.value.trim()||row.detalle).slice(0,160).trimEnd(),()=>!linked);
  const refresh=()=>{
    const n=amount(),preview=pfAdditionRow(row,n,'',entryIndex,entry?.purchaseId);
    total.textContent=preview.sinMonto?'Sin monto':money(preview.monto);
    toTc.disabled=linked||!(n>0);
    if(!linked&&toTc.disabled)toTc.checked=false;
    syncDescription();
-   cardHelp.textContent=linked?'También se actualizará el monto de la compra vinculada.':'Crea una compra de 1 cuota por el monto indicado.';
+   cardHelp.textContent=linked?'También se actualizarán el nombre y el monto de la compra vinculada.':'Crea una compra de 1 cuota por el monto indicado.';
  };refresh();
+ if(nameField)nameField.oninput=()=>{status.textContent='';syncDescription()};
  input.oninput=()=>{const v=input.value,digits=v.replace(/\D/g,'').slice(0,14);input.value=digits?(v.startsWith('-')?'-':'')+Number(digits).toLocaleString('es-CL'):v.startsWith('-')?'-':'';status.textContent='';refresh()};
  const remove=d.querySelector('[data-action=remove]');remove.hidden=!entry;
  remove.onclick=async()=>{
@@ -3637,7 +3640,7 @@ function pfAddOpen(index,entryIndex=-1){
    finally{busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}
  };
  d.querySelector('[data-action=cancel]').onclick=()=>{if(!busy)d.close()};d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('close',()=>d.remove());
- f.onsubmit=async e=>{e.preventDefault();if(busy)return;const n=amount();if(n===null&&input.value.trim()){status.textContent='Revisa el monto.';return}
+ f.onsubmit=async e=>{e.preventDefault();if(busy)return;const n=amount(),movementName=nameField?.value.trim()??null;if(nameField&&!movementName){status.textContent='Escribe el nombre del movimiento.';nameField.focus();return}if(n===null&&input.value.trim()){status.textContent='Revisa el monto.';return}
   if(!entry&&n===null&&row.additions?.length){status.textContent='Edita el registro que quieras dejar sin monto.';return}
   if(!entry&&n===null&&current!==0&&!await pfConfirm('¿Dejar sin monto?','Se quitará el valor actual del movimiento.','Guardar sin monto'))return;
   const detach=linked&&(n===null||n===0);
@@ -3646,9 +3649,9 @@ function pfAddOpen(index,entryIndex=-1){
   const purchaseId=toTc.checked&&!detach?(entry?.purchaseId||crypto.randomUUID()):null;
   busy=true;f.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Guardando…';
   try{
-   const updated=pfAdditionRow(row,n,new Date().toISOString(),entryIndex,purchaseId);
+   const updated=pfAdditionRow(row,n,new Date().toISOString(),entryIndex,purchaseId,movementName);
    const {due,date}=pfTcRegistrationPeriod(toTc.checked&&!linked?f.elements.tcDue.value:null);
-   const card=purchaseId?{p_purchase_id:purchaseId,p_amount:n,p_description:linked?pfHistoryName(entry,row):description.value.trim()||pfTcDefaultDescription(row.tipo,row.detalle),p_purchase_date:date,p_due_month:due,p_edit:linked}:null;
+   const card=purchaseId?{p_purchase_id:purchaseId,p_amount:n,p_description:linked?(movementName===pfHistoryName(entry,row)?null:movementName):description.value.trim()||pfTcDefaultDescription(row.tipo,row.detalle),p_purchase_date:date,p_due_month:due,p_edit:linked}:null;
    const next=rawData.map((r,i)=>i===index?updated:r);
    const openCategories=new Set([...document.querySelectorAll('.monthly-group[open]')].map(g=>g.dataset.category));
    const openHistories=new Set([...document.querySelectorAll('.pf-add-history[open]')].map(g=>Number(g.dataset.addHistory)));
@@ -3659,7 +3662,7 @@ function pfAddOpen(index,entryIndex=-1){
    pfToast(entry||!n?'Cambios guardados':n>0?'Monto sumado':'Monto restado','success',card?(linked?'Compra vinculada actualizada':'Compra registrada en Tarjeta de Crédito'):row.detalle+' · '+(updated.sinMonto?'Sin monto':money(updated.monto)));
   }
   catch(err){status.textContent='';pfToast('No se pudo guardar el monto','error',err.message);busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}};
- document.body.append(d);d.showModal();input.focus();
+ document.body.append(d);d.showModal();(nameField||input).focus();
 }
 function pfTcRegistrationPeriod(selected){
  const today=tcToday(),pending=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
