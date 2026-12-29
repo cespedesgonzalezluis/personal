@@ -2434,9 +2434,9 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 .pf-gift-dialog .gift-duplicate.gift-repeat-confirm{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
 
 </style>
-<style>
+<style id="pf-portal-picker-style">
 
-/* Portal date / period controls */
+/* Shared portal date, period and filter controls */
 .pf-calendar-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%);padding:0!important;margin:0!important;min-width:0!important;min-height:0!important}
 button.pf-calendar-trigger{display:flex;align-items:center;gap:9px;width:100%;min-width:0;min-height:42px;text-align:left;padding:9px 12px;border:1px solid var(--border,#d7e4e5);border-radius:10px;background:var(--surface,#fff);color:var(--text,#10383e);font:inherit;font-weight:600;cursor:pointer;box-shadow:none;box-sizing:border-box}
 button.pf-calendar-trigger[hidden]{display:none!important}
@@ -2444,7 +2444,7 @@ button.pf-calendar-trigger[hidden]{display:none!important}
 .pf-calendar-trigger svg{width:17px;height:17px;flex:none;color:#236d70}
 .pf-calendar-trigger svg:last-child{width:15px;opacity:.8}
 .pf-calendar-trigger:hover:not(:disabled),.pf-calendar-trigger:focus-visible{border-color:#236d70;outline:2px solid #236d7026;outline-offset:1px}
-.pf-calendar-trigger:disabled{opacity:.55;cursor:not-allowed}
+.pf-calendar-trigger:disabled,.pf-calendar-native:disabled+.pf-calendar-trigger{opacity:.55;cursor:not-allowed}
 .pf-calendar-trigger[aria-invalid=true]{border-color:var(--red,#c65c55)}
 dialog.pf-calendar-dialog{width:min(350px,calc(100vw - 24px));max-height:calc(100dvh - 32px);box-sizing:border-box;border:1px solid #d1e0e1;border-radius:18px;padding:18px;background:#fff;color:#10383e;font:600 14px "Sofia Sans",system-ui,sans-serif;box-shadow:0 18px 55px #10383e36;overflow:auto}
 dialog.pf-calendar-dialog::backdrop{background:#10383e38;backdrop-filter:blur(3px)}
@@ -2471,6 +2471,27 @@ dialog.pf-calendar-dialog::backdrop{background:#10383e38;backdrop-filter:blur(3p
 .pf-calendar-footer button:not([hidden]){padding:8px 12px}.pf-calendar-footer [data-today]{background:#d9eeeb;color:#16494c}.pf-calendar-footer [hidden]{display:none}
 .tc-month-head .pf-calendar-trigger,.pf-xmas-controls .pf-calendar-trigger{width:auto;min-width:120px}
 @media(max-width:480px){dialog.pf-calendar-dialog{padding:14px}.pf-calendar-days{gap:4px}.pf-calendar-trigger{min-height:44px}}
+
+/* Option-list variant of the same portal calendar */
+button.pf-calendar-trigger.pf-filter-trigger{border-radius:10px;background:#fff;color:var(--text,#10383e);font-weight:650}
+button.pf-calendar-trigger.pf-inline-select{width:auto;min-width:116px;max-width:100%}
+button.pf-calendar-trigger[aria-expanded=true]{border-color:#236d70;outline:2px solid #236d7026;outline-offset:1px}
+.pf-calendar-trigger[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.pf-filter-dialog{width:min(360px,calc(100vw - 24px))}
+.pf-filter-options{display:grid;gap:5px;max-height:min(55dvh,340px);overflow:auto;overscroll-behavior:contain;padding:2px}
+.pf-calendar-dialog .pf-filter-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 12px;text-align:left;border-radius:9px;background:#f3f7f7;color:#10383e}
+.pf-calendar-dialog .pf-filter-option[aria-pressed=true]{background:#236d70;color:#fff;border-color:#236d70}
+.pf-calendar-dialog .pf-filter-option[aria-pressed=true]:hover{background:#16494c}
+.pf-filter-option>span:first-child{min-width:0;overflow-wrap:anywhere}
+.pf-filter-check{flex:none;font-size:16px;line-height:1}
+.pf-filter-group{font-size:12px;color:#648486;padding:7px 10px 2px;font-weight:700}
+.pf-filter-empty{padding:12px;color:#648486;font-size:13px}
+.pf-calendar-dialog .pf-filter-search{width:100%;box-sizing:border-box;margin-bottom:12px;min-height:42px;border:1px solid #d1e0e1;border-radius:9px;background:#f3f7f7;color:#10383e;padding:9px 12px;font:inherit}
+.pf-filter-dialog .pf-calendar-footer[hidden]{display:none!important}
+.evo-controls .pf-calendar-trigger,.history-tools .pf-calendar-trigger{min-width:112px;max-width:180px;width:auto}
+.evo-controls .pf-calendar-trigger{min-height:42px}
+@media(max-width:600px){.evo-controls .pf-calendar-trigger,.history-tools .pf-calendar-trigger{flex:1 1 112px;max-width:100%}}
+
 
 </style>
 </head>
@@ -5718,7 +5739,8 @@ function pfRenderSettings(){const root=document.getElementById('page-content');c
 
 
 /* Shared portal calendar. Native fields remain the source of truth for form data and validation. */
-function pfInstallCalendar(){
+function pfInstallCalendar(root=document.body){
+ if(root.nodeType===11&&!root.querySelector('style[data-portal-picker]')){const style=document.createElement('style');style.dataset.portalPicker='1';style.textContent=document.getElementById('pf-portal-picker-style').textContent;root.append(style);}
  const selector='input[type="date"],input[type="month"],select';
  const seen=new WeakMap(),monthNames=Array.from({length:12},(_,m)=>new Intl.DateTimeFormat('es-CL',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2024,m,1))));
  const short=monthNames.map(x=>x.slice(0,3)),cap=x=>x?x[0].toUpperCase()+x.slice(1):'';
@@ -5728,13 +5750,13 @@ function pfInstallCalendar(){
  function kind(c){
    if(c.matches('input[type="date"]'))return 'day';
    if(c.matches('input[type="month"]'))return 'month';
-   if(c.tagName!=='SELECT'||c.id==='month-select'||c.multiple)return '';
+   if(c.tagName!=='SELECT'||c.id==='month-select'||c.multiple||c.size>1)return '';
    const values=[...c.options].map(o=>o.value).filter(Boolean);
    if(values.length&&values.every(v=>period(v)))return 'period';
    if(/^(day|month|year)$/i.test(c.name)||/^(año|mes|día)$/i.test(c.getAttribute('aria-label')||''))return 'list';
-   return '';
+   return 'filter';
  }
- function label(c){return c.getAttribute('aria-label')||[...(c.closest('label')?.childNodes||[])].filter(n=>n.nodeType===3||n.nodeType===1&&n.tagName==='SPAN').map(n=>n.textContent.trim()).filter(Boolean).join(' ')||'Seleccionar fecha';}
+ function label(c,k){const lab=c.labels?.[0]||c.closest('label');return c.getAttribute('aria-label')||[...(lab?.childNodes||[])].filter(n=>n.nodeType===3||n.nodeType===1&&n.tagName==='SPAN').map(n=>n.textContent.trim()).filter(Boolean).join(' ')||((k==='filter')?'Seleccionar opción':'Seleccionar fecha');}
  function display(c,k){
    if(c.tagName==='SELECT')return c.selectedOptions[0]?.textContent.trim()||'Seleccionar';
    if(!c.value)return k==='day'?'Seleccionar fecha':'Seleccionar mes';
@@ -5744,13 +5766,14 @@ function pfInstallCalendar(){
  function install(c){
    if(seen.has(c)){seen.get(c)();return;}
    const k=kind(c);if(!k)return;
-   const title=label(c),b=document.createElement('button');b.type='button';b.className='pf-calendar-trigger';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');
-   b.innerHTML=smartIcon('calendar')+'<span></span>'+smartIcon('down');
+   const title=label(c,k),b=document.createElement('button');b.type='button';b.className='pf-calendar-trigger'+(k==='filter'?' pf-filter-trigger':'')+(c.tagName==='SELECT'&&!c.closest('label,fieldset')?' pf-inline-select':'');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');
+   const filterIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>';
+   b.innerHTML=(k==='filter'?filterIcon:smartIcon('calendar'))+'<span></span>'+smartIcon('down');
    const value=b.querySelector('span');
    function sync(){
      const text=display(c,k);if(value.textContent!==text)value.textContent=text;
      b.setAttribute('aria-label',title+': '+text);
-     b.disabled=c.disabled||c.readOnly;b.hidden=c.hidden;
+     b.disabled=c.disabled||c.readOnly;b.hidden=c.hidden||c.style.display==='none';
      b.setAttribute('aria-invalid',String(!c.validity.valid&&!!c.value));
    }
    seen.set(c,sync);c.classList.add('pf-calendar-native');c.tabIndex=-1;c.setAttribute('aria-hidden','true');c.after(b);
@@ -5766,7 +5789,7 @@ function pfInstallCalendar(){
  }
  function open(c,k,trigger,title,sync){
    if(document.querySelector('.pf-calendar-dialog[open]'))return;
-   const d=document.createElement('dialog');d.className='pf-calendar-dialog';d.setAttribute('aria-label',title);
+   const d=document.createElement('dialog');d.className='pf-calendar-dialog'+(k==='filter'?' pf-filter-dialog':'');d.setAttribute('aria-label',title);
    const today=tcToday(),current=c.tagName==='SELECT'?period(c.value):c.value,initial=current||today;
    let [y,m]=initial.split('-').map(Number);if(!y||!m){[y,m]=today.split('-').map(Number);}m--;
    const entries=()=>[...c.options||[]].filter(o=>!o.disabled&&!(o.parentElement.tagName==='OPTGROUP'&&o.parentElement.disabled));
@@ -5779,13 +5802,14 @@ function pfInstallCalendar(){
    function allowed(v){return v>=min.slice(0,v.length)&&v<=max.slice(0,v.length);}
    function select(v){
      if(!c.isConnected||c.disabled){d.close();return;}
-     c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}));sync();d.close();
+     if(c.value!==v){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true,composed:true}));c.dispatchEvent(new Event('change',{bubbles:true,composed:true}));}sync();d.close();
    }
    d.innerHTML='<div class="pf-calendar-heading"><strong></strong><button type="button" class="pf-cal-close" aria-label="Cerrar calendario">×</button></div><div data-cal-body></div><div class="pf-calendar-footer"><button type="button" data-clear>Limpiar</button><button type="button" data-today>Hoy</button></div>';
    d.querySelector('.pf-calendar-heading strong').textContent=title;d.querySelector('.pf-cal-close').onclick=()=>d.close();
    const body=d.querySelector('[data-cal-body]'),clear=d.querySelector('[data-clear]'),goToday=d.querySelector('[data-today]');
    clear.hidden=c.required||c.tagName==='SELECT'&&!entries().some(o=>o.value==='');clear.onclick=()=>select('');
-   goToday.hidden=k==='list';goToday.textContent=k==='day'?'Hoy':'Mes actual';
+   goToday.hidden=k==='list'||k==='filter';goToday.textContent=k==='day'?'Hoy':'Mes actual';
+   if(k==='filter')d.querySelector('.pf-calendar-footer').hidden=true;
    goToday.onclick=()=>{const v=today.slice(0,k==='day'?10:7);if(k==='period'){const o=entries().find(o=>period(o.value)===v);if(o)select(o.value);}else if(allowed(v))select(v);};
    function cell(parent,text,val,enabled,selected,isToday=false){
      const b=document.createElement('button');b.type='button';b.textContent=text;b.disabled=!enabled;b.setAttribute('aria-pressed',String(selected));if(isToday)b.classList.add('pf-cal-today');b.onclick=()=>select(val);parent.append(b);return b;
@@ -5793,6 +5817,13 @@ function pfInstallCalendar(){
    function draw(){
      body.replaceChildren();
      if(k==='list'){const grid=document.createElement('div');grid.className='pf-calendar-months';for(const o of entries())cell(grid,o.textContent,o.value,true,o.value===c.value);body.append(grid);return;}
+   if(k==='filter'){
+     const all=[...c.options],grid=document.createElement('div');grid.className='pf-filter-options';
+     const drawOptions=term=>{grid.replaceChildren();let lastGroup=null;const q=term.trim().toLocaleLowerCase('es-CL').normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const o of all){const text=o.textContent.trim();if(q&&!text.toLocaleLowerCase('es-CL').normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))continue;const group=o.parentElement.tagName==='OPTGROUP'?o.parentElement:null;if(group&&group!==lastGroup){const heading=document.createElement('span');heading.className='pf-filter-group';heading.textContent=group.label;grid.append(heading);}lastGroup=group;const disabled=o.disabled||group?.disabled;const item=cell(grid,text,o.value,!disabled,o.selected);item.className='pf-filter-option';const name=document.createElement('span');name.textContent=text;item.replaceChildren(name);if(o.selected){const check=document.createElement('span');check.className='pf-filter-check';check.setAttribute('aria-hidden','true');check.textContent='✓';item.append(check);}}
+       if(!grid.querySelector('button')){const msg=document.createElement('p');msg.className='pf-filter-empty';msg.textContent='No hay opciones coincidentes.';grid.append(msg);}};
+     if(all.length>9){const search=document.createElement('input');search.className='pf-filter-search';search.type='search';search.placeholder='Buscar opción…';search.setAttribute('aria-label','Buscar opción');search.oninput=()=>drawOptions(search.value);body.append(search);}
+     drawOptions('');body.append(grid);grid.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;const buttons=[...grid.querySelectorAll('button:not(:disabled)')];if(!buttons.length)return;e.preventDefault();const i=buttons.indexOf(document.activeElement);const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();});return;
+   }
      const head=document.createElement('div');head.className='pf-calendar-nav';head.innerHTML='<button type="button" aria-label="Anterior">'+smartIcon('left')+'</button><div class="pf-calendar-nav-label"><span></span><input type="number" inputmode="numeric" aria-label="Año"></div><button type="button" aria-label="Siguiente">'+smartIcon('right')+'</button>';
      const [prev,next]=head.querySelectorAll('button'),year=head.querySelector('input'),caption=head.querySelector('span');
      caption.textContent=k==='day'?cap(monthNames[m]):'Año';year.min=minYear;year.max=maxYear;year.value=y;
@@ -5820,8 +5851,8 @@ function pfInstallCalendar(){
    document.body.append(d);trigger.setAttribute('aria-expanded','true');d.showModal();(d.querySelector('[aria-pressed="true"]:not(:disabled)')||d.querySelector('[data-cal-body] button:not(:disabled)')||d.querySelector('.pf-cal-close')).focus();
  }
  function scan(n){if(n.nodeType!==1)return;if(n.matches(selector))install(n);n.querySelectorAll(selector).forEach(install);if(n.matches('option,optgroup')){const c=n.closest('select');if(c)install(c);}}
- scan(document.body);
- new MutationObserver(records=>{for(const r of records){if(r.type==='attributes'){if(r.target.matches(selector))install(r.target);else if(r.target.matches('option,optgroup')){const c=r.target.closest('select');if(c)install(c);}}else{if(r.target.matches?.('select'))install(r.target);r.addedNodes.forEach(scan);}}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','readonly','hidden','min','max','selected','value']});
+ if(root.nodeType===1)scan(root);else root.querySelectorAll(selector).forEach(install);
+ new MutationObserver(records=>{for(const r of records){if(r.type==='attributes'){if(r.target.matches(selector))install(r.target);else if(r.target.matches('option,optgroup')){const c=r.target.closest('select');if(c)install(c);}}else{const c=r.target.closest?.('select');if(c)install(c);r.addedNodes.forEach(scan);}}}).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','readonly','hidden','min','max','selected','value','style']});
 }
 
 pfInstallCalendar();

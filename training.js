@@ -237,7 +237,7 @@ $('importContinue').onclick=async()=>{
  if(ok){const newest=[...items].sort((a,b)=>b.startAt.localeCompare(a.startAt))[0];analysisWeek=weekStart(newest.date);selected=null;$('importModal').close();invalidateImport();render()}
  else{invalidateImport();importError('No se confirmó el guardado. Cierra, actualiza los datos y vuelve a revisar.')}
 };
-render();$('appleImport').disabled=true;refreshData();
+render();$('appleImport').disabled=true;if(typeof window.pfInstallCalendar==='function')window.pfInstallCalendar(root);refreshData();
  return {refresh:refreshData};
 }};
 })();
