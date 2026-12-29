@@ -59,7 +59,7 @@ function weekLabel(start){return dateFmt(start,{day:'numeric',month:'short'})+' 
 function weekComparison(records,start,today=todayDate()){
  const current=start===weekStart(today),offset=current?Math.max(0,Math.min(6,Math.round((Date.parse(today)-Date.parse(start))/86400000))):6;
  const priorStart=add(start,-7);
- return {now:weeklyStats(records,start,add(start,offset)),prior:weeklyStats(records,priorStart,add(priorStart,offset)),partial:current&&offset<6,priorEnd:add(priorStart,offset)};
+ return {now:weeklyStats(records,start,add(start,offset)),prior:weeklyStats(records,priorStart,add(priorStart,6)),partial:current&&offset<6,priorEnd:add(priorStart,6)};
 }
 function compareMetric(now,prior,unit){
  if(now==null||prior==null)return '<div class="week-delta"><span class="delta-empty">Sin datos comparables</span><span>vs. semana anterior</span></div>';
@@ -70,7 +70,7 @@ function compareMetric(now,prior,unit){
 function renderMetrics(){
  const {now:s,prior:p,partial}=weekComparison(analysisRecords(),analysisWeek),current=todayWeek();
  $('evoWeek').textContent=weekLabel(analysisWeek);
- $('evoPeriodNote').textContent=analysisWeek===current?(partial?'Semana en curso · comparación con los mismos días de la anterior':'Semana en curso · datos al día'):'Semana seleccionada · comparación con la anterior';
+ $('evoPeriodNote').textContent=analysisWeek===current?(partial?'Semana en curso · datos disponibles vs. semana anterior completa':'Semana en curso · datos al día'):'Semana seleccionada · comparación con la anterior';
  $('evoNext').disabled=analysisWeek>=current;
  const vals=[['Tiempo registrado','duration','min','◷','Solo sesiones con duración'],['Distancia registrada','distance','km','⌖','Solo sesiones con distancia'],['Velocidad media','speed','km/h','↔','Promedio de sesiones con dato'],['Frecuencia cardíaca media','hr','ppm','♡','Promedio de sesiones con dato']];
  $('metrics').innerHTML=vals.map(([l,k,u,i,sub])=>{const v=s[k];return '<article class="card metric"><div class="metric-top">'+esc(l)+'<span class="icon">'+i+'</span></div><strong>'+esc(v==null?'—':fmt(v))+' '+(u&&v!=null?'<small>'+esc(u)+'</small>':'')+'</strong><small>'+esc(sub)+'</small>'+compareMetric(v,p[k],u)+'</article>'}).join('');
