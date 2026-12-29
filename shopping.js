@@ -8,7 +8,7 @@ const safePhoto=x=>{try{const u=new URL(x);return u.protocol==='https:'&&["www.i
 const photo=x=>safePhoto(x)?'<img class="shop-photo" src="'+esc(safePhoto(x))+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'';
 const money=n=>n==null?'—':'$'+Number(n).toLocaleString('es-CL');
 const amount=n=>'<span class="private-amount">'+money(n)+'</span>';
-const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const today=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(t=>parts.find(p=>p.type===t).value).join('-');};
 const total=x=>x.price==null?null:x.price*x.qty;
 const sum=xs=>xs.reduce((s,x)=>s+(total(x)||0),0);
 const dateLabel=d=>d?d.split('-').reverse().join('/'):'—';

@@ -2434,6 +2434,45 @@ html.pf-bio-locked dialog::backdrop { display:none!important; }
 .pf-gift-dialog .gift-duplicate.gift-repeat-confirm{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
 
 </style>
+<style>
+
+/* Portal date / period controls */
+.pf-calendar-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%);padding:0!important;margin:0!important;min-width:0!important;min-height:0!important}
+button.pf-calendar-trigger{display:flex;align-items:center;gap:9px;width:100%;min-width:0;min-height:42px;text-align:left;padding:9px 12px;border:1px solid var(--border,#d7e4e5);border-radius:10px;background:var(--surface,#fff);color:var(--text,#10383e);font:inherit;font-weight:600;cursor:pointer;box-shadow:none;box-sizing:border-box}
+button.pf-calendar-trigger[hidden]{display:none!important}
+.pf-calendar-trigger span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-calendar-trigger svg{width:17px;height:17px;flex:none;color:#236d70}
+.pf-calendar-trigger svg:last-child{width:15px;opacity:.8}
+.pf-calendar-trigger:hover:not(:disabled),.pf-calendar-trigger:focus-visible{border-color:#236d70;outline:2px solid #236d7026;outline-offset:1px}
+.pf-calendar-trigger:disabled{opacity:.55;cursor:not-allowed}
+.pf-calendar-trigger[aria-invalid=true]{border-color:var(--red,#c65c55)}
+dialog.pf-calendar-dialog{width:min(350px,calc(100vw - 24px));max-height:calc(100dvh - 32px);box-sizing:border-box;border:1px solid #d1e0e1;border-radius:18px;padding:18px;background:#fff;color:#10383e;font:600 14px "Sofia Sans",system-ui,sans-serif;box-shadow:0 18px 55px #10383e36;overflow:auto}
+dialog.pf-calendar-dialog::backdrop{background:#10383e38;backdrop-filter:blur(3px)}
+.pf-calendar-heading,.pf-calendar-nav,.pf-calendar-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf-calendar-heading{margin-bottom:14px}.pf-calendar-heading strong{font-size:17px;font-weight:750}
+.pf-calendar-dialog button{font:inherit;appearance:none;color:#10383e;background:#f3f7f7;border:1px solid transparent;border-radius:9px;min-height:36px;cursor:pointer;padding:7px}
+.pf-calendar-dialog button:hover:not(:disabled){background:#d9eeeb;border-color:#78a4a6}
+.pf-calendar-dialog button:focus-visible,.pf-calendar-dialog input:focus-visible{outline:2px solid #236d70;outline-offset:1px}
+.pf-calendar-dialog button:disabled{opacity:.30;cursor:default}
+.pf-calendar-dialog button[aria-pressed=true]{background:#236d70;color:white;border-color:#236d70}
+.pf-calendar-dialog button[aria-pressed=true]:hover{background:#16494c;color:white}
+.pf-calendar-dialog button.pf-cal-today:not([aria-pressed=true]){border-color:#236d70;color:#236d70}
+.pf-calendar-nav{margin-bottom:12px}
+.pf-calendar-nav button,.pf-cal-close{width:36px;height:36px;flex:none;display:grid;place-items:center}
+.pf-calendar-nav svg{width:18px;height:18px}
+.pf-calendar-nav-label{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.pf-calendar-nav-label input{width:76px;min-width:0;font:inherit;color:#10383e;background:#f3f7f7;border:1px solid #d1e0e1;border-radius:8px;padding:7px 5px;text-align:center}
+.pf-calendar-days,.pf-calendar-months{display:grid;gap:5px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.pf-calendar-days>span{display:grid;place-items:center;min-height:24px;color:#648486;font-size:12px}
+.pf-calendar-days button{padding:0;aspect-ratio:1;min-height:30px}
+.pf-calendar-months{grid-template-columns:repeat(3,minmax(0,1fr));max-height:285px;overflow:auto}
+.pf-calendar-months button{min-height:41px;overflow-wrap:anywhere}
+.pf-calendar-footer{margin-top:14px;border-top:1px solid #e3ecec;padding-top:12px;justify-content:flex-end}
+.pf-calendar-footer button:not([hidden]){padding:8px 12px}.pf-calendar-footer [data-today]{background:#d9eeeb;color:#16494c}.pf-calendar-footer [hidden]{display:none}
+.tc-month-head .pf-calendar-trigger,.pf-xmas-controls .pf-calendar-trigger{width:auto;min-width:120px}
+@media(max-width:480px){dialog.pf-calendar-dialog{padding:14px}.pf-calendar-days{gap:4px}.pf-calendar-trigger{min-height:44px}}
+
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -2747,7 +2786,7 @@ function deltaKpi(a,b,inv=false){
 }
 function fmtFecha(str, short=false){
   const d=parseDateRaw(str); if(!d) return str||'—';
-  return short?fmtMesCorto(`${MESES[d.getMonth()]}-${d.getFullYear()}`):capMes(d.toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'}));
+  return short?fmtMesCorto(`${MESES[d.getUTCMonth()]}-${d.getUTCFullYear()}`):capMes(d.toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));
 }
 const MES_RE=/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|sept|sep|ene|feb|mar|abr|may|jun|jul|ago|oct|nov|dic)\b/g;
 const capMes=s=>String(s).replace(MES_RE,m=>m[0].toUpperCase()+m.slice(1));
@@ -2769,10 +2808,11 @@ function parseDateRaw(str){
   const sv=String(str).trim();
   if(sv.startsWith('Date(')){
     const p=sv.replace('Date(','').replace(')','').split(',').map(Number);
-    return new Date(p[0],p[1],p[2]);
+    return new Date(Date.UTC(p[0],p[1],p[2]));
   }
+  if(/^\d{4}-\d{2}-\d{2}$/.test(sv))return new Date(sv+'T00:00:00Z');
   const d=new Date(sv);
-  return isNaN(d)?null:d;
+  return isNaN(d)?null:new Date(tcToday(d)+'T00:00:00Z');
 }
 
 // ── UI COMPONENTS (estandarizados) ──
@@ -3017,13 +3057,13 @@ async function tcLoadPurchases(){
    after=data.at(-1).id;
  }
 }
-function tcToday(){
- const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+function tcToday(instant=new Date()){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(instant);
  const get=type=>parts.find(part=>part.type===type).value;
  return [get('year'),get('month'),get('day')].join('-');
 }
 function pfMonthOptions(selected,range){
-  const t=new Date(),base=t.getFullYear()*12+t.getMonth(),sel=selected?Number(selected.slice(0,4))*12+Number(selected.slice(5,7))-1:base;
+  const t=pfCivilToday(),base=t.getUTCFullYear()*12+t.getUTCMonth(),sel=selected?Number(selected.slice(0,4))*12+Number(selected.slice(5,7))-1:base;
   const from=range?.from??Math.min(base-36,sel),to=range?.to??Math.max(base+144,sel);let o='';
   for(let n=from;n<=to;n++){const y=Math.floor(n/12),m=n%12;o+=`<option value="${y}-${String(m+1).padStart(2,'0')}">${capFirst(MESES[m])} ${y}</option>`;}
   return o;
@@ -3072,9 +3112,9 @@ async function tcSetPayment(key,paid,isUndo=false){
 const tcClpInput=new Intl.NumberFormat('es-CL',{useGrouping:'always'});
 function tcLongDate(value){
  if(!value)return '';
- const date=new Date(value+'T12:00:00');
+ const date=new Date(value+'T12:00:00Z');
  if(Number.isNaN(date.getTime()))return '';
- const parts=new Intl.DateTimeFormat('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(date);
+ const parts=new Intl.DateTimeFormat('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).formatToParts(date);
  const part=type=>parts.find(item=>item.type===type).value;
  return `${capFirst(part('weekday'))} ${part('day')} de ${capFirst(part('month'))} de ${part('year')}`;
 }
@@ -3499,16 +3539,7 @@ function pfQuickOpen(){
 function pfPremiumDialog(d){
  if(!d.classList.contains('pf-move-dialog')||d.dataset.premium)return;d.dataset.premium='1';
  d.querySelectorAll('input[inputmode="numeric"]').forEach(i=>{if(i.parentElement.classList.contains('pf-money'))return;const w=document.createElement('span');w.className='pf-money';w.innerHTML='<b aria-hidden="true">$</b>';i.replaceWith(w);w.append(i)});
- d.querySelectorAll('input[type="month"]').forEach(pfMonthSelect);
-}
-function pfMonthSelect(input){
- const proto=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),box=document.createElement('span'),sel=document.createElement('select'),yr=document.createElement('input');
- box.className='pf-month';sel.setAttribute('aria-label','Mes');MESES.forEach((m,i)=>{const o=document.createElement('option');o.value=String(i+1).padStart(2,'0');o.textContent=capFirst(m);sel.append(o)});
- yr.type='number';yr.min='2000';yr.max='2100';yr.step='1';yr.setAttribute('aria-label','Año');
- const read=()=>yr.value&&sel.value?yr.value.padStart(4,'0')+'-'+sel.value:'',write=v=>{const [y,m]=String(v||'').split('-');if(y&&m){yr.value=y;sel.value=m}};
- write(input.value);input.type='hidden';
- Object.defineProperty(input,'value',{get:read,set:v=>{proto.set.call(input,v);write(v)},configurable:true});
- box.append(sel,yr);input.before(box);
+ // Date and month inputs use the shared portal calendar.
 }
 function pfConfirm(title,detail,okLabel,alsoLabel){
  return new Promise(resolve=>{
@@ -3709,7 +3740,7 @@ async function pfCopyIncomeToTc(row,description,selected){
 }
 function pfMoveOpen(index=-1){
  const original=rawData[index],base=JSON.stringify(rawData),version=pfMonthlyVersion,d=document.createElement('dialog');d.className='pf-move-dialog';
- const toISO=m=>{const [name,y]=String(m||'').split('-');const n=MESES.indexOf(name);return n>=0&&/^\d{4}$/.test(y)?y+'-'+String(n+1).padStart(2,'0'):new Date().toISOString().slice(0,7);};
+ const toISO=m=>{const [name,y]=String(m||'').split('-');const n=MESES.indexOf(name);return n>=0&&/^\d{4}$/.test(y)?y+'-'+String(n+1).padStart(2,'0'):tcToday().slice(0,7);};
  d.innerHTML='<form><h2></h2><label>Detalle<input name="detalle" required maxlength="200"></label><label>Categoría<select name="tipo" required></select></label><label>Mes<select name="mes" required></select></label><label>Monto · CLP<input name="monto" inputmode="numeric" placeholder="Sin monto"></label><small>Deja el monto vacío si aún está pendiente.</small>'+ (original?'<div><button type="button" data-action="add">Sumar monto</button></div>':'') +'<label class="tc-link-check" data-tc-copy><input type="checkbox" name="toTc">Registrar también en Tarjeta de Crédito</label><small data-tc-copy>Crea una compra de 1 cuota en el primer período disponible en Tarjeta de Crédito.</small><label hidden>Descripción en Tarjeta de Crédito<input name="tcDescription" maxlength="200"></label><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button class="pf-move-primary" type="submit">Guardar</button></div></form>';
  const f=d.querySelector('form'),field=n=>f.elements.namedItem(n),status=d.querySelector('.pf-move-status');d.querySelector('h2').textContent=original?'Editar movimiento':'Nuevo movimiento';field('detalle').value=original?.detalle||'';pfSuggest(field('detalle'),()=>rawData.map(r=>r.detalle));const period=toISO(original?.mes||selMonth);
  field('mes').innerHTML=pfMonthOptions(period,{from:2000*12,to:2101*12-1});
@@ -3804,8 +3835,8 @@ function renderTC(){
   const pending=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
   function fechaToMesKey(f){
     if(!f) return '';
-    let d=f.startsWith('Date(')?new Date(...f.replace('Date(','').replace(')','').split(',').map(Number)):new Date(f);
-    return isNaN(d)?'':`${MESES[d.getMonth()]}-${d.getFullYear()}`;
+    const d=parseDateRaw(f);
+    return !d||isNaN(d)?'':`${MESES[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
   }
   // Construir movsMap
   const movsMap={};
@@ -3861,14 +3892,14 @@ function renderTC(){
   const monthDetail=()=>{const rs=pending.filter(r=>r.mes===tcPeriod);return `<div class="tc-month-head"><div><div class="v2-muted">Cuotas del período</div><div class="loan-value">${fmtM(rs.reduce((a,r)=>a+r.valorCuota,0))}</div></div><select aria-label="Período" onchange="tcPeriod=this.value;renderTC()">${options(proyMeses.map(([m])=>[m,fmtMesLabel(m)]),tcPeriod)}</select></div>${rs.map(r=>`<div class="v2-row"><span>${esc(r.movimiento)}${source(r)}</span><strong>${fmtM(r.valorCuota)}</strong></div>`).join('')||'<div class="v2-muted">Sin cuotas registradas</div>'}`};
   const compact=()=>`<div class="tc-scroll"><table class="tc-matrix"><thead><tr><th>Movimiento</th><th>Pendiente</th><th>Cuotas pagadas</th><th>Finaliza</th></tr></thead><tbody>${movsFiltrados.map(m=>`<tr><td>${esc(m.movimiento)}${source(m)}</td><td>${fmtM(m.pendientesMonto)}</td><td>${m.pagadas}/${m.cuotas}</td><td>${esc(fmtMesCorto(m.mesFin))}</td></tr>`).join('')}</tbody></table></div>`;
   const matrix=()=>`<div class="tc-scroll"><table class="tc-matrix"><thead><tr><th>Movimiento</th>${matrixPeriods.map(([m])=>`<th>${esc(fmtMesCorto(m))}</th>`).join('')}</tr></thead><tbody>${movsFiltrados.map(m=>`<tr><td>${esc(m.movimiento)}${source(m)}</td>${matrixPeriods.map(([p])=>{const rs=rows.filter(r=>tcMovementKey(r)===tcMovementKey(m)&&r.mes===p);return `<td>${rs.length?`<span class="tc-cell ${p===m.mesFin?'last':''}">${fmtM(rs.reduce((a,r)=>a+r.valorCuota,0))}</span>`:'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><div class="v2-muted">Turquesa: Cuotas Pendientes · Verde: último período registrado</div>`;
-  const dateKey=f=>{if(!f)return '';const d=f.startsWith('Date(')?new Date(...f.slice(5,-1).split(',').map(Number)): /^\d{4}-\d{2}-\d{2}/.test(f)?new Date(f.slice(0,10)+'T12:00:00'):new Date(f);return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const dateKey=f=>pfDateISO(f);
   const dated=allMoves.map(m=>({...m,day:dateKey(m.fecha)})).filter(m=>m.day);
-  const now=new Date(),current=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const now=pfCivilToday(),current=now.getUTCFullYear()+'-'+String(now.getUTCMonth()+1).padStart(2,'0');
   const byMonth=tcSpendScale==='month';
-  const firstDay=byMonth?new Date(now.getFullYear(),now.getMonth()-17,1)
-                        :new Date(now.getFullYear(),now.getMonth(),now.getDate()-29);
-  const startKey=firstDay.getFullYear()+'-'+String(firstDay.getMonth()+1).padStart(2,'0')+'-'+String(firstDay.getDate()).padStart(2,'0');
-  const endKey=current+'-'+String(now.getDate()).padStart(2,'0');
+  const firstDay=byMonth?new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-17,1))
+                        :new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-29));
+  const startKey=firstDay.getUTCFullYear()+'-'+String(firstDay.getUTCMonth()+1).padStart(2,'0')+'-'+String(firstDay.getUTCDate()).padStart(2,'0');
+  const endKey=current+'-'+String(now.getUTCDate()).padStart(2,'0');
   const spendRows=dated.filter(m=>m.day>=startKey&&m.day<=endKey);
   const spendMap={};
   for(const m of spendRows){
@@ -3999,9 +4030,9 @@ function mamaRebuild(){
 const mamaRecs=m=>m==='ahorro_mama'?mamaData:mamaTransData;
 function mamaIsoDate(rec){
  const p=String(rec.fechaRaw||'').replace('Date(','').replace(')','').split(',').map(Number);
- return p.length===3&&p.every(Number.isFinite)?p[0]+'-'+String(p[1]+1).padStart(2,'0')+'-'+String(p[2]).padStart(2,'0'):new Date().toISOString().slice(0,10);
+ return p.length===3&&p.every(Number.isFinite)?p[0]+'-'+String(p[1]+1).padStart(2,'0')+'-'+String(p[2]).padStart(2,'0'):tcToday();
 }
-function mamaMonthDefault(mes){const [mn,y]=String(mes).split('-'),m=MESES.indexOf(mn)+1;if(!m)return null;const now=new Date();return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')===y+'-'+String(m).padStart(2,'0')?now.toISOString().slice(0,10):y+'-'+String(m).padStart(2,'0')+'-01'}
+function mamaMonthDefault(mes){const [mn,y]=String(mes).split('-'),m=MESES.indexOf(mn)+1;if(!m)return null;const today=tcToday();return today.slice(0,7)===y+'-'+String(m).padStart(2,'0')?today:y+'-'+String(m).padStart(2,'0')+'-01'}
 function mamaCurrentModule(){return mamaView==='ahorro'?'ahorro_mama':'mama'}
 async function mamaDelete(mod,rawKey){
  if(!(await pfConfirm('¿Eliminar este movimiento?','Esta acción no se puede deshacer.')))return false;
@@ -4027,7 +4058,7 @@ function mamaDialog(mod,rawKey=null,defDate=''){
  let tipo=rec?(rec.tipo==='ingreso'?'ingreso':'gasto'):'gasto';
  const setT=t=>{tipo=t;f.querySelectorAll('.mama-type button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))};
  f.querySelectorAll('.mama-type button').forEach(b=>b.onclick=()=>setT(b.dataset.t));setT(tipo);
- el.detalle.value=rec?.detalle||'';el.fecha.value=rec?mamaIsoDate(rec):(defDate||new Date().toISOString().slice(0,10));
+ el.detalle.value=rec?.detalle||'';el.fecha.value=rec?mamaIsoDate(rec):(defDate||tcToday());
  el.monto.value=rec?tcClpInput.format(rec.monto):'';
  pfSuggest(el.detalle,()=>mamaRecs(mod).map(r=>r.detalle));
  f.oninput=ev=>{if(ev.target===el.monto)tcFormatAmountInput(el.monto)};
@@ -4180,7 +4211,7 @@ function pendDialog(k=null){
  const paidSet=new Set(rows.filter(r=>!ESTADO_PENDIENTE.has(r.estado)).map(r=>r.cuotaNum));
  const resps=[...new Set(pendientesData.map(r=>r.responsable))].sort((a,b)=>a.localeCompare(b,'es'));
  const mk=rows.length?rows.reduce((a,r)=>monthKey(r.mes)<monthKey(a.mes)?r:a):null;
- const now=new Date();let y0=now.getFullYear(),m0=now.getMonth()+1,f0=now.toISOString().slice(0,10);
+ const [y0Raw,m0Raw]=tcToday().split('-');let y0=Number(y0Raw),m0=Number(m0Raw),f0=tcToday();
  if(first){const p=first.fecha.replace('Date(','').replace(')','').split(',').map(Number);if(p.length===3)f0=p[0]+'-'+String(p[1]+1).padStart(2,'0')+'-'+String(p[2]).padStart(2,'0');}
  if(mk){const [mn,yy]=mk.mes.split('-');y0=Number(yy);m0=MESES.indexOf(mn)+1||m0;}
  const total0=first?(first.total||rows.reduce((a,r)=>a+r.monto,0)):'';
@@ -4324,8 +4355,7 @@ function renderCreditos(){
   hideTooltip();
   function fechaTs(str){
     if(!str) return 0;
-    if(str.startsWith('Date(')){const p=str.replace('Date(','').replace(')','').split(',').map(Number);return new Date(p[0],p[1],p[2]).getTime();}
-    return new Date(str).getTime()||0;
+    return parseDateRaw(str)?.getTime()||0;
   }
   const creditosMap={};
   credData.forEach(r=>{
@@ -4713,14 +4743,14 @@ function renderIpcCard(amount){
 }
 
 function renderLatamCard(){
-  const now=new Date();
-  const hoyStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const now=pfCivilToday();
+  const hoyStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
   const millasAct=parseMonto(utilityValue('latam','millas',0));
   const GOLD_META=parseMonto(utilityValue('latam','gold',18000));
   const SILVER_META=parseMonto(utilityValue('latam','silver',35000));
 
   // Promedio semanal: millas / días transcurridos del año × 7
-  const ini=new Date(now.getFullYear(),0,1); // 01-ene del año actual
+  const ini=new Date(Date.UTC(now.getUTCFullYear(),0,1)); // 01-ene del año actual
   const diasAnio=Math.max(1,Math.round((hoyStart-ini)/86400000)+1);
   const promSemanal=millasAct>0?(millasAct/diasAnio)*7:0;
 
@@ -4729,10 +4759,10 @@ function renderLatamCard(){
   const addSemanas=(semanas)=>{
     if(semanas===null)return null;
     const d=new Date(now);
-    d.setDate(d.getDate()+Math.ceil(semanas)*7);
+    d.setUTCDate(d.getUTCDate()+Math.ceil(semanas)*7);
     return d;
   };
-  const fmtFechaCorta=d=>d?capMes(d.toLocaleDateString('es-CL',{month:'long',year:'numeric'})):'—';
+  const fmtFechaCorta=d=>d?capMes(d.toLocaleDateString('es-CL',{timeZone:'UTC',month:'long',year:'numeric'})):'—';
 
   const esSilver=millasAct>=GOLD_META;
   const metaActual=esSilver?SILVER_META:GOLD_META;
@@ -5458,12 +5488,12 @@ function smartYear(d,y){const years=[...new Set(months.map(m=>Number(m.split('-'
 function smartOpen(b){const d=b.closest('.smart-period'),p=d.querySelector('.smart-pop');const open=p.hidden;document.querySelectorAll('.smart-pop').forEach(x=>{x.hidden=true;x.closest('.smart-period').querySelector('.smart-trigger').setAttribute('aria-expanded','false')});if(!open)return;smartYear(d,Number((selMonth||'').split('-')[1]));p.hidden=false;b.setAttribute('aria-expanded','true');p.querySelector('button:not(:disabled)')?.focus()}
 document.addEventListener('click',e=>{if(!e.target.closest('.smart-period'))document.querySelectorAll('.smart-pop:not([hidden])').forEach(p=>{p.hidden=true;p.closest('.smart-period').querySelector('.smart-trigger').setAttribute('aria-expanded','false')})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.smart-pop:not([hidden])').forEach(p=>{p.hidden=true;const b=p.closest('.smart-period').querySelector('.smart-trigger');b.setAttribute('aria-expanded','false');b.focus()})});
-function v2PeriodPicker(){const i=months.indexOf(selMonth),now=new Date(),current=months.find(m=>monthKey(m)===now.getFullYear()*12+now.getMonth());return '<div class="smart-period"><button type="button" class="smart-arrow" aria-label="Mes anterior" onclick="monthlyStep(-1)" '+(i<=0?'disabled':'')+'>'+smartIcon('left')+'</button><button type="button" class="smart-trigger" aria-label="Seleccionar período" aria-expanded="false" onclick="smartOpen(this)">'+smartIcon('calendar')+'<span>'+esc(fmtMesLabel(selMonth))+'</span>'+smartIcon('down')+'</button><button type="button" class="smart-arrow" aria-label="Mes siguiente" onclick="monthlyStep(1)" '+(i>=months.length-1?'disabled':'')+'>'+smartIcon('right')+'</button><div class="smart-pop" hidden><div class="smart-year"></div><div class="smart-months"></div><button type="button" class="smart-current" '+(!current?'disabled':'')+' data-month="'+esc(current||'')+'" onclick="v2ChangePeriod(this.dataset.month)">Ir al mes actual</button></div></div>'}
+function v2PeriodPicker(){const i=months.indexOf(selMonth),now=pfCivilToday(),current=months.find(m=>monthKey(m)===now.getUTCFullYear()*12+now.getUTCMonth());return '<div class="smart-period"><button type="button" class="smart-arrow" aria-label="Mes anterior" onclick="monthlyStep(-1)" '+(i<=0?'disabled':'')+'>'+smartIcon('left')+'</button><button type="button" class="smart-trigger" aria-label="Seleccionar período" aria-expanded="false" onclick="smartOpen(this)">'+smartIcon('calendar')+'<span>'+esc(fmtMesLabel(selMonth))+'</span>'+smartIcon('down')+'</button><button type="button" class="smart-arrow" aria-label="Mes siguiente" onclick="monthlyStep(1)" '+(i>=months.length-1?'disabled':'')+'>'+smartIcon('right')+'</button><div class="smart-pop" hidden><div class="smart-year"></div><div class="smart-months"></div><button type="button" class="smart-current" '+(!current?'disabled':'')+' data-month="'+esc(current||'')+'" onclick="v2ChangePeriod(this.dataset.month)">Ir al mes actual</button></div></div>'}
 function v2Privacy(){v2Private=!v2Private;portalSave('privacy',v2Private?'1':'');hideTooltip();applyPrivacy();}
 applyPrivacy();
 function v2Budget(){
  const g=(t,m,fb=null)=>otrosData['_get']?(otrosData['_get'](t,m)??fb):fb;
- const now=new Date(),totalDisp=parseMonto(g('santander','monto',0));
+ const now=pfCivilToday(),totalDisp=parseMonto(g('santander','monto',0));
   let finRaw=g('santander','fecha fin',null);
   let finDate=null;
   if(finRaw!=null){
@@ -5472,19 +5502,19 @@ function v2Budget(){
       finDate=new Date(Date.UTC(1899,11,30)+finRaw*86400000);
     } else if(sv.startsWith('Date(')){
       const p=sv.replace('Date(','').replace(')','').split(',').map(Number);
-      finDate=new Date(p[0],p[1],p[2]);
+      finDate=new Date(Date.UTC(p[0],p[1],p[2]));
     } else {
       const mmap={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11,
         enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,octubre:9,noviembre:10,diciembre:11};
       const m=sv.match(/(\d{1,2})[-\/\s]([a-záéíóú]+)/i);
       if(m){
         const dia=parseInt(m[1]),mesK=m[2].toLowerCase().slice(0,3),mesN=mmap[mesK]??mmap[m[2].toLowerCase()]??-1;
-        if(mesN>=0){finDate=new Date(now.getFullYear(),mesN,dia);if(finDate<new Date(now.getFullYear(),now.getMonth(),now.getDate()))finDate.setFullYear(now.getFullYear()+1);}
-      } else if(/^\d{4}-\d{2}-\d{2}$/.test(sv)){const [y,m,d]=sv.split('-').map(Number);finDate=new Date(y,m-1,d);}else finDate=new Date(sv);
+        if(mesN>=0){finDate=new Date(Date.UTC(now.getUTCFullYear(),mesN,dia));if(finDate<new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())))finDate.setUTCFullYear(now.getUTCFullYear()+1);}
+      } else if(/^\d{4}-\d{2}-\d{2}$/.test(sv)){const [y,m,d]=sv.split('-').map(Number);finDate=new Date(Date.UTC(y,m-1,d));}else finDate=parseDateRaw(sv);
     }
     if(finDate&&isNaN(finDate))finDate=null;
   }
-  const hoyStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const hoyStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
   let diasRest=null,diario=0,diarioManana=0,finLabel='—';
   if(finDate){
     // días desde HOY hasta finDate: hoy=8jun, fin=29jun → 21 días
@@ -5492,7 +5522,7 @@ function v2Budget(){
     diario=totalDisp>0&&diasRest>0?totalDisp/diasRest:0;
     // mañana: misma plata, un día menos de plazo
     diarioManana=totalDisp>0&&diasRest>1?totalDisp/(diasRest-1):diario;
-    finLabel=capMes(finDate.toLocaleDateString('es-CL',{day:'numeric',month:'long'}));
+    finLabel=capMes(finDate.toLocaleDateString('es-CL',{timeZone:'UTC',day:'numeric',month:'long'}));
   }
 
 
@@ -5680,11 +5710,121 @@ function pfIpcField(r,c,label,section){section.classList.add('pf-ipc');const k=r
 if(r.m==='base old'){input.inputMode='numeric';input.value='$'+Math.round(parseMonto(r.v)||0).toLocaleString('es-CL');input.oninput=()=>{const digits=input.value.replace(/[^0-9]/g,'').slice(0,14);const n=Number(digits);input.value='$'+n.toLocaleString('es-CL');pfQueue(k,c,r.m,n);};label.append(input);section.append(label);return true;}
 if(r.m==='porcentaje'){input.value=pfPctText(pfPercent(r.v));input.onfocus=()=>{input.value=input.value.replace('%','');};input.oninput=()=>{const v=input.value.trim().replace(',','.');if(/^\d+(\.\d+)?$/.test(v)&&Number(v)<=100)pfQueue(k,c,r.m,pfPctText(Number(v)));};input.onblur=()=>{const v=input.value.trim().replace(',','.');input.value=pfPctText(/^\d+(\.\d+)?$/.test(v)&&Number(v)<=100?Number(v):pfPercent(pfPending.get(k)?.value??otrosData[k]));pfFlush();};label.append(input);section.append(label);return true;}
 if(r.m==='valor ipc'){const partsKey='ipc|componentes ipc';const saved=pfPending.get(partsKey)?.value??otrosData[partsKey];let parts=Array.isArray(saved)&&saved.every(Number.isFinite)?saved.slice():[pfPercent(r.v)];const wrap=document.createElement('div');wrap.className='pf-ipc-parts';const total=document.createElement('strong');const list=document.createElement('div');list.className='pf-ipc-chips';const add=document.createElement('button');add.type='button';add.className='pf-ipc-add';add.textContent='+ Agregar';add.setAttribute('aria-label','Agregar porcentaje IPC');const sum=()=>parts.reduce((a,b)=>a+b,0);const save=()=>{total.textContent=pfPctText(sum());pfQueue(partsKey,c,'componentes ipc',parts.slice());pfQueue(k,c,r.m,pfPctText(sum()));};function draw(){list.replaceChildren();parts.forEach((p,i)=>{const row=document.createElement('div');row.className='pf-ipc-row';const n=document.createElement('input');n.inputMode='decimal';n.value=pfPctText(p);n.setAttribute('aria-label','Componente IPC '+(i+1));n.onfocus=()=>{n.value=n.value.replace('%','');};n.oninput=()=>{const v=n.value.trim().replace(',','.');if(/^-?\d+(\.\d+)?$/.test(v)){parts[i]=Number(v);save();}};n.onblur=()=>{n.value=pfPctText(parts[i]);pfFlush();};const del=document.createElement('button');del.type='button';del.textContent='×';del.setAttribute('aria-label','Eliminar componente '+(i+1));del.onclick=()=>{parts.splice(i,1);save();draw();};row.append(n,del);list.append(row);});list.append(add);}add.onclick=()=>{parts.push(0);save();draw();list.querySelector('.pf-ipc-row:last-of-type input')?.focus();};total.textContent=pfPctText(sum());label.classList.add('pf-ipc-total');label.append(total);const hint=document.createElement('small');hint.className='pf-ipc-hint';hint.textContent='Suma de los componentes registrados';section.append(label);wrap.append(list);section.append(wrap,hint);draw();return true;}return false;}
-function pfDateISO(v){if(v==null||v==='')return '';let d;if(typeof v==='number'){d=new Date(Date.UTC(1899,11,30)+v*86400000);return Number.isFinite(d.getTime())?d.toISOString().slice(0,10):'';}const str=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(str))return str;const p=str.match(/^Date\((\d+),(\d+),(\d+)/);if(p)d=new Date(+p[1],+p[2],+p[3]);else d=new Date(str);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+function pfDateISO(v){if(v==null||v==='')return '';if(typeof v==='number'){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*86400000);return Number.isFinite(d.getTime())?d.toISOString().slice(0,10):'';}const d=parseDateRaw(v);return d&&Number.isFinite(d.getTime())?d.toISOString().slice(0,10):'';}
+function pfCivilToday(instant=new Date()){return new Date(tcToday(instant)+'T00:00:00Z');}
 function pfTcEstimate(){const map={};tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado)).forEach(r=>map[r.mes]=(map[r.mes]||0)+r.valorCuota);return Object.entries(map).sort((a,b)=>monthKey(a[0])-monthKey(b[0]))[0]?.[1]??0;}
 function pfTypedField(r,c,label,section){const money=(c==='santander'&&r.m==='monto')||(c==='credito'&&r.m==='ahorro')||(c==='tc'&&['copec','total'].includes(r.m));const miles=c==='latam'&&['millas','gold','silver'].includes(r.m);const optional=c==='tc'&&r.m==='total';const input=document.createElement('input');if(money)input.dataset.privateAmount='';input.setAttribute('aria-label',label.textContent);if(c==='santander'&&r.m==='fecha fin'){input.type='date';input.value=pfDateISO(r.v);input.className='pf-date';input.onchange=()=>{pfQueue(r.k,c,r.m,input.value);pfFlush();};label.append(input);section.append(label);const hint=document.createElement('small');hint.className='pf-field-hint';hint.textContent='Fecha de pago del sueldo';section.append(hint);return true;}if(!money&&!miles)return false;input.inputMode='numeric';const fmt=n=>(money?'$':'')+Math.round(n).toLocaleString('es-CL');input.value=optional&&(r.v==null||r.v==='')?'':fmt(parseMonto(r.v));if(optional){input.placeholder=fmt(pfTcEstimate());input.type='text';input.disabled=false;input.readOnly=false;input.classList.add('pf-billing-input');input.onfocus=()=>{if(input.value)input.select();};}input.oninput=()=>{const right=input.value.slice(input.selectionStart??input.value.length).replace(/\D/g,'').length;const digits=input.value.replace(/\D/g,'').slice(0,14);const value=optional&&!digits?'':Number(digits);input.value=value===''?'':fmt(value);let pos=input.value.length,left=right;while(pos>0&&left>0){pos--;if(/\d/.test(input.value[pos]))left--;}if(optional){pfQueue(r.k,c,r.m,value);}else{input.setSelectionRange(pos,pos);pfQueue(r.k,c,r.m,value);}if(optional)hint.textContent=value===''?'Automático · '+fmt(pfTcEstimate()):'Manual · facturación final';};input.onblur=()=>pfFlush();label.append(input);section.append(label);const hint=document.createElement('small');hint.className='pf-field-hint';if(optional){hint.textContent=input.value?'Manual · facturación final':'Automático · '+fmt(pfTcEstimate());section.append(hint);const actions=document.createElement('div');actions.className='pf-billing-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Editar monto';edit.onclick=()=>{input.focus();input.select();};const reset=document.createElement('button');reset.type='button';reset.textContent='Usar automático';reset.onclick=()=>{input.value='';input.placeholder=fmt(pfTcEstimate());pfQueue(r.k,c,r.m,'');hint.textContent='Automático · '+fmt(pfTcEstimate());pfFlush();};actions.append(edit,reset);section.append(actions);}else if(c==='santander'){hint.textContent='Saldo disponible en cuenta corriente';section.append(hint);}else if(c==='tc'){hint.textContent='Saldo reservado en otra cuenta corriente';section.append(hint);}return true;}
 function pfRenderSettings(){const root=document.getElementById('page-content');const groups={};for(const [k,v] of Object.entries(otrosData)){if(!k.includes('|')||k==='ipc|componentes ipc')continue;const [c,m]=k.split('|');(groups[c]??=[]).push({k,m,v:pfPending.get(k)?.value??v});}if(!groups.tc)groups.tc=[];if(!groups.tc.some(r=>r.m==='total'))groups.tc.push({k:'tc|total',m:'total',v:pfPending.get('tc|total')?.value??''});root.innerHTML='<div id="pf-parameters" class="ti-home"><header class="app-page-header pf-settings-head"><div><h1>Parámetros</h1></div><button type="button" id="pf-settings-status" role="status" hidden disabled></button></header><section aria-labelledby="pf-accounts-title"><h2 id="pf-accounts-title" class="pf-settings-sr">Datos de cuentas y metas</h2><div class="pf-settings"></div></section><section class="x-card pf-plan" id="pf-plan" aria-labelledby="pf-plan-title"></section></div>';root.querySelector('#pf-settings-status').onclick=pfFlush;const grid=root.querySelector('.pf-settings');const names={ipc:'Reajuste IPC',latam:'LATAM Pass',santander:'Cuenta Corriente',credito:'Créditos',tc:'Tarjeta de Crédito'};const order=['santander','credito','latam','tc','ipc'],meta={santander:['Santander','M3 10h18M5 10V7l7-4 7 4v3M6 10v8M10 10v8M14 10v8M18 10v8M4 20h16'],credito:['Metas de ahorro','M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6'],latam:['Millas y categorías','m22 2-7 20-4-9-9-4 20-7Z'],tc:['Facturación','M2 6h20v12H2zM2 10h20M6 15h4'],ipc:['Reajuste de sueldo','m3 17 7-7 4 4 7-9M15 5h6v6']};for(const [c,rows] of Object.entries(groups).sort((a,b)=>{const i=order.indexOf(a[0]),j=order.indexOf(b[0]);return (i<0?99:i)-(j<0?99:j)})){const section=document.createElement('section');const h=document.createElement('div');h.className='pf-set-head';const mt=meta[c]||['',''];h.innerHTML='<span class="pf-set-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+mt[1]+'"/></svg></span><div><h2></h2></div>';h.querySelector('h2').textContent=names[c]||c;h.querySelector('h2').id='pf-settings-category-'+c;section.setAttribute('aria-labelledby',h.querySelector('h2').id);section.append(h);for(const r of rows){const label=document.createElement('label');const title=document.createElement('span');title.textContent=c==='ipc'?({'base old':'Base Old','porcentaje':'Porcentaje','valor ipc':'Valor IPC'}[r.m]||r.m):r.m.charAt(0).toUpperCase()+r.m.slice(1);if(c==='santander'&&r.m==='fecha fin')title.textContent='Fecha Fin';if(c==='tc'&&r.m==='copec')title.textContent='Ahorro para facturación';if(c==='tc'&&r.m==='total')title.textContent='Facturación final';label.append(title);if(c==='ipc'&&pfIpcField(r,c,label,section))continue;if(pfTypedField(r,c,label,section))continue;const input=document.createElement('input');input.value=String(r.v??'');input.setAttribute('aria-label',(names[c]||c)+' · '+r.m);if(typeof r.v==='number')input.inputMode='decimal';input.oninput=()=>{const raw=input.value;const value=typeof r.v==='number'&&raw.trim()!==''&&Number.isFinite(Number(raw))?Number(raw):raw;pfQueue(r.k,c,r.m,value);};input.onblur=()=>{if(pfPending.has(r.k))pfFlush();};label.append(title,input);section.append(label);}section.dataset.c=c;if(c!=='ipc')for(const lb of [...section.querySelectorAll(':scope>label')]){const box=document.createElement('div');box.className='pf-field';lb.before(box);box.append(lb);const nx=box.nextElementSibling;if(nx&&nx.classList.contains('pf-field-hint'))box.append(nx);}grid.append(section);}if(!Object.keys(groups).length)grid.textContent='No hay datos base disponibles para esta cuenta.';pfRenderPlan(root.querySelector('#pf-plan'));pfSyncStatus();PFBio.renderSettings(root.querySelector('#pf-parameters'));}
 
+
+/* Shared portal calendar. Native fields remain the source of truth for form data and validation. */
+function pfInstallCalendar(){
+ const selector='input[type="date"],input[type="month"],select';
+ const seen=new WeakMap(),monthNames=Array.from({length:12},(_,m)=>new Intl.DateTimeFormat('es-CL',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2024,m,1))));
+ const short=monthNames.map(x=>x.slice(0,3)),cap=x=>x?x[0].toUpperCase()+x.slice(1):'';
+ const ym=(y,m)=>String(y).padStart(4,'0')+'-'+String(m+1).padStart(2,'0');
+ const iso=(y,m,d)=>ym(y,m)+'-'+String(d).padStart(2,'0');
+ function period(v){if(/^\d{4}-\d{2}$/.test(v))return v;const p=v.split('-'),m=monthNames.indexOf(p[0].toLowerCase());return m>=0&&/^\d{4}$/.test(p[1]||'')?ym(+p[1],m):'';}
+ function kind(c){
+   if(c.matches('input[type="date"]'))return 'day';
+   if(c.matches('input[type="month"]'))return 'month';
+   if(c.tagName!=='SELECT'||c.id==='month-select'||c.multiple)return '';
+   const values=[...c.options].map(o=>o.value).filter(Boolean);
+   if(values.length&&values.every(v=>period(v)))return 'period';
+   if(/^(day|month|year)$/i.test(c.name)||/^(año|mes|día)$/i.test(c.getAttribute('aria-label')||''))return 'list';
+   return '';
+ }
+ function label(c){return c.getAttribute('aria-label')||[...(c.closest('label')?.childNodes||[])].filter(n=>n.nodeType===3||n.nodeType===1&&n.tagName==='SPAN').map(n=>n.textContent.trim()).filter(Boolean).join(' ')||'Seleccionar fecha';}
+ function display(c,k){
+   if(c.tagName==='SELECT')return c.selectedOptions[0]?.textContent.trim()||'Seleccionar';
+   if(!c.value)return k==='day'?'Seleccionar fecha':'Seleccionar mes';
+   const [y,m,d]=c.value.split('-').map(Number);
+   return k==='day'?String(d).padStart(2,'0')+' '+cap(short[m-1])+' '+y:cap(monthNames[m-1])+' '+y;
+ }
+ function install(c){
+   if(seen.has(c)){seen.get(c)();return;}
+   const k=kind(c);if(!k)return;
+   const title=label(c),b=document.createElement('button');b.type='button';b.className='pf-calendar-trigger';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');
+   b.innerHTML=smartIcon('calendar')+'<span></span>'+smartIcon('down');
+   const value=b.querySelector('span');
+   function sync(){
+     const text=display(c,k);if(value.textContent!==text)value.textContent=text;
+     b.setAttribute('aria-label',title+': '+text);
+     b.disabled=c.disabled||c.readOnly;b.hidden=c.hidden;
+     b.setAttribute('aria-invalid',String(!c.validity.valid&&!!c.value));
+   }
+   seen.set(c,sync);c.classList.add('pf-calendar-native');c.tabIndex=-1;c.setAttribute('aria-hidden','true');c.after(b);
+   const proto=c.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;
+   for(const key of ['value',...(c.tagName==='SELECT'?['selectedIndex']:[])]){
+     const p=Object.getOwnPropertyDescriptor(proto,key);if(p?.get&&p?.set)Object.defineProperty(c,key,{configurable:true,get(){return p.get.call(this)},set(v){p.set.call(this,v);sync();}});
+   }
+   c.addEventListener('input',sync);c.addEventListener('change',sync);c.addEventListener('invalid',()=>{b.setAttribute('aria-invalid','true');b.focus();});
+   c.form?.addEventListener('reset',()=>queueMicrotask(sync));
+   b.onclick=()=>{if(!c.disabled&&!c.readOnly)open(c,k,b,title,sync);};
+   c.addEventListener('click',e=>{e.preventDefault();if(!c.disabled&&!c.readOnly)b.click();});
+   sync();
+ }
+ function open(c,k,trigger,title,sync){
+   if(document.querySelector('.pf-calendar-dialog[open]'))return;
+   const d=document.createElement('dialog');d.className='pf-calendar-dialog';d.setAttribute('aria-label',title);
+   const today=tcToday(),current=c.tagName==='SELECT'?period(c.value):c.value,initial=current||today;
+   let [y,m]=initial.split('-').map(Number);if(!y||!m){[y,m]=today.split('-').map(Number);}m--;
+   const entries=()=>[...c.options||[]].filter(o=>!o.disabled&&!(o.parentElement.tagName==='OPTGROUP'&&o.parentElement.disabled));
+   const periods=k==='period'?entries().map(o=>period(o.value)).filter(Boolean).sort():[];
+   const min=k==='period'?periods[0]||'1900-01':c.min||(k==='day'?'1900-01-01':'1900-01');
+   const max=k==='period'?periods.at(-1)||'9999-12':c.max||(k==='day'?'9999-12-31':'9999-12');
+   const minYear=+min.slice(0,4),maxYear=+max.slice(0,4);
+   y=Math.max(minYear,Math.min(maxYear,y));
+   function clampMonth(){if(k==='day'){if(y===minYear)m=Math.max(m,+min.slice(5,7)-1);if(y===maxYear)m=Math.min(m,+max.slice(5,7)-1);}}clampMonth();
+   function allowed(v){return v>=min.slice(0,v.length)&&v<=max.slice(0,v.length);}
+   function select(v){
+     if(!c.isConnected||c.disabled){d.close();return;}
+     c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}));sync();d.close();
+   }
+   d.innerHTML='<div class="pf-calendar-heading"><strong></strong><button type="button" class="pf-cal-close" aria-label="Cerrar calendario">×</button></div><div data-cal-body></div><div class="pf-calendar-footer"><button type="button" data-clear>Limpiar</button><button type="button" data-today>Hoy</button></div>';
+   d.querySelector('.pf-calendar-heading strong').textContent=title;d.querySelector('.pf-cal-close').onclick=()=>d.close();
+   const body=d.querySelector('[data-cal-body]'),clear=d.querySelector('[data-clear]'),goToday=d.querySelector('[data-today]');
+   clear.hidden=c.required||c.tagName==='SELECT'&&!entries().some(o=>o.value==='');clear.onclick=()=>select('');
+   goToday.hidden=k==='list';goToday.textContent=k==='day'?'Hoy':'Mes actual';
+   goToday.onclick=()=>{const v=today.slice(0,k==='day'?10:7);if(k==='period'){const o=entries().find(o=>period(o.value)===v);if(o)select(o.value);}else if(allowed(v))select(v);};
+   function cell(parent,text,val,enabled,selected,isToday=false){
+     const b=document.createElement('button');b.type='button';b.textContent=text;b.disabled=!enabled;b.setAttribute('aria-pressed',String(selected));if(isToday)b.classList.add('pf-cal-today');b.onclick=()=>select(val);parent.append(b);return b;
+   }
+   function draw(){
+     body.replaceChildren();
+     if(k==='list'){const grid=document.createElement('div');grid.className='pf-calendar-months';for(const o of entries())cell(grid,o.textContent,o.value,true,o.value===c.value);body.append(grid);return;}
+     const head=document.createElement('div');head.className='pf-calendar-nav';head.innerHTML='<button type="button" aria-label="Anterior">'+smartIcon('left')+'</button><div class="pf-calendar-nav-label"><span></span><input type="number" inputmode="numeric" aria-label="Año"></div><button type="button" aria-label="Siguiente">'+smartIcon('right')+'</button>';
+     const [prev,next]=head.querySelectorAll('button'),year=head.querySelector('input'),caption=head.querySelector('span');
+     caption.textContent=k==='day'?cap(monthNames[m]):'Año';year.min=minYear;year.max=maxYear;year.value=y;
+     year.onchange=()=>{y=Math.min(maxYear,Math.max(minYear,Number(year.value)||y));clampMonth();draw();};
+     const step=n=>{if(k==='day'){const v=y*12+m+n;y=Math.floor(v/12);m=(v%12+12)%12;}else y+=n;draw();};
+     prev.disabled=k==='day'?ym(y,m)<=min.slice(0,7):y<=minYear;
+     next.disabled=k==='day'?ym(y,m)>=max.slice(0,7):y>=maxYear;
+     prev.onclick=()=>step(-1);next.onclick=()=>step(1);body.append(head);
+     const grid=document.createElement('div');grid.className=k==='day'?'pf-calendar-days':'pf-calendar-months';
+     if(k==='day'){
+       ['Lu','Ma','Mi','Ju','Vi','Sá','Do'].forEach(t=>{const x=document.createElement('span');x.textContent=t;grid.append(x);});
+       const first=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;
+       for(let i=0;i<first;i++)grid.append(document.createElement('span'));
+       const count=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+       for(let i=1;i<=count;i++){const v=iso(y,m,i),b=cell(grid,String(i),v,allowed(v),c.value===v,v===today);b.setAttribute('aria-label',tcLongDate(v));}
+       goToday.disabled=!allowed(today);
+     }else{
+       for(let i=0;i<12;i++){const v=ym(y,i),o=k==='period'?entries().find(o=>period(o.value)===v):null;cell(grid,cap(short[i]),o?.value||v,k==='period'?!!o:allowed(v),current===v,v===today.slice(0,7));}
+       goToday.disabled=k==='period'?!entries().some(o=>period(o.value)===today.slice(0,7)):!allowed(today.slice(0,7));
+     }
+     body.append(grid);
+   }
+   draw();d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
+   d.onclose=()=>{d.remove();trigger.setAttribute('aria-expanded','false');if(trigger.isConnected)trigger.focus();};
+   document.body.append(d);trigger.setAttribute('aria-expanded','true');d.showModal();(d.querySelector('[aria-pressed="true"]:not(:disabled)')||d.querySelector('[data-cal-body] button:not(:disabled)')||d.querySelector('.pf-cal-close')).focus();
+ }
+ function scan(n){if(n.nodeType!==1)return;if(n.matches(selector))install(n);n.querySelectorAll(selector).forEach(install);if(n.matches('option,optgroup')){const c=n.closest('select');if(c)install(c);}}
+ scan(document.body);
+ new MutationObserver(records=>{for(const r of records){if(r.type==='attributes'){if(r.target.matches(selector))install(r.target);else if(r.target.matches('option,optgroup')){const c=r.target.closest('select');if(c)install(c);}}else{if(r.target.matches?.('select'))install(r.target);r.addedNodes.forEach(scan);}}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','readonly','hidden','min','max','selected','value']});
+}
+
+pfInstallCalendar();
 PFBio.init({client:pfClient,status:pfStatus,allowedUser:pfAllowedUser,boot:pfBoot,toast:pfToast});
 pfBoot();
 </script>
