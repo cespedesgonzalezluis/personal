@@ -2494,6 +2494,18 @@ button.pf-calendar-trigger[aria-expanded=true]{border-color:#236d70;outline:2px 
 
 
 </style>
+
+<style id="pend-export-style">
+.person-name .person-export{display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;margin-left:6px;padding:4px 7px;min-height:28px;border-radius:8px;border:1px solid var(--border);color:var(--brand-primary);background:var(--surface-nested);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.person-name .person-export:hover{border-color:var(--brand-primary)}
+.person-export svg{width:14px;height:14px;flex:none}
+.pend-export-dialog{width:min(540px,calc(100vw - 24px))}
+.pend-export-preview img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:12px}
+.pend-export-preview img[hidden],.pend-export-actions button[hidden]{display:none!important}
+.pend-export-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.pend-export-actions button{min-height:44px;border-radius:12px;padding:9px 14px;font-weight:600}
+@media(max-width:560px){.pend-export-actions button{flex:1}.person-name .person-export{margin-left:4px}}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -4647,6 +4659,127 @@ function pendingFullCards(items){
    return '<article class="pending-full"><div class="pending-full-head"><div><strong>'+esc(m.detalle)+'</strong>'+chips+'<div class="v2-muted">'+esc(fmtFecha(m.fecha))+' · Finaliza '+esc(fmtMesCorto(m.mesFin||m.ultMes))+'</div></div><div class="pending-full-amount"><small>Cuota Mensual</small><strong>'+fmtM(m.valorCuota)+'</strong><span class="pend-tools"><button type="button" class="pend-edit" data-k="'+esc(m.key)+'" onclick="pendDialog(this.dataset.k)" aria-label="Editar pendiente" data-hint="Editar">✎</button></span></div></div><div class="loan-details">'+det+'</div>'+pendQuotaBlock(m)+'</article>';
  }).join('')+'</div>';
 }
+
+// ── Resumen mensual de pendientes por responsable (PNG local) ──
+function pendExportData(responsable, mes){
+ const rows=pendientesData.filter(r=>r.responsable===responsable&&r.mes===mes&&r.cuotas>0&&ESTADO_PENDIENTE.has(r.estado))
+  .sort((a,b)=>a.detalle.localeCompare(b.detalle,'es')||a.cuotaNum-b.cuotaNum);
+ return {rows,total:rows.reduce((sum,r)=>sum+r.monto,0),count:new Set(rows.map(pendItemKey)).size};
+}
+function pendExportCanvas(responsable, mes, data){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('Tu navegador no permite generar imágenes.');
+ const W=600,L=32,R=W-L,teal='#236d70',dark='#153b40',muted='#516e72',line='#dce9e8';
+ const font=(size,weight=500)=>{ctx.font=weight+' '+size+'px "Sofia Sans", system-ui, sans-serif';};
+ function wrap(value,maxWidth,size,weight=500){
+  font(size,weight);
+  const lines=[];let current='';
+  for(const word of String(value).trim().split(/\s+/)){
+   const next=current?current+' '+word:word;
+   if(ctx.measureText(next).width<=maxWidth){current=next;continue;}
+   if(current){lines.push(current);current='';}
+   for(const ch of word){
+    if(current&&ctx.measureText(current+ch).width>maxWidth){lines.push(current);current='';}
+    current+=ch;
+   }
+  }
+  if(current||!lines.length)lines.push(current);
+  return lines;
+ }
+ const personLines=wrap(responsable,R-L,40,700);
+ const entries=data.rows.map(r=>({r,lines:wrap(r.detalle||'Movimiento sin nombre',300,22,600)}));
+ const headerH=144+personLines.length*44;
+ const rowHeights=entries.map(e=>Math.max(58,e.lines.length*27+24));
+ const tableTop=headerH+24,footerTop=tableTop+46+rowHeights.reduce((s,h)=>s+h,0)+20;
+ const H=footerTop+132;
+ const scale=Math.min(2,Math.sqrt(12000000/(W*H)),4096/H);
+ canvas.width=Math.floor(W*scale);canvas.height=Math.floor(H*scale);
+ ctx.scale(canvas.width/W,canvas.height/H);ctx.textBaseline='middle';
+ function text(value,x,y,size,weight,color,align='left',maxWidth){
+  font(size,weight);ctx.fillStyle=color;ctx.textAlign=align;
+  if(maxWidth)ctx.fillText(String(value),x,y,maxWidth);else ctx.fillText(String(value),x,y);
+ }
+ function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+ rect(0,0,W,H,'#ffffff');
+ const grad=ctx.createLinearGradient(0,0,W,headerH);grad.addColorStop(0,'#103e43');grad.addColorStop(1,teal);
+ rect(0,0,W,headerH,grad);
+ text('Personal One',L,30,19,700,'#ffffff');
+ text('RESUMEN MENSUAL',L,67,15,700,'#bfe7e3');
+ personLines.forEach((s,i)=>text(s,L,109+i*44,40,700,'#ffffff'));
+ text(fmtMesLabel(mes),L,headerH-28,22,500,'#d9f2ef');
+ rect(L,tableTop,R-L,46,'#edf5f4');
+ text('Movimiento',L+12,tableTop+23,17,700,muted);
+ text('Cuota',394,tableTop+23,17,700,muted,'center');
+ text('Valor cuota',R-12,tableTop+23,17,700,muted,'right');
+ let y=tableTop+46;
+ entries.forEach(({r,lines},i)=>{
+  const h=rowHeights[i],mid=y+h/2;
+  if(i%2===1)rect(L,y,R-L,h,'#f7faf9');
+  lines.forEach((str,j)=>text(str,L+12,mid+(j-(lines.length-1)/2)*27,22,600,dark));
+  text(r.cuotaNum+'/'+r.cuotas,394,mid,21,600,muted,'center',90);
+  text(fmtM(r.monto),R-12,mid,22,700,dark,'right',115);
+  rect(L,y+h-1,R-L,1,line);y+=h;
+ });
+ rect(L,footerTop,R-L,100,'#e5f3f1');
+ text('Total del mes',L+18,footerTop+29,22,700,teal);
+ text(data.count+' '+(data.count===1?'producto':'productos'),L+18,footerTop+65,19,500,muted);
+ text(fmtM(data.total),R-18,footerTop+50,36,700,dark,'right',290);
+ text('Cuotas pendientes · CLP',W/2,H-15,14,500,muted,'center');
+ return canvas;
+}
+function pendExportDialog(responsable){
+ if(document.querySelector('.pend-export-dialog[open]'))return;
+ if(v2Private){pfToast('Montos difuminados','error','Muestra los montos antes de exportar un resumen.');return;}
+ const current=tcCurrentMonth();
+ const periods=[...new Set([current,...pendientesData.filter(r=>r.responsable===responsable&&r.cuotas>0&&ESTADO_PENDIENTE.has(r.estado)).map(r=>r.mes)])].sort((a,b)=>monthKey(a)-monthKey(b));
+ const d=document.createElement('dialog');d.className='pf-move-dialog pend-export-dialog';
+ d.setAttribute('aria-labelledby','pend-export-title');
+ d.innerHTML='<h2 id="pend-export-title">Exportar Resumen</h2><p class="v2-muted"></p><label>Período<select name="periodo"></select></label><div class="pend-export-preview"><img hidden alt=""></div><p role="status" class="pf-move-status"></p><div class="pend-export-actions"><button type="button" data-act="close">Cerrar</button><button type="button" data-act="download" class="btn-neutral" disabled>Descargar PNG</button><button type="button" data-act="share" class="pf-move-primary" disabled hidden>Compartir</button></div>';
+ d.querySelector('.v2-muted').textContent=responsable+' · Cuotas pendientes por mes';
+ const select=d.querySelector('select'),img=d.querySelector('img'),status=d.querySelector('[role=status]'),download=d.querySelector('[data-act=download]'),share=d.querySelector('[data-act=share]');
+ for(const p of periods){const opt=document.createElement('option');opt.value=p;opt.textContent=fmtMesLabel(p);select.append(opt);}
+ select.value=current;
+ let url='',file=null,revision=0,closed=false;
+ function clear(){
+  if(url)URL.revokeObjectURL(url);
+  url='';file=null;img.removeAttribute('src');img.hidden=true;download.disabled=true;share.disabled=true;share.hidden=true;
+ }
+ async function refresh(){
+  const rev=++revision;clear();
+  const mes=select.value,data=pendExportData(responsable,mes);
+  if(!data.rows.length){status.textContent='No hay cuotas pendientes en este período.';return;}
+  status.textContent='Generando imagen…';
+  try{
+   if(document.fonts){await Promise.all([500,600,700].map(w=>document.fonts.load(w+' 22px "Sofia Sans"').catch(()=>[])));}
+   if(closed||rev!==revision)return;
+   const canvas=pendExportCanvas(responsable,mes,data);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(closed||rev!==revision)return;
+   if(!blob)throw Error('No se pudo crear la imagen.');
+   const safe=responsable.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'responsable';
+   file=new File([blob],'Personal-One-'+safe+'-'+mes+'.png',{type:'image/png'});
+   url=URL.createObjectURL(blob);img.src=url;
+   img.alt='Resumen de '+responsable+', '+fmtMesLabel(mes)+': '+data.rows.map(r=>r.detalle+', cuota '+r.cuotaNum+'/'+r.cuotas+', '+fmtM(r.monto)).join('; ')+'. Total: '+fmtM(data.total)+'. '+data.count+' productos.';
+   img.hidden=false;download.disabled=false;
+   try{share.hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));share.disabled=share.hidden;}catch(e){share.hidden=true;}
+   status.textContent='Revisa el resumen antes de compartirlo.';
+  }catch(e){if(!closed&&rev===revision)status.textContent='No se pudo generar el resumen. Intenta nuevamente.';}
+ }
+ select.onchange=refresh;
+ d.querySelector('[data-act=close]').onclick=()=>d.close();
+ download.onclick=()=>{
+  if(!file||!url||v2Private)return;
+  const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();
+ };
+ share.onclick=async()=>{
+  if(!file||v2Private)return;
+  try{await navigator.share({files:[file],title:'Resumen mensual'});}
+  catch(e){if(e.name!=='AbortError')status.textContent='No se pudo compartir. Puedes descargar el PNG.';}
+ };
+ d.onclose=()=>{closed=true;revision++;clear();d.remove();};
+ document.body.append(d);d.showModal();refresh();
+}
+
 function renderPendientes(){
   const pendingRoot=document.getElementById('pf-pending-report');
   const openPeople=new Set([...pendingRoot?.querySelectorAll('details[data-pend-person][open]')||[]].map(el=>el.dataset.pendPerson));
@@ -4703,7 +4836,7 @@ function renderPendientes(){
 </section>
 <section class="x-card"><div class="x-head"><h2>Proyección de Pagos</h2>${UI.periodToggle(pendRange,[{val:6,label:'6 Meses',fn:'setPendRange(6)'},{val:0,label:'Todo',fn:'setPendRange(0)'}],'pendientes')}</div><div class="v2-muted">Según las cuotas pendientes registradas</div><div class="month-scroll"><div id="pending-chart-size" class="x-chart"><canvas id="pend-proy" role="img" aria-label="Proyección de Pagos pendientes"></canvas></div></div></section>
 <section class="v2-panel ledger-panel"><h2>Por Responsable</h2>
-<div class="person-list pending-person-list">${distSegs.map(d=>{const items=activos.filter(it=>it.responsable===d.label),quota=items.reduce((a,it)=>a+it.valorCuota,0),pct=totalDist>0?Math.max(0,Math.min(100,d.amt/totalDist*100)):0;return `<details class="person-card" data-pend-person="${esc(d.label)}"${openPeople.has(d.label)?' open':''}><summary><div class="person-avatar" aria-hidden="true">${esc(d.label.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(d.label)}<button type="button" class="pend-edit person-rename" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button></strong><div class="v2-muted">${items.length} Compromisos Activos</div></div><div class="person-amount person-dual"><div><div class="v2-muted">Pendiente</div><strong>${fmtM(d.amt)}</strong></div><div><div class="v2-muted">Cuota Mensual</div><strong>${fmtM(quota)}</strong></div></div><span class="commit-chevron" aria-hidden="true">⌄</span><div class="person-share"><div class="v2-track"><i style="width:${pct}%"></i></div><div class="person-share-label"><span>${Math.round(pct)}% del Total</span><span class="person-open-label"></span></div></div></summary><div class="person-body"><div class="person-section">COMPROMISOS ACTIVOS</div>${pendingFullCards(items)}</div></details>`}).join('')||'<div class="v2-muted">Sin Compromisos Activos.</div>'}</div>
+<div class="person-list pending-person-list">${distSegs.map(d=>{const items=activos.filter(it=>it.responsable===d.label),quota=items.reduce((a,it)=>a+it.valorCuota,0),pct=totalDist>0?Math.max(0,Math.min(100,d.amt/totalDist*100)):0;return `<details class="person-card" data-pend-person="${esc(d.label)}"${openPeople.has(d.label)?' open':''}><summary><div class="person-avatar" aria-hidden="true">${esc(d.label.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(d.label)}<button type="button" class="pend-edit person-rename" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button><button type="button" class="person-export" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendExportDialog(this.dataset.r)" aria-label="Exportar resumen de ${esc(d.label)}" data-hint="Exportar resumen mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>Exportar</button></strong><div class="v2-muted">${items.length} Compromisos Activos</div></div><div class="person-amount person-dual"><div><div class="v2-muted">Pendiente</div><strong>${fmtM(d.amt)}</strong></div><div><div class="v2-muted">Cuota Mensual</div><strong>${fmtM(quota)}</strong></div></div><span class="commit-chevron" aria-hidden="true">⌄</span><div class="person-share"><div class="v2-track"><i style="width:${pct}%"></i></div><div class="person-share-label"><span>${Math.round(pct)}% del Total</span><span class="person-open-label"></span></div></div></summary><div class="person-body"><div class="person-section">COMPROMISOS ACTIVOS</div>${pendingFullCards(items)}</div></details>`}).join('')||'<div class="v2-muted">Sin Compromisos Activos.</div>'}</div>
 </section>
 ${finished.length?`<details class="loan-card loan-history"${historyOpen?' open':''}><summary><div class="loan-heading"><span class="loan-icon" style="color:var(--green)">✓</span><div><strong>Pendientes Finalizados</strong><div class="v2-muted">${finished.length} Completados</div></div><span class="commit-chevron">⌄</span></div></summary><div class="loan-history-body"><div class="person-list pending-person-list">${[...new Set(finished.map(i=>i.responsable))].sort((a,b)=>a.localeCompare(b,'es')).map(r=>{const items=finished.filter(i=>i.responsable===r),paid=items.reduce((a,i)=>a+(i.total>0?i.total:i.cuotas*i.valorCuota),0);return `<details class="person-card" data-pend-person="${esc(r)}"${openPeople.has(r)?' open':''}><summary><div class="person-avatar" aria-hidden="true">${esc(r.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(r)}<button type="button" class="pend-edit person-rename" data-r="${esc(r)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button></strong><div class="v2-muted">${items.length} ${items.length===1?'Completado':'Completados'}</div></div><div class="person-amount"><div class="v2-muted">Total Pagado</div><strong>${fmtM(paid)}</strong></div><span class="commit-chevron" aria-hidden="true">⌄</span></summary><div class="person-body">${pendingFullCards(items)}</div></details>`}).join('')}</div></div></details>`:''}</div>`;
 
