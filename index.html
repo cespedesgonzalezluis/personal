@@ -4809,12 +4809,12 @@ function pendMonthModel(rows,month,current){
  if(month)periods.add(month);
  return {pending,selected,total,periods:[...periods].sort((a,b)=>monthKey(a)-monthKey(b))};
 }
-function renderPendientes(){
+function renderPendientes(resetPeople=false){
   const selectedMonth=pendViewMonth(),currentMonth=tcCurrentMonth();
   const pendingRoot=document.getElementById('pf-pending-report');
-  const openPeople=new Set([...pendingRoot?.querySelectorAll('details[data-pend-person][open]')||[]].map(el=>el.dataset.pendPerson));
+  const openPeople=new Set(resetPeople?[]:[...pendingRoot?.querySelectorAll('details[data-pend-person][open]')||[]].map(el=>el.dataset.pendPerson));
   const historyOpen=Boolean(pendingRoot?.querySelector('.loan-history[open]'));
-  const expandPeople=Boolean(selectedMonth&&(!pendingRoot||pendExpandOnRender));pendExpandOnRender=false;
+  const expandPeople=Boolean(!resetPeople&&selectedMonth&&pendExpandOnRender);pendExpandOnRender=false;
   const chartScroll=pendingRoot?.querySelector('.month-scroll')?.scrollLeft;
   hideTooltip();destroyChart('pendProy');
   if(!pendientesData.length){document.getElementById('page-content').innerHTML=`<header class="v2-head"><div><h1>Pendientes</h1></div><button type="button" class="pf-move-primary" onclick="pendDialog()">+ Nuevo Pendiente</button></header><div class="v2-panel"><div class="tc-empty-list"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong>Aún no hay pendientes</strong><span class="v2-muted">Agrega el primero con “+ Nuevo Pendiente”.</span></div></div>`;return;}
@@ -5607,7 +5607,7 @@ function setTab(tab,btn,push=true){
   if(push) window.scrollTo(0,0);
   document.title=`Personal One · ${TAB_TITLES[tab]||tab}`;
   closeSidebar();
-  const pages={configuracion:pfRenderSettings,calculadoras:pfRenderSettings,inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMamaHub,pendientes:renderPendientes,navidad:pfChristmasRender,peso:pfWeight,entrenamiento:pfTrainingRender,compras:pfShoppingRender};
+  const pages={configuracion:pfRenderSettings,calculadoras:pfRenderSettings,inicio:renderOverview,tc:renderTC,mensual:renderPage,creditos:renderCreditos,ahorroMama:renderAhorroMama,mama:renderMamaHub,pendientes:()=>renderPendientes(true),navidad:pfChristmasRender,peso:pfWeight,entrenamiento:pfTrainingRender,compras:pfShoppingRender};
   if(pages[tab]) {
     pages[tab]();
     if(push)document.getElementById('page-content').focus({preventScroll:true});
