@@ -3806,13 +3806,17 @@ function pfAddOpen(index,entryIndex=-1){
   catch(err){status.textContent='';pfToast('No se pudo guardar el monto','error',err.message);busy=false;f.querySelectorAll('button').forEach(b=>b.disabled=false);}};
  document.body.append(d);d.showModal();(nameField||input).focus();
 }
-function pfTcRegistrationPeriod(selected){
- const today=tcToday(),pending=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
+function pfTcPendingPeriod(today=tcToday()){
+ const pending=tcData.filter(r=>ESTADO_PENDIENTE.has(r.estado));
  const first=pending.map(r=>r.mes).sort((a,b)=>monthKey(a)-monthKey(b))[0];
  const key=first?monthKey(first):NaN;
- const period=Number.isFinite(key)?Math.floor(key/12)+'-'+String(key%12+1).padStart(2,'0'):today.slice(0,7);
- if(selected && selected<period)throw Error('Revisa el mes de facturación.');
- return {due:(selected||period)+'-01',date:today.slice(0,7)===period?today:period+'-01'};
+ return Number.isFinite(key)?Math.floor(key/12)+'-'+String(key%12+1).padStart(2,'0'):today.slice(0,7);
+}
+function pfTcRegistrationPeriod(selected){
+ const today=tcToday(),current=today.slice(0,7),pending=pfTcPendingPeriod(today);
+ const period=pending>current?pending:current;
+ if(selected&&(!/^\d{4}-(0[1-9]|1[0-2])$/.test(selected)||selected<period))throw Error('Revisa el mes de facturación.');
+ return {due:(selected||period)+'-01',date:today};
 }
 function pfTcDefaultDescription(type,movement){
  const label=type==='tarjeta credito'?'Tarjeta de Crédito':capFirst(String(type||'').trim());
@@ -5685,7 +5689,7 @@ async function pfShoppingFinance(item,request){
 function pfShoppingRender(){
  const host=document.getElementById('page-content'),userId=pfUser?.id;
  if(!userId||!window.PFShopping){host.innerHTML='<div class="loading-state"><div class="loading-text">Compras no disponible. Actualiza la página.</div></div>';return;}
- window.PFShopping.mount({host,client:pfClient,userId,isCurrent:()=>pfUser?.id===userId&&document.documentElement.dataset.page==='compras',toast:pfToast,finance:pfShoppingFinance,categories:()=>[...new Set(['compras',...rawData.map(r=>r.tipo).filter(t=>t&&t!=='ingreso'&&t!=='tarjeta credito')])],minDue:()=>pfTcRegistrationPeriod().due.slice(0,7)});
+ window.PFShopping.mount({host,client:pfClient,userId,isCurrent:()=>pfUser?.id===userId&&document.documentElement.dataset.page==='compras',toast:pfToast,finance:pfShoppingFinance,categories:()=>[...new Set(['compras',...rawData.map(r=>r.tipo).filter(t=>t&&t!=='ingreso'&&t!=='tarjeta credito')])],minDue:()=>pfTcPendingPeriod()});
 }
 function pfTrainingRender(){
  const host=document.getElementById('page-content'),userId=pfUser?.id;
