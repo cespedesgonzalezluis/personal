@@ -3972,10 +3972,6 @@ function pfMonthlyCategoryStats(rows){
 const pfMonthlyPercent=v=>new Intl.NumberFormat('es-CL',{maximumFractionDigits:1}).format(v)+'%';
 function pfMonthlyStatus(pending){return pending?'<span class="pf-month-status">'+pending+' pendiente'+(pending===1?'':'s')+'</span>':'<span class="pf-month-status is-complete">'+pfMonthlyCheck+' Completa</span>';}
 function pfMonthlyTrack(pct){return '<span class="pf-month-track" role="progressbar" aria-label="Movimientos registrados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></span>';}
-function pfMonthlyProgress(count,pending){
- const done=count-pending,pct=count?Math.round(done/count*100):0;
- return '<div class="pf-month-progress"><div class="pf-month-progress-top"><div><strong>'+done+' de '+count+' movimientos registrados</strong><small>'+pct+'% completado'+(pending?' · '+pending+' por registrar':count?' · Todo al día':'')+'</small></div><button type="button" class="pf-move-primary" onclick="pfQuickOpen()">Registrar montos</button></div>'+pfMonthlyTrack(pct)+'</div>';
-}
 function pfMonthlyCategoryCards(cats,all,previous,prevMes,deltaHtml){
  const groups=[[],[]];
  for(const c of cats){
@@ -4019,7 +4015,6 @@ function renderPage(){
  const all=rawData.filter(r=>r.mes===selMonth),previous=rawData.filter(r=>r.mes===prevMes);
  const cats=[...chartCats];for(const key of new Set(all.map(r=>r.tipo))){if(!cats.some(c=>c.key===key))cats.push({key,label:key==='tarjeta credito'?'Tarjeta de Crédito':capFirst(key||'Sin categoría'),color:getTypeColor(key,TIPO_COLOR_POOL),amt:all.filter(r=>r.tipo===key).reduce((a,r)=>a+r.monto,0)});}
  cats.sort((a,b)=>(a.key==='ingreso'?-1:b.key==='ingreso'?1:0)||(a.key==='tarjeta credito'?1:b.key==='tarjeta credito'?-1:0)||(monthlySort==='name'?a.label.localeCompare(b.label,'es'):(b.amt||0)-(a.amt||0)));
- const pendingCount=all.filter(r=>r.sinMonto).length;
  const ico=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
  const compare=(change,higherIsBetter)=>prev?homeDelta(Math.round(change),money,higherIsBetter,'vs. '+fmtMesCorto(prevMes)):'';
  const deltaHtml=(d,hasPrev,upGood)=>hasPrev?'<span style="color:'+(!d?'var(--muted)':(d>0)===!!upGood?'var(--green)':'var(--red)')+'">'+(d>0?'+':'')+money(d)+'</span>':'—';
@@ -4044,7 +4039,7 @@ function renderPage(){
  </section>
  <section class="x-card monthly-panel"><div class="x-head"><h2>Análisis Financiero</h2><div class="monthly-period">${tabs([['general','General'],['result','Resultado'],['expenses','Gastos']],monthlyMode,'mode')}${UI.periodToggle(evoRange,[{val:6,label:'6 Meses',fn:'setEvoRange(6,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo')}</div></div><div class="month-scroll"><div id="monthly-chart-size" class="x-chart"><canvas id="chartEvo" role="img" aria-label="Evolución mensual de ingresos y gastos"></canvas></div></div><div id="monthly-legend"></div></section>
  ${catPanel}
- <section class="v2-panel monthly-panel pf-month-distribution"><div class="x-head"><h2>Distribución de Gastos</h2>${tabs([['amount','Por Monto'],['name','Por Nombre']],monthlySort,'sort')}</div>${pfMonthlyProgress(all.length,pendingCount)}${catRows}</section>
+ <section class="v2-panel monthly-panel pf-month-distribution"><div class="x-head"><h2>Distribución de Gastos</h2>${tabs([['amount','Por Monto'],['name','Por Nombre']],monthlySort,'sort')}</div>${catRows}</section>
  </div>
  `;
  pfMonthlyRefreshCategory();
