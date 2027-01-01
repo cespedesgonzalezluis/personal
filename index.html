@@ -2524,6 +2524,56 @@ button.pf-calendar-trigger[aria-expanded=true]{border-color:#236d70;outline:2px 
 .pend-month-controls button:disabled{opacity:.55;cursor:default}
 @media(max-width:560px){.pend-month-controls label{flex:0 0 100%}.pend-month-controls select{flex:1;min-width:0}}
 </style>
+<style>
+/* Monthly distribution — consistent category cards and detail sheet */
+.pf-month-distribution .pf-month-progress{display:flex;flex-direction:column;align-items:stretch;gap:12px;background:var(--surface-nested);padding:16px 18px;border-radius:17px;margin:12px 0 24px;border:1px solid var(--border)}
+.pf-month-progress-top,.pf-month-card-top,.pf-month-card-foot,.pf-month-section-title,.pf-month-detail-top,.pf-month-detail-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pf-month-progress-top>div{display:grid;gap:3px}
+.pf-month-progress-top strong{font-size:19px;letter-spacing:-.025em}
+.pf-month-progress-top small,.pf-month-card small,.pf-month-section-title small,.pf-month-detail-top small{color:var(--muted);font-size:13px}
+.pf-month-progress .pf-move-primary{white-space:nowrap;min-height:40px;padding:8px 16px;border-radius:12px}
+.pf-month-track{height:6px;display:block;background:color-mix(in srgb,var(--muted) 15%,var(--card));border-radius:100px;overflow:hidden}
+.pf-month-track>i{display:block;height:100%;border-radius:inherit;background:var(--brand-primary);transition:width .2s}
+.pf-month-category-section{margin:0 0 24px}.pf-month-category-section:last-child{margin-bottom:0}
+.pf-month-section-title{margin-bottom:12px;justify-content:flex-start}
+.pf-month-section-title h3{font-size:16px;margin:0;font-weight:650}
+.pf-month-status{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:4px 8px;line-height:1.15;font-size:12px;font-weight:650;white-space:nowrap;background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
+.pf-month-status.is-complete{background:color-mix(in srgb,var(--green) 13%,var(--card));color:var(--green)}
+.pf-month-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.pf-month-category-grid>button.pf-month-card{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:13px;min-width:0;text-align:left;white-space:normal;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 3px 12px #10383e08;transition:transform .18s,box-shadow .18s,border-color .18s}
+.pf-month-category-grid>button.pf-month-card:hover{background:var(--card);border-color:var(--brand-primary);box-shadow:0 6px 20px #10383e12;transform:translateY(-2px)}
+.pf-month-card-top{align-items:flex-start}.pf-month-card-name{display:flex;align-items:center;gap:10px;min-width:0;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.pf-month-card-icon{display:inline-grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:12px;background:var(--surface-nested);color:var(--brand-primary)}
+.pf-month-card-amount{display:grid;gap:3px;min-width:0}.pf-month-card-amount>strong{font-size:clamp(22px,2.2vw,28px);line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pf-month-card-foot{font-size:13px;color:var(--muted);gap:5px}.pf-month-card-foot svg{flex:none}
+.pf-month-card .pf-month-track{height:5px}.pf-month-card.is-complete .pf-month-track>i{background:var(--green)}
+.pf-month-card-change{font-size:12px;color:var(--muted);min-height:17px;overflow-wrap:anywhere}
+.pf-month-empty{margin:0;color:var(--muted);padding:16px 0}
+.pf-move-dialog.pf-month-category-dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden;border-radius:24px}
+.pf-month-category-dialog>div{margin:0;display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+.pf-month-detail-header{padding:22px 24px 16px;border-bottom:1px solid var(--border);display:grid;gap:16px;flex:none}
+.pf-month-detail-top{align-items:flex-start}.pf-month-detail-heading{display:flex;align-items:center;gap:12px;min-width:0}.pf-month-detail-heading h2{overflow-wrap:anywhere}
+.pf-month-detail-close{width:36px;height:36px;min-width:36px;padding:0;display:grid;place-items:center;background:var(--surface-nested);border:0;border-radius:11px;color:var(--text);font-size:23px;line-height:1}
+.pf-month-detail-summary{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.pf-month-detail-summary>div{display:grid;gap:3px}.pf-month-detail-summary strong{font-size:27px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pf-month-detail-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:20px 24px 24px}
+.pf-month-detail-body section+section{margin-top:22px}.pf-month-detail-list{display:grid;gap:9px}
+.pf-month-detail-row{border:1px solid var(--border);border-radius:15px;background:var(--card);padding:13px;min-width:0}
+.pf-month-detail-item{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pf-month-detail-item .pf-month-card-icon{width:36px;height:36px;flex-basis:36px}
+.pf-month-detail-name{flex:1;min-width:100px;display:grid;gap:3px;overflow-wrap:anywhere;font-size:14px}
+.pf-month-detail-name .pf-month-recorded{font-size:11px;color:var(--muted)}
+.pf-month-detail-value{text-align:right;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pf-month-detail-value small{display:block;font-size:11px;font-weight:500}
+.pf-month-detail-actions{justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.pf-month-detail-actions button{border-radius:10px;font-size:13px;min-height:36px;padding:7px 11px;white-space:nowrap}
+.pf-month-detail-row .pf-add-history{margin:9px 0 0;padding:6px 0 0}
+.privacy-active :is(.pf-month-card,.pf-month-category-dialog) .private-amount{filter:blur(6px)}
+@media(max-width:560px){
+ .pf-month-distribution .x-head{flex-wrap:wrap;gap:10px}.pf-month-progress-top{flex-wrap:wrap}.pf-month-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pf-month-category-grid>button.pf-month-card{padding:12px;gap:10px}.pf-month-card-top{flex-direction:column;gap:8px}.pf-month-card-name{font-size:14px;gap:7px}.pf-month-card-icon{width:31px;height:31px;flex-basis:31px}.pf-month-card-amount>strong{font-size:21px}.pf-month-card-foot{font-size:11px}.pf-month-card-change{font-size:11px}.pf-month-detail-header{padding:17px 16px 14px}.pf-month-detail-body{padding:16px}.pf-month-detail-actions{width:100%}
+}
+@media(max-width:350px){.pf-month-category-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.pf-month-card,.pf-month-track>i{transition:none!important}}
+</style>
 </head>
 <body><div id="pf-login">
 <div class="pf-l-bg" aria-hidden="true"></div>
@@ -3523,7 +3573,7 @@ function setEvoRange(n,btn){
 let monthlyMode=portalRead('monthly-mode')||'general',monthlySort=portalRead('monthly-sort')||'amount';
 function monthlyPref(k,v){if(k==='mode')monthlyMode=v;else if(k==='sort')monthlySort=v;portalSave('monthly-'+k,v);renderPage()}
 document.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.activeElement!==document.body||document.querySelector('dialog[open]'))return;if(document.querySelector('.nav-item.active')?.dataset?.module!=='mensual')return;monthlyStep(e.key==='ArrowLeft'?-1:1)});
-document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.monthly-group')||!d.open)return;document.querySelectorAll('details.monthly-group[open]').forEach(o=>{if(o!==d)o.open=false})},true);
+
 const pfChartChoices=new Map();
 function pfChartPick(chart,event,keys,scope,current,select){
  const hit=chart.getElementsAtEventForMode(event,'nearest',{intersect:true},false)[0];
@@ -3775,7 +3825,7 @@ function pfAddOpen(index,entryIndex=-1){
      const next=rawData.map((r,i)=>i===index?pfWithoutAddition(r,entryIndex):r);
      await pfMonthlyWrite(next,version,row.mes,null,choice.also?[entry.purchaseId]:[]);
      d.close();renderPage();
-     document.querySelectorAll('.monthly-group').forEach(g=>{if(g.dataset.category===row.tipo)g.open=true});
+
      const history=document.querySelector('.pf-add-history[data-add-history="'+index+'"]');if(history)history.open=true;
      pfToast('Ajuste eliminado','success',choice.also?'Compra vinculada eliminada':'');
    }catch(err){status.textContent=err.message;}
@@ -3795,11 +3845,9 @@ function pfAddOpen(index,entryIndex=-1){
    const {due,date}=pfTcRegistrationPeriod(toTc.checked&&!linked?f.elements.tcDue.value:null);
    const card=purchaseId?{p_purchase_id:purchaseId,p_amount:n,p_description:linked?(movementName===pfHistoryName(entry,row)?null:movementName):description.value.trim()||pfTcDefaultDescription(row.tipo,row.detalle),p_purchase_date:date,p_due_month:due,p_edit:linked}:null;
    const next=rawData.map((r,i)=>i===index?updated:r);
-   const openCategories=new Set([...document.querySelectorAll('.monthly-group[open]')].map(g=>g.dataset.category));
    const openHistories=new Set([...document.querySelectorAll('.pf-add-history[open]')].map(g=>Number(g.dataset.addHistory)));
    await pfMonthlyWrite(next,version,row.mes,card);d.close();renderPage();
-   openCategories.add(row.tipo);openHistories.add(index);
-   document.querySelectorAll('.monthly-group').forEach(g=>{if(openCategories.has(g.dataset.category))g.open=true});
+   openHistories.add(index);
    document.querySelectorAll('.pf-add-history').forEach(g=>{if(openHistories.has(Number(g.dataset.addHistory)))g.open=true});
    pfToast(entry||!n?'Cambios guardados':n>0?'Monto sumado':'Monto restado','success',card?(linked?'Compra vinculada actualizada':'Compra registrada en Tarjeta de Crédito'):row.detalle+' · '+(updated.sinMonto?'Sin monto':money(updated.monto)));
   }
@@ -3858,7 +3906,7 @@ function pfMonthlyCardCandidates(records,card,linkedIds){
 function pfMonthlyCardHistory(row,amount,description,purchaseId,stamp){
  return {...row,additions:[{amount,date:stamp,description,purchaseId},...(row.additions||[])]};
 }
-function pfMoveOpen(index=-1){
+function pfMoveOpen(index=-1,category=null){
  const original=rawData[index],base=JSON.stringify(rawData),version=pfMonthlyVersion,d=document.createElement('dialog');d.className='pf-move-dialog';
  const toISO=m=>{const [name,y]=String(m||'').split('-');const n=MESES.indexOf(name);return n>=0&&/^\d{4}$/.test(y)?y+'-'+String(n+1).padStart(2,'0'):tcToday().slice(0,7);};
  d.innerHTML='<form><h2></h2><label>Detalle<input name="detalle" required maxlength="200"></label><label>Categoría<select name="tipo" required></select></label><label>Mes<select name="mes" required></select></label><label>Monto · CLP<input name="monto" inputmode="numeric" placeholder="Sin monto"></label><small data-month-recorded hidden></small><small data-month-prior hidden></small><small>Deja el monto vacío si aún está pendiente.</small>'+ (original?'<div><button type="button" data-action="add">Sumar monto</button></div>':'') +'<label class="tc-link-check" data-tc-copy><input type="checkbox" name="toTc">Registrar también en Tarjeta de Crédito</label><small data-tc-copy>Registra el monto base en una compra de 1 cuota. Los ajustes del historial no se duplican.</small><label hidden>Descripción en Tarjeta de Crédito<input name="tcDescription" maxlength="200"></label><p class="pf-move-status" role="status"></p><div class="pf-move-actions"><button type="button" data-action="delete">Eliminar</button><span></span><button type="button" data-action="cancel">Cancelar</button><button class="pf-move-primary" type="submit">Guardar</button></div></form>';
@@ -3870,7 +3918,7 @@ function pfMoveOpen(index=-1){
  if(prior!==null){priorNote.hidden=false;priorNote.textContent=priorDraft?'Monto sugerido del mes anterior. Confírmalo al guardar o reemplázalo.':'Mes anterior: '+(prior<0?'−':'')+fmtM(Math.abs(prior));if(priorDraft)field('monto').value=prior.toLocaleString('es-CL');}
  const clearPrior=()=>{if(priorDraft){field('monto').value='';priorDraft=false;}priorNote.hidden=true;};
  field('detalle').addEventListener('input',clearPrior);field('tipo').addEventListener('change',clearPrior);field('mes').addEventListener('change',clearPrior);field('monto').addEventListener('input',()=>{priorDraft=false;});
- const types=[...new Set(['ingreso','tarjeta credito',...rawData.map(r=>r.tipo).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'es'));for(const t of types){const o=document.createElement('option');o.value=t;o.textContent=t==='tarjeta credito'?'Tarjeta de Crédito':capFirst(t);field('tipo').append(o);}field('tipo').value=original?.tipo||'ingreso';
+ const types=[...new Set(['ingreso','tarjeta credito',...rawData.map(r=>r.tipo).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'es'));for(const t of types){const o=document.createElement('option');o.value=t;o.textContent=t==='tarjeta credito'?'Tarjeta de Crédito':capFirst(t);field('tipo').append(o);}field('tipo').value=original?.tipo||category||'ingreso';
  const syncDescription=pfTcRegistrationDescription(field('tcDescription'),field('toTc'),()=>pfTcDefaultDescription(field('tipo').value,field('detalle').value));
  field('detalle').addEventListener('input',syncDescription);
  const syncTc=()=>{const inc=field('tipo').value==='ingreso';f.querySelectorAll('[data-tc-copy]').forEach(e=>e.hidden=inc);if(inc)field('toTc').checked=false;syncDescription()};field('tipo').addEventListener('change',syncTc);syncTc();
@@ -3913,6 +3961,55 @@ function pfMoveOpen(index=-1){
 const MONTHLY_ICON_PATHS={phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',cloud:'<path d="M6 18a5 5 0 1 1 1-10 6 6 0 0 1 11 3 3.5 3.5 0 0 1 0 7Z"/>',wifi:'<path d="M3 9a15 15 0 0 1 18 0M6 13a10 10 0 0 1 12 0M9 17a5 5 0 0 1 6 0M12 21h.01"/>',play:'<path d="m8 5 12 7-12 7Z"/>',scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 13 13M8 16 21 3"/>',home:'<path d="m3 10 9-7 9 7v11H3Z M9 21v-8h6v8"/>',car:'<path d="m5 10 2-5h10l2 5M3 10h18v8H3Z M6 18v2m12-2v2M6 14h2m8 0h2"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6"/>',layers:'<path d="m12 3 9 5-9 5-9-5Z M3 12l9 5 9-5M3 16l9 5 9-5"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-7Z"/>',heart:'<path d="M12 21 4 13C-2 6 7 1 12 8c5-7 14-2 8 5Z"/>',receipt:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
 const monthlyIcon=(name)=>'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MONTHLY_ICON_PATHS[name]+'</svg>';
 const monthlyIdentify=(name,category)=>{const n=String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const [re,k,col] of [[/entel|celular|telefon/,'phone','#10383e'],[/icloud|cloud/,'cloud','#78a4a6'],[/movistar|internet|fibra|wifi/,'wifi','#78a4a6'],[/disney|netflix|spotify|stream/,'play','#78a4a6'],[/barber|peluquer/,'scissors','#64787b'],[/electric|energia|luz/,'bolt','#78a4a6'],[/dividendo|arriendo|casa/,'home',silverColor('--chart-silver')],[/auto|combustible|bencina|copec/,'car',silverColor('--chart-silver')],[/ahorro|credito|banco/,'wallet','#78a4a6'],[/mama/,'heart','#78a4a6']])if(re.test(n))return [k,col];return [category?'layers':'receipt','#64787b']};
+const pfMonthlyMoney=v=>(v<0?'−':'')+fmtM(Math.abs(v));
+const pfMonthlyLabel=key=>key==='tarjeta credito'?'Tarjeta de Crédito':capFirst(key||'Sin categoría');
+const pfMonthlyChevron='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const pfMonthlyCheck='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+function pfMonthlyCategoryStats(rows){
+ const pending=rows.filter(r=>r.sinMonto),recorded=rows.filter(r=>!r.sinMonto),count=rows.length;
+ return {pending,recorded,count,percentage:count?Math.round(recorded.length/count*100):0,total:recorded.reduce((n,r)=>n+(Number(r.monto)||0),0)};
+}
+const pfMonthlyPercent=v=>new Intl.NumberFormat('es-CL',{maximumFractionDigits:1}).format(v)+'%';
+function pfMonthlyStatus(pending){return pending?'<span class="pf-month-status">'+pending+' pendiente'+(pending===1?'':'s')+'</span>':'<span class="pf-month-status is-complete">'+pfMonthlyCheck+' Completa</span>';}
+function pfMonthlyTrack(pct){return '<span class="pf-month-track" role="progressbar" aria-label="Movimientos registrados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></span>';}
+function pfMonthlyProgress(count,pending){
+ const done=count-pending,pct=count?Math.round(done/count*100):0;
+ return '<div class="pf-month-progress"><div class="pf-month-progress-top"><div><strong>'+done+' de '+count+' movimientos registrados</strong><small>'+pct+'% completado'+(pending?' · '+pending+' por registrar':count?' · Todo al día':'')+'</small></div><button type="button" class="pf-move-primary" onclick="pfQuickOpen()">Registrar montos</button></div>'+pfMonthlyTrack(pct)+'</div>';
+}
+function pfMonthlyCategoryCards(cats,all,previous,prevMes,deltaHtml){
+ const groups=[[],[]];
+ for(const c of cats){
+  const rows=all.filter(r=>r.tipo===c.key),stats=pfMonthlyCategoryStats(rows);if(!stats.count)continue;
+  const prior=pfMonthlyCategoryStats(previous.filter(r=>r.tipo===c.key)),pending=stats.pending.length,hasPrior=!!prevMes&&prior.recorded.length>0,partial=pending>0||prior.pending.length>0;
+  const diff=stats.total-prior.total,icon=monthlyIdentify(c.label,true)[0];
+  const change=!stats.recorded.length?'Sin registros aún':hasPrior?'<span class="private-amount">'+deltaHtml(diff,true,c.key==='ingreso'||c.key==='ahorro')+'</span> vs. mes anterior'+(partial?' · Parcial':''):'Sin comparación anterior';
+  groups[pending?0:1].push('<button type="button" class="pf-month-card'+(pending?'':' is-complete')+'" data-category="'+esc(c.key)+'" onclick="pfOpenMonthlyCategory(this.dataset.category)" aria-haspopup="dialog"><span class="pf-month-card-top"><span class="pf-month-card-name"><span class="pf-month-card-icon">'+monthlyIcon(icon)+'</span>'+esc(c.label)+'</span>'+pfMonthlyStatus(pending)+'</span><span class="pf-month-card-amount"><small>Monto registrado</small><strong class="private-amount">'+(stats.recorded.length?pfMonthlyMoney(stats.total):'—')+'</strong><span class="pf-month-card-change">'+change+'</span></span>'+pfMonthlyTrack(stats.percentage)+'<span class="pf-month-card-foot"><span>'+stats.recorded.length+' de '+stats.count+' registrados</span>'+pfMonthlyChevron+'</span></button>');
+ }
+ return groups.map((cards,i)=>cards.length?'<div class="pf-month-category-section"><div class="pf-month-section-title"><h3>'+(i===0?'Por completar':'Completadas')+'</h3><small>'+cards.length+' '+(cards.length===1?'categoría':'categorías')+'</small></div><div class="pf-month-category-grid">'+cards.join('')+'</div></div>':'').join('')||'<p class="pf-month-empty">Sin categorías registradas</p>';
+}
+let pfMonthlyCategoryDialog=null;
+function pfOpenMonthlyCategory(category){
+ if(pfMonthlyCategoryDialog?.open)return;
+ const d=document.createElement('dialog');d.className='pf-move-dialog pf-month-category-dialog';d.dataset.category=category;d.dataset.month=selMonth;d.setAttribute('aria-labelledby','pf-month-category-title');
+ pfMonthlyCategoryDialog=d;document.body.append(d);pfMonthlyRefreshCategory();
+ d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ d.addEventListener('close',()=>{d.remove();if(pfMonthlyCategoryDialog===d)pfMonthlyCategoryDialog=null;const button=[...document.querySelectorAll('.pf-month-card')].find(b=>b.dataset.category===category);button?.focus({preventScroll:true});},{once:true});
+ d.showModal();d.querySelector('.pf-month-detail-close')?.focus();
+}
+function pfMonthlyRefreshCategory(){
+ const d=pfMonthlyCategoryDialog;if(!d)return;
+ if(d.dataset.month!==selMonth){if(d.open)d.close();return;}
+ const category=d.dataset.category,label=pfMonthlyLabel(category),rows=rawData.filter(r=>r.mes===selMonth&&r.tipo===category),stats=pfMonthlyCategoryStats(rows);
+ const income=sumsFor(selMonth).ing,shareOfIncome=category!=='ingreso'&&income>0&&stats.recorded.length?'<small class="private-amount">'+pfMonthlyPercent(stats.total/income*100)+' de los ingresos</small>':'',scroll=d.querySelector('.pf-month-detail-body')?.scrollTop||0,opened=[...d.querySelectorAll('.pf-add-history[open]')].map(e=>e.dataset.addHistory);
+ function rowHTML(r){
+  const index=rawData.indexOf(r),prior=pfMonthlyPriorAmount(r),[icon]=monthlyIdentify(r.detalle,false),delta=prior!==null&&!r.sinMonto?r.monto-prior:null,good=category==='ingreso'||category==='ahorro';
+  const detail=r.sinMonto?(prior!==null?'<small>Mes anterior: <span class="private-amount">'+pfMonthlyMoney(prior)+'</span></small>':'<small>Sin monto registrado</small>'):(delta===null?'':delta===0?'<small>Sin variación</small>':'<small class="private-amount" style="color:'+((delta>0)===good?'var(--green)':'var(--red)')+'">'+(delta>0?'+':'')+pfMonthlyMoney(delta)+' vs. mes anterior</small>');
+  return '<div class="pf-month-detail-row"><div class="pf-month-detail-item"><span class="pf-month-card-icon">'+monthlyIcon(icon)+'</span><span class="pf-month-detail-name"><strong>'+esc(r.detalle)+'</strong>'+pfMonthlyDateHTML(r)+(!r.sinMonto&&stats.total>0?'<small class="private-amount">'+pfMonthlyPercent(Math.max(0,r.monto/stats.total*100))+' de la categoría</small>':'')+'</span><span class="pf-month-detail-value"><span class="private-amount">'+(r.sinMonto?'—':pfMonthlyMoney(r.monto))+'</span>'+detail+'</span><div class="pf-month-detail-actions">'+(r.sinMonto?'<button type="button" class="pf-move-primary" onclick="pfMoveOpen('+index+')">Registrar</button>':'<button type="button" class="btn-neutral" onclick="pfAddOpen('+index+')">+ Sumar</button><button type="button" class="btn-neutral" onclick="pfMoveOpen('+index+')">Editar</button>')+'</div></div>'+pfAdditionHistory(r,index)+'</div>';
+ }
+ const section=(name,list)=>list.length?'<section><div class="pf-month-section-title"><h3>'+name+'</h3><small>'+list.length+' movimientos</small></div><div class="pf-month-detail-list">'+list.map(rowHTML).join('')+'</div></section>':'';
+ d.innerHTML='<div><header class="pf-month-detail-header"><div class="pf-month-detail-top"><div class="pf-month-detail-heading"><span class="pf-month-card-icon">'+monthlyIcon(monthlyIdentify(label,true)[0])+'</span><div><h2 id="pf-month-category-title">'+esc(label)+'</h2><small>'+esc(fmtMesCorto(selMonth))+' · '+stats.recorded.length+' de '+stats.count+' registrados</small></div></div><button type="button" class="pf-month-detail-close" aria-label="Cerrar detalles" onclick="this.closest(\'dialog\').close()">×</button></div><div class="pf-month-detail-summary"><div><small>Monto registrado</small><strong class="private-amount">'+(stats.recorded.length?pfMonthlyMoney(stats.total):'—')+'</strong>'+shareOfIncome+(stats.count?pfMonthlyStatus(stats.pending.length):'')+'</div><button type="button" class="pf-move-primary" data-category="'+esc(category)+'" onclick="pfMoveOpen(-1,this.dataset.category)">+ Nuevo movimiento</button></div>'+pfMonthlyTrack(stats.percentage)+'</header><div class="pf-month-detail-body">'+(section('Por registrar',stats.pending)+section('Registrados',stats.recorded)||'<p class="pf-month-empty">No hay movimientos en esta categoría.</p>')+'</div></div>';
+ const body=d.querySelector('.pf-month-detail-body');for(const e of d.querySelectorAll('.pf-add-history'))if(opened.includes(e.dataset.addHistory))e.open=true;body.scrollTop=scroll;
+}
 function renderPage(){
  if(evoRange!==0&&evoRange!==6)evoRange=6;
  hideTooltip();if(!selMonth){document.getElementById('page-content').innerHTML='<button class="pf-move-primary" onclick="pfMoveOpen()">+ Nuevo movimiento</button>';return;}
@@ -3926,8 +4023,7 @@ function renderPage(){
  const ico=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
  const compare=(change,higherIsBetter)=>prev?homeDelta(Math.round(change),money,higherIsBetter,'vs. '+fmtMesCorto(prevMes)):'';
  const deltaHtml=(d,hasPrev,upGood)=>hasPrev?'<span style="color:'+(!d?'var(--muted)':(d>0)===!!upGood?'var(--green)':'var(--red)')+'">'+(d>0?'+':'')+money(d)+'</span>':'—';
- const catRows=cats.map(c=>{const rows=all.filter(r=>r.tipo===c.key),prior=previous.filter(r=>r.tipo===c.key),d=c.amt-prior.reduce((a,r)=>a+r.monto,0),complete=!rows.some(r=>r.sinMonto)&&!prior.some(r=>r.sinMonto),catIcon=monthlyIdentify(c.label,true)[0],upGood=c.key==='ingreso'||c.key==='ahorro',catSum=rows.reduce((a,r)=>a+(r.sinMonto?0:Number(r.monto)||0),0);
- return '<details class="commit-item monthly-group premium-cat'+(rows.length&&rows.every(r=>r.sinMonto)?' is-unregistered':'')+'" data-category="'+esc(c.key)+'" style="--cat-accent:'+c.color+'"><summary><div class="monthly-category"><span class="premium-icon">'+monthlyIcon(catIcon)+'</span><div><strong>'+esc(c.label)+'</strong><div class="v2-muted">'+(c.key==='ingreso'?'Ingreso mensual':rows.every(r=>r.sinMonto)?'Pendiente de registrar':s.ing>0?new Intl.NumberFormat('es-CL',{maximumFractionDigits:1}).format(c.amt/s.ing*100)+'% de los Ingresos':'Sin ingresos registrados')+' · '+rows.length+' Movimientos</div></div></div><div class="monthly-cat-value"><strong>'+(rows.every(r=>r.sinMonto)?'—':money(c.amt))+'</strong><small>'+deltaHtml(d,!!prevMes,upGood)+(complete?'':'<span class="monthly-partial">'+(prevMes?'Variación Parcial · ':'')+(rows.filter(r=>r.sinMonto).length?rows.filter(r=>r.sinMonto).length+' Sin Monto':'Período Anterior Incompleto')+'</span>')+'</small></div><span class="commit-chevron">⌄</span></summary><div class="person-body premium-body">'+rows.map(r=>{const matches=prior.filter(p=>p.detalle===r.detalle),twin=matches[rows.filter(p=>p.detalle===r.detalle).indexOf(r)],delta=twin&&!r.sinMonto&&!twin.sinMonto?r.monto-twin.monto:null,share=catSum>0&&!r.sinMonto?Math.max(0,r.monto/catSum*100):0,[k,col]=monthlyIdentify(r.detalle,false);return '<div class="pf-monthly-movement"><div class="premium-movement'+(r.sinMonto?' is-unregistered':'')+'"><span class="premium-icon" style="--cat-accent:'+col+'">'+monthlyIcon(k)+'</span><span class="premium-name">'+esc(r.detalle)+pfMonthlyDateHTML(r)+'<span class="mw-share" title="'+(r.sinMonto?'Sin monto':new Intl.NumberFormat('es-CL',{maximumFractionDigits:1}).format(share)+'% de la categoría')+'"><i style="width:'+share.toFixed(1)+'%"></i></span></span><div class="premium-amount"><strong>'+(r.sinMonto?'—':money(r.monto))+'</strong><small>'+(r.sinMonto?'<span class="monthly-unregistered chip">Pendiente de Registrar</span>':delta===null?'Sin Comparación':delta===0?'Sin Variación':deltaHtml(delta,!!prevMes,upGood))+'</small></div><span class="pf-move-tools"><button class="btn-neutral pf-move-icon" aria-label="Editar movimiento" data-hint="Editar" onclick="pfMoveOpen('+rawData.indexOf(r)+')">⋯</button></span></div>'+pfAdditionHistory(r,rawData.indexOf(r))+'</div>'}).join('')+'</div></details>'}).join('');
+ const catRows=pfMonthlyCategoryCards(cats,all,previous,prevMes,deltaHtml);
  const catPanel=(()=>{
   if(!chartCats.length||total<=0)return '';
   const top=chartCats.slice(0,6),rest=chartCats.slice(6).reduce((n,x)=>n+x.amt,0),items=top.map(x=>({label:x.label,color:x.color,amt:x.amt}));
@@ -3948,9 +4044,10 @@ function renderPage(){
  </section>
  <section class="x-card monthly-panel"><div class="x-head"><h2>Análisis Financiero</h2><div class="monthly-period">${tabs([['general','General'],['result','Resultado'],['expenses','Gastos']],monthlyMode,'mode')}${UI.periodToggle(evoRange,[{val:6,label:'6 Meses',fn:'setEvoRange(6,this)'},{val:0,label:'Todo',fn:'setEvoRange(0,this)'}],'evo')}</div></div><div class="month-scroll"><div id="monthly-chart-size" class="x-chart"><canvas id="chartEvo" role="img" aria-label="Evolución mensual de ingresos y gastos"></canvas></div></div><div id="monthly-legend"></div></section>
  ${catPanel}
- <section class="v2-panel monthly-panel"><div class="x-head"><h2>Distribución de Gastos</h2>${tabs([['amount','Por Monto'],['name','Por Nombre']],monthlySort,'sort')}</div><div class="pf-month-progress"><span>${all.length-pendingCount} de ${all.length} movimientos registrados</span><button type="button" class="pf-move-edit" onclick="pfQuickOpen()">Registrar montos</button></div><div class="monthly-distribution"><div class="monthly-cats"><div class="v2-muted">Monto y Variación vs. Período Anterior${pendingCount?' · '+pendingCount+' Sin Monto':''}</div>${catRows||'Sin categorías registradas'}</div></div></section>
+ <section class="v2-panel monthly-panel pf-month-distribution"><div class="x-head"><h2>Distribución de Gastos</h2>${tabs([['amount','Por Monto'],['name','Por Nombre']],monthlySort,'sort')}</div>${pfMonthlyProgress(all.length,pendingCount)}${catRows}</section>
  </div>
  `;
+ pfMonthlyRefreshCategory();
  renderEvoChart();
 }
 
