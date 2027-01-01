@@ -2631,7 +2631,7 @@ let rawData=[], tcData=[], credData=[], mamaData=[], mamaTransData=[], pendiente
 let months=[], selMonth='', evoRange=12, mamaEvoRange=12, newMamaEvoRange=12;
 let charts={}, tcFiltroMes='', tcFiltroMov='';
 let ahorroCredito=0, inicioAhorro='';
-let pendDistFiltro='',pendRange=6,pendSelectedMonth=null,pendExpandOnRender=false;
+let pendDistFiltro='',pendRange=6,pendSelectedMonth=null;
 
 // ── TOOLTIP ──
 const tip = document.getElementById('chartTooltip');
@@ -4159,13 +4159,12 @@ function pendRows(e,paidSet=new Set()){
  });
 }
 const pendBusy=new Set();
-function setPendRange(r){pendRange=r;renderPendientes()}
+function setPendRange(r){pendRange=r;renderPendientes(true)}
 function pendViewMonth(){return pendSelectedMonth===null?tcCurrentMonth():pendSelectedMonth}
 function setPendMonth(m,focus=false){
-  if(m===pendViewMonth())return;
-  pendSelectedMonth=m;pendExpandOnRender=Boolean(m);
+  pendSelectedMonth=m;
   if(m&&pendRange&&monthKey(m)>=monthKey(tcCurrentMonth())+pendRange)pendRange=0;
-  renderPendientes();
+  renderPendientes(true);
   if(focus)document.getElementById('pend-month-select')?.focus();
 }
 async function pendApply(key,paid,isUndo=false){
@@ -4647,7 +4646,7 @@ function renderNewMamaChart(saldoPorMes){mamaDrawChart('newMama','new-mama-chart
 
 
 // ── PÁGINA: PENDIENTES ──
-function setPendFiltro(resp){pendDistFiltro=pendDistFiltro===resp?'':resp;portalSave('pend-filter',pendDistFiltro);renderPendientes();}
+function setPendFiltro(resp){pendDistFiltro=pendDistFiltro===resp?'':resp;portalSave('pend-filter',pendDistFiltro);renderPendientes(true);}
 
 function pendQuotaBlock(m){
  const rows=pendientesData.filter(r=>pendItemKey(r)===m.key).sort((a,b)=>a.cuotaNum-b.cuotaNum);
@@ -4814,7 +4813,6 @@ function renderPendientes(resetPeople=false){
   const pendingRoot=document.getElementById('pf-pending-report');
   const openPeople=new Set(resetPeople?[]:[...pendingRoot?.querySelectorAll('details[data-pend-person][open]')||[]].map(el=>el.dataset.pendPerson));
   const historyOpen=Boolean(pendingRoot?.querySelector('.loan-history[open]'));
-  const expandPeople=Boolean(!resetPeople&&selectedMonth&&pendExpandOnRender);pendExpandOnRender=false;
   const chartScroll=pendingRoot?.querySelector('.month-scroll')?.scrollLeft;
   hideTooltip();destroyChart('pendProy');
   if(!pendientesData.length){document.getElementById('page-content').innerHTML=`<header class="v2-head"><div><h1>Pendientes</h1></div><button type="button" class="pf-move-primary" onclick="pendDialog()">+ Nuevo Pendiente</button></header><div class="v2-panel"><div class="tc-empty-list"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong>Aún no hay pendientes</strong><span class="v2-muted">Agrega el primero con “+ Nuevo Pendiente”.</span></div></div>`;return;}
@@ -4866,7 +4864,7 @@ function renderPendientes(resetPeople=false){
 </section>
 <section class="x-card"><div class="x-head"><h2>Proyección de Pagos</h2>${UI.periodToggle(pendRange,[{val:6,label:'6 Meses',fn:'setPendRange(6)'},{val:0,label:'Todo',fn:'setPendRange(0)'}],'pendientes')}</div><div class="v2-muted">Selecciona una barra para ver los pagos de ese mes.</div><div class="month-scroll"><div id="pending-chart-size" class="x-chart"><canvas id="pend-proy" role="img" aria-label="Proyección de Pagos pendientes"></canvas></div></div></section>
 <section class="v2-panel ledger-panel"><div class="x-head"><h2>Por Responsable</h2><span class="v2-muted">${esc(periodLabel)}</span></div>
-<div class="person-list pending-person-list">${distSegs.map(d=>{const items=activos.filter(it=>it.responsable===d.label),overall=items.reduce((a,it)=>a+it.montoPendiente,0),quota=d.amt,pct=totalDist>0?Math.max(0,Math.min(100,d.amt/totalDist*100)):0;return `<details class="person-card" data-pend-person="${esc(d.label)}"${expandPeople||openPeople.has(d.label)?' open':''}><summary><div class="person-avatar" aria-hidden="true">${esc(d.label.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(d.label)}<button type="button" class="pend-edit person-rename" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button><button type="button" class="person-export" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendExportDialog(this.dataset.r)" aria-label="Exportar resumen de ${esc(d.label)}" data-hint="Exportar resumen mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>Exportar</button></strong><div class="v2-muted">${selectedMonth?d.rows.length+(d.rows.length===1?' Cuota Pendiente':' Cuotas Pendientes'):items.length+' Compromisos Activos'}</div></div><div class="person-amount person-dual"><div><div class="v2-muted">Pendiente Total</div><strong>${fmtM(overall)}</strong></div>${selectedMonth?`<div><div class="v2-muted">Total del Mes</div><strong>${fmtM(quota)}</strong></div>`:''}</div><span class="commit-chevron" aria-hidden="true">⌄</span><div class="person-share"><div class="v2-track"><i style="width:${pct}%"></i></div><div class="person-share-label"><span>${Math.round(pct)}% del Total</span><span class="person-open-label"></span></div></div></summary><div class="person-body"><div class="person-section">${selectedMonth?'CUOTAS DEL MES':'COMPROMISOS ACTIVOS'}</div>${selectedMonth?pendMonthlyCards(d.rows):pendingFullCards(items)}</div></details>`}).join('')||'<div class="v2-muted">No hay cuotas pendientes para este período.</div>'}</div>
+<div class="person-list pending-person-list">${distSegs.map(d=>{const items=activos.filter(it=>it.responsable===d.label),overall=items.reduce((a,it)=>a+it.montoPendiente,0),quota=d.amt,pct=totalDist>0?Math.max(0,Math.min(100,d.amt/totalDist*100)):0;return `<details class="person-card" data-pend-person="${esc(d.label)}"${openPeople.has(d.label)?' open':''}><summary><div class="person-avatar" aria-hidden="true">${esc(d.label.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(d.label)}<button type="button" class="pend-edit person-rename" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button><button type="button" class="person-export" data-r="${esc(d.label)}" onclick="event.preventDefault();event.stopPropagation();pendExportDialog(this.dataset.r)" aria-label="Exportar resumen de ${esc(d.label)}" data-hint="Exportar resumen mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>Exportar</button></strong><div class="v2-muted">${selectedMonth?d.rows.length+(d.rows.length===1?' Cuota Pendiente':' Cuotas Pendientes'):items.length+' Compromisos Activos'}</div></div><div class="person-amount person-dual"><div><div class="v2-muted">Pendiente Total</div><strong>${fmtM(overall)}</strong></div>${selectedMonth?`<div><div class="v2-muted">Total del Mes</div><strong>${fmtM(quota)}</strong></div>`:''}</div><span class="commit-chevron" aria-hidden="true">⌄</span><div class="person-share"><div class="v2-track"><i style="width:${pct}%"></i></div><div class="person-share-label"><span>${Math.round(pct)}% del Total</span><span class="person-open-label"></span></div></div></summary><div class="person-body"><div class="person-section">${selectedMonth?'CUOTAS DEL MES':'COMPROMISOS ACTIVOS'}</div>${selectedMonth?pendMonthlyCards(d.rows):pendingFullCards(items)}</div></details>`}).join('')||'<div class="v2-muted">No hay cuotas pendientes para este período.</div>'}</div>
 </section>
 ${!selectedMonth&&finished.length?`<details class="loan-card loan-history"${historyOpen?' open':''}><summary><div class="loan-heading"><span class="loan-icon" style="color:var(--green)">✓</span><div><strong>Pendientes Finalizados</strong><div class="v2-muted">${finished.length} Completados</div></div><span class="commit-chevron">⌄</span></div></summary><div class="loan-history-body"><div class="person-list pending-person-list">${[...new Set(finished.map(i=>i.responsable))].sort((a,b)=>a.localeCompare(b,'es')).map(r=>{const items=finished.filter(i=>i.responsable===r),paid=items.reduce((a,i)=>a+(i.total>0?i.total:i.cuotas*i.valorCuota),0);return `<details class="person-card" data-pend-person="${esc(r)}"${openPeople.has(r)?' open':''}><summary><div class="person-avatar" aria-hidden="true">${esc(r.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div><div class="person-name"><strong>${esc(r)}<button type="button" class="pend-edit person-rename" data-r="${esc(r)}" onclick="event.preventDefault();event.stopPropagation();pendRenameDialog(this.dataset.r)" aria-label="Renombrar responsable" data-hint="Renombrar">✎</button></strong><div class="v2-muted">${items.length} ${items.length===1?'Completado':'Completados'}</div></div><div class="person-amount"><div class="v2-muted">Total Pagado</div><strong>${fmtM(paid)}</strong></div><span class="commit-chevron" aria-hidden="true">⌄</span></summary><div class="person-body">${pendingFullCards(items)}</div></details>`}).join('')}</div></div></details>`:''}</div>`;
 
