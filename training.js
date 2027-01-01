@@ -52,8 +52,7 @@ function weeklyStats(records,start,end=start===todayWeek()?todayDate():add(start
  const numeric=(k)=>r.filter(x=>observed(x[k])).map(x=>Number(x[k]));
  const sum=k=>{const a=numeric(k);return a.length?a.reduce((s,v)=>s+v,0):null};
  const mean=k=>{const a=numeric(k);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
- const range=k=>{const a=numeric(k);return a.length?{min:Math.min(...a),max:Math.max(...a)}:null};
- return {start,sessions:r.length||null,duration:sum('duration'),distance:sum('distance'),durationAverage:mean('duration'),distanceAverage:mean('distance'),speed:mean('speedAvg'),hr:mean('hr'),speedRange:range('speedAvg'),hrRange:range('hr'),counts:{duration:numeric('duration').length,distance:numeric('distance').length,speed:numeric('speedAvg').length,hr:numeric('hr').length},records:r};
+ return {start,sessions:r.length||null,duration:sum('duration'),distance:sum('distance'),durationAverage:mean('duration'),distanceAverage:mean('distance'),speed:mean('speedAvg'),hr:mean('hr'),counts:{duration:numeric('duration').length,distance:numeric('distance').length,speed:numeric('speedAvg').length,hr:numeric('hr').length},records:r};
 }
 function analysisRecords(){const f=$('evoType').value;return sorted().filter(x=>f==='all'||x.type===f)}
 function weekLabel(start){return dateFmt(start,{day:'numeric',month:'short'})+' – '+dateFmt(add(start,6),{day:'numeric',month:'short',year:'numeric'})}
@@ -70,9 +69,7 @@ function compareMetric(now,prior,unit,invertColor=false){
 }
 function metricAverageKey(k){return k==='duration'?'durationAverage':k==='distance'?'distanceAverage':null}
 function chartMetric(stats,k){const avg=metricAverageKey(k);return stats[analysisMeasure==='average'&&avg?avg:k]}
-function metricRangeText(r){return r==null?'—':fmt(r.min)+(r.min===r.max?'':' – '+fmt(r.max))}
 function metricDetail(label,value,comparison){return '<div class="metric-average"><div class="metric-average-value"><small>'+esc(label)+'</small><strong>'+value+'</strong></div>'+comparison+'</div>'}
-function compareRange(prior,unit){return '<div class="week-delta">'+(prior==null?'<span class="delta-empty">Sin datos comparables</span>':'<strong class="delta-neutral">'+esc(metricRangeText(prior))+' '+esc(unit)+'</strong>')+'<span>semana anterior</span></div>'}
 function renderMetrics(){
  const {now:s,prior:p,partial}=weekComparison(analysisRecords(),analysisWeek),current=todayWeek();
  $('evoWeek').textContent=weekLabel(analysisWeek);
@@ -81,7 +78,7 @@ function renderMetrics(){
  const vals=[['Tiempo registrado','duration','min','◷','Solo sesiones con duración'],['Distancia registrada','distance','km','⌖','Solo sesiones con distancia'],['Velocidad media','speed','km/h','↔','Promedio de sesiones con dato'],['Frecuencia cardíaca media','hr','ppm','♡','Promedio de sesiones con dato']];
  $('metrics').innerHTML=vals.map(([l,k,u,i,sub])=>{
   const v=s[k],avg=metricAverageKey(k),show=v=>esc(v==null?'—':fmt(v))+(v!=null?' <small>'+esc(u)+'</small>':'');
-  const detail=avg?metricDetail('Promedio por sesión',show(s[avg]),compareMetric(s[avg],p[avg],u)):metricDetail('Rango entre sesiones',esc(metricRangeText(s[k+'Range']))+(s[k+'Range']!=null?' <small>'+esc(u)+'</small>':''),compareRange(p[k+'Range'],u));
+  const sessionKey=avg||k,detail=metricDetail('Promedio por sesión',show(s[sessionKey]),compareMetric(s[sessionKey],p[sessionKey],u,k==='hr'));
   return '<article class="card metric metric-volume"><div class="metric-top">'+esc(l)+'<span class="icon">'+i+'</span></div><small class="metric-measure-label">'+(avg?'Total semanal':'Promedio semanal')+'</small>'+'<strong>'+show(v)+'</strong><small>'+esc(sub)+'</small>'+compareMetric(v,p[k],u,k==='hr')+detail+'</article>';
  }).join('');
 }
